@@ -10,8 +10,11 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 - Added the PowerPoint adapter on a dedicated STA thread and the WPF companion window. Neither has been run against PowerPoint yet (F-001, F-002, F-005, F-006, F-008).
 - Added the Flutter session core: pinned transport, pairing input checks, confirmed-state reducer, reconnect, memory-only previews and notes, host-anchored timer (F-003, F-004, F-005, F-008, F-009, F-011).
 - Added a portable development host with synthetic slides (F-012).
+- Added the Android interface: pairing by camera or manual entry, presenter, clicker and teleprompter modes, slide picker, countdown (F-003, F-007, F-009, F-010, F-013).
+- Replaced the ML Kit based scanner with an open-source one, because ML Kit reports usage data to Google (F-003, ADR-0008).
+- Added end-to-end tests of the app's networking against the real .NET server (F-012).
 - Documented error and close codes in `protocol/README.md`.
-- Added the `deckrelay-windows-mock` and `deckrelay-flutter` CI workflows. Neither has run on GitHub yet.
+- Added the `deckrelay-windows-mock`, `deckrelay-flutter` and `deckrelay-end-to-end` CI checks. None has run on GitHub yet.
 
 ## Handoff revision 3.0 (2026-12-26)
 

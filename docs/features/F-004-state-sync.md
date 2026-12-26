@@ -1,7 +1,7 @@
 # F-004 — Authoritative state and real-time synchronization
 
 - Release: V1.0
-- Status: in_progress
+- Status: implemented
 - Depends on: [F-002](F-002-powerpoint-session.md), [F-003](F-003-secure-pairing.md)
 - Issue / PR: not assigned (create on GitHub before implementation)
 - Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).

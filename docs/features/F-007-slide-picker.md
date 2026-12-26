@@ -1,7 +1,7 @@
 # F-007 — Change Slide and thumbnail picker
 
 - Release: V1.0
-- Status: in_progress
+- Status: implemented
 - Depends on: [F-005](F-005-slide-previews.md), [F-006](F-006-slide-navigation.md)
 - Issue / PR: not assigned (create on GitHub before implementation)
 - Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
@@ -31,12 +31,12 @@ Results record actual runs only; anything not executed stays **Not run**.
 
 | Test ID | Level | Acceptance criterion | Result |
 |---|---|---|---|
-| TC-F-007-01 | widget | Picker highlights confirmed slide; cancellation sends no command. | Not run |
+| TC-F-007-01 | widget | Picker highlights confirmed slide; cancellation sends no command. | Passed |
 | TC-F-007-02 | integration | Invalid/hidden slide and stale revision rejected. | Passed |
 | TC-F-007-03 | manual | Jump to middle slide after a hidden gap and verify PowerPoint lands on correct original index. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Navigation`; the mobile picker is pending.
-- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `NavigationTests` and `SessionSocketTests`: passed with the synthetic adapter.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Navigation`, `mobile_app/lib/features/slide_picker`; PR pending.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET SDK 10.0.405 `NavigationTests`, `SessionSocketTests`; Flutter 3.44.6 `test/app/app_test.dart`: passed with synthetic slides. TC-F-007-03 needs PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

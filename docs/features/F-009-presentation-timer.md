@@ -1,7 +1,7 @@
 # F-009 — Presentation elapsed timer and countdown
 
 - Release: V1.0
-- Status: in_progress
+- Status: implemented
 - Depends on: [F-004](F-004-state-sync.md)
 - Issue / PR: not assigned (create on GitHub before implementation)
 - Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
@@ -32,11 +32,11 @@ Results record actual runs only; anything not executed stays **Not run**.
 | Test ID | Level | Acceptance criterion | Result |
 |---|---|---|---|
 | TC-F-009-01 | unit | Deterministic injected clock tests elapsed, overtime, mid-show attachment and reconnect. | Passed |
-| TC-F-009-02 | widget | Duration setting and labels render without altering navigation. | Not run |
+| TC-F-009-02 | widget | Duration setting and labels render without altering navigation. | Passed |
 | TC-F-009-03 | manual | Background/resume and start new slideshow; compare elapsed with host snapshot. | Not run |
 
 ## Implementation and test evidence
 - Implementation paths / PR: `mobile_app/lib/features/timer`, `desktop_companion/src/DeckRelay.Core/Timer`; PR pending.
-- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, Flutter 3.44.6, `test/features/local_rules_test.dart`, and .NET `SessionTests`: passed.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. Flutter 3.44.6 `local_rules_test.dart`, `app_test.dart`; .NET SDK 10.0.405 `SessionTests`: passed. TC-F-009-03 needs a real phone.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

@@ -1,7 +1,7 @@
 # F-003 — Secure QR pairing and revocation
 
 - Release: V1.0
-- Status: in_progress
+- Status: implemented
 - Depends on: [F-001](F-001-desktop-host.md)
 - Issue / PR: not assigned (create on GitHub before implementation)
 - Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
@@ -38,6 +38,6 @@ Results record actual runs only; anything not executed stays **Not run**.
 
 ## Implementation and test evidence
 - Implementation paths / PR: `desktop_companion/src/DeckRelay.Server/Security`, `mobile_app/lib/core/{security,network}`, `mobile_app/lib/features/connection`; PR pending.
-- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET SDK 10.0.405 `PairingTests` over loopback TLS, and Flutter 3.44.6 `flutter test test/core`: passed. TC-F-003-03 needs a real phone on a LAN.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET SDK 10.0.405 `PairingTests` over loopback TLS; Flutter 3.44.6 `test/core/security_test.dart`, `test/features/connection_qr_decoder_test.dart` and `test/app/app_test.dart`; `test/e2e/host_e2e_test.dart` (wrong fingerprint, revocation) against the real .NET host: passed. TC-F-003-03 needs a real phone on a LAN.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.
