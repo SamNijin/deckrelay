@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Threading.Channels;
 using DeckRelay.Core;
 using DeckRelay.Core.Navigation;
+using DeckRelay.Core.Pointer;
 using DeckRelay.Core.Session;
 using DeckRelay.Server.Security;
 using DeckRelay.Server.Serialization;
@@ -10,7 +11,8 @@ using DeckRelay.Server.Serialization;
 namespace DeckRelay.Server.WebSockets;
 
 /// <summary>Streams confirmed state to each client and runs the presenter's commands, one socket per client.</summary>
-internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeProvider time, CancellationToken hostStopping)
+internal sealed class SessionSocketHandler(
+    SessionCoordinator coordinator, PointerService pointer, TimeProvider time, CancellationToken hostStopping)
 {
     /// <summary>Application close code: the credential is no longer valid, so pair again.</summary>
     public const int RevokedCloseCode = 4401;
@@ -156,6 +158,22 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
             {
                 coordinator.Access.RequestControl(grant.ClientId);
                 send(CommandAck.From(new CommandResult(controlRequestId, coordinator.Snapshot.Revision, null)));
+                continue;
+            }
+
+            if (received.MessageType == WebSocketMessageType.Text
+                && PointerMessage.TryParse(buffer.AsSpan(0, length), out var pointing))
+            {
+                // Not answered: the next move replaces this one, and a refused one just does not show.
+                if (pointing.Point is { } point)
+                {
+                    pointer.Move(grant.ClientId, pointing.SessionId, pointing.SlideId, point);
+                }
+                else
+                {
+                    pointer.Stop(grant.ClientId);
+                }
+
                 continue;
             }
 

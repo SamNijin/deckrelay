@@ -474,6 +474,7 @@ public sealed class SessionCoordinator : IAsyncDisposable
             Slides = _session.Slides,
             Current = current,
             IsBlackedOut = reading.IsBlackedOut,
+            SlideArea = reading.SlideArea,
             Timer = _session.Timer,
             SharedTimer = _session.SharedTimer,
             Capabilities = reading.Capabilities,

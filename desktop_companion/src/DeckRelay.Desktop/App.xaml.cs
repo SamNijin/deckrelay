@@ -1,5 +1,6 @@
 using System.Windows;
 using DeckRelay.Core.Adapters;
+using DeckRelay.Desktop.Overlay;
 using DeckRelay.Desktop.ViewModels;
 using DeckRelay.Desktop.Views;
 using DeckRelay.Mock;
@@ -16,10 +17,11 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _host = new CompanionHost(e.Args.Contains("--mock") ? CreateMock() : new PowerPointAdapter());
+        _host = new CompanionHost(e.Args.Contains("--mock") ? CreateMock() : new PowerPointAdapter(laserPointer: e.Args.Contains("--pointer")));
         var viewModel = new MainViewModel(_host, action => Dispatcher.InvokeAsync(action), Confirm);
         MainWindow = new MainWindow(viewModel);
         MainWindow.Show();
+        _ = new OverlayWindow(_host);
         await _host.InitializeAsync(CancellationToken.None);
     }
 

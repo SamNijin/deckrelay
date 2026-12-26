@@ -49,6 +49,10 @@ A viewer's command fails with `forbidden`, and its notes requests return `disabl
 
 The presenter's commands are `timer_set` with `minutes` from 1 to 600, or without `minutes` to clear it, `timer_pause`, `timer_resume` and `timer_reset`. They need `capabilities.sharedTimer`. See [ADR-0012](../docs/architecture/adr/ADR-0012-shared-timer.md).
 
+## Laser pointer (since V1.1)
+
+With `capabilities.laserPointer`, the presenter may send `pointer` messages with `sessionId`, `slideId` and the place `x` and `y`, each from 0 to 1 from the top left of the slide. `active: false` hides the pointer. The host never answers these messages and ignores those that do not apply. It shows at most 60 moves per second and hides the pointer after two seconds of silence, so clients repeat a resting place every 500 ms. See [ADR-0013](../docs/architecture/adr/ADR-0013-pointer-overlay.md).
+
 ## Synthetic content
 
 The protocol has no mock flag. Synthetic hosts and decks carry a `[MOCK]` prefix in `hostName` and `presentationName`.

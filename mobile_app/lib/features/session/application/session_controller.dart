@@ -98,6 +98,28 @@ class SessionController extends Notifier<SessionView> {
     }
   }
 
+  /// Shows the pointer on [slideId]. Not acknowledged; the next move replaces it.
+  void movePointer({
+    required String slideId,
+    required double x,
+    required double y,
+  }) {
+    if (state.canPoint) {
+      _sendPointer(slideId, (x: x, y: y));
+    }
+  }
+
+  void stopPointer() => _sendPointer(state.state?.currentSlideId ?? '', null);
+
+  void _sendPointer(String slideId, ({double x, double y})? place) =>
+      _socket?.send(
+        encodePointer(
+          sessionId: state.state?.sessionId ?? '',
+          slideId: slideId,
+          place: place,
+        ),
+      );
+
   /// Checks reality after the app was in the background: refreshes a live link, which also
   /// realigns the timer, or skips the remaining reconnect delay.
   Future<void> resume() async {

@@ -65,6 +65,15 @@ class SessionView {
 
   bool get canSetBlackout => _canCommand && state!.capabilities.blackout;
 
+  /// Pointing is independent of a command in flight.
+  bool get canPoint =>
+      isLive &&
+      state != null &&
+      state!.isPresenting &&
+      state!.capabilities.laserPointer &&
+      !state!.isViewer &&
+      !state!.blackedOut;
+
   bool get canChangeTimer => _canCommand && state!.capabilities.sharedTimer;
 
   bool get canAskForControl =>

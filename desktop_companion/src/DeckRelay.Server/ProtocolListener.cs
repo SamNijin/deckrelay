@@ -3,6 +3,7 @@ using System.Net.Sockets;
 using System.Security.Authentication;
 using System.Security.Cryptography.X509Certificates;
 using DeckRelay.Core.Notes;
+using DeckRelay.Core.Pointer;
 using DeckRelay.Core.Preview;
 using DeckRelay.Core.Session;
 using DeckRelay.Server.Endpoints;
@@ -50,6 +51,7 @@ internal sealed class ProtocolListener : IAsyncDisposable
         PreviewService previews,
         NotesService notes,
         PairingService pairing,
+        PointerService pointer,
         TimeProvider time,
         CancellationToken cancellationToken)
     {
@@ -79,7 +81,7 @@ internal sealed class ProtocolListener : IAsyncDisposable
         });
         var app = builder.Build();
         app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = KeepAlive, KeepAliveTimeout = KeepAlive });
-        var sockets = new SessionSocketHandler(coordinator, time, stopping.Token);
+        var sockets = new SessionSocketHandler(coordinator, pointer, time, stopping.Token);
         ProtocolEndpoints.Map(app, new EndpointServices(coordinator, previews, notes, pairing, sockets, time, options.HostName));
 
         try

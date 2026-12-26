@@ -37,6 +37,20 @@ public class RuleTests
         Assert.Equal((expectedWidth, expectedHeight), SlideExporter.Fit(width, height, 1280));
 
     [Theory]
+    [InlineData(1920, 1080, 960, 540, 100, 0, 1920, 1080)]
+    [InlineData(1920, 1080, 720, 540, 340, 0, 1440, 1080)]
+    [InlineData(1280, 1024, 960, 540, 100, 152, 1280, 720)]
+    public void TC_F_014_01_Pointer_area_leaves_out_the_black_bars(
+        int windowWidth, int windowHeight, float width, float height, int x, int y, int expectedWidth, int expectedHeight) =>
+        Assert.Equal(
+            new ScreenArea(x, y, expectedWidth, expectedHeight),
+            SlideAreaReader.Fit(new ScreenArea(100, 0, windowWidth, windowHeight), width, height));
+
+    [Fact]
+    public void TC_F_014_01_An_empty_window_has_no_pointer_area() =>
+        Assert.Null(SlideAreaReader.Fit(new ScreenArea(0, 0, 0, 0), 960, 540));
+
+    [Theory]
     [InlineData("slide-256", true, 256)]
     [InlineData("slide-", false, 0)]
     [InlineData("slide--1", false, 0)]

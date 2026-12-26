@@ -42,6 +42,8 @@ class FakeHost implements HostTransport {
   final List<Map<String, Object?>> commands = [];
   final List<String> requests = [];
   int controlRequests = 0;
+  final List<Map<String, Object?>> pointer = [];
+  bool canPoint = false;
 
   /// Null behaves like a host before V1.1.
   Map<String, Object?>? sharedTimer;
@@ -78,6 +80,7 @@ class FakeHost implements HostTransport {
         'speakerNotes': presenting,
         'blackout': presenting && canBlackout && !viewer,
         'sharedTimer': presenting && sharedTimer != null && !viewer,
+        'laserPointer': presenting && canPoint && !viewer,
       },
       'speakerNotesEnabled': presenting && notesShared,
       'blackedOut': presenting && blackout,
@@ -107,6 +110,10 @@ class FakeHost implements HostTransport {
 
   void _onCommand(String text) {
     final command = jsonDecode(text) as Map<String, Object?>;
+    if (command['type'] == 'pointer') {
+      pointer.add(command);
+      return;
+    }
     if (command['type'] == 'control_request') {
       controlRequests++;
       return;

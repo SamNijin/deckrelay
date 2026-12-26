@@ -90,7 +90,7 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
 
         await host.Coordinator.RefreshAsync(CancellationToken.None);
         var snapshot = host.Coordinator.Snapshot;
-        return new { ok = true, revision = snapshot.Revision, status = snapshot.Status.ToString(), slideId = snapshot.Current?.SlideId, blackedOut = snapshot.IsBlackedOut };
+        return new { ok = true, revision = snapshot.Revision, status = snapshot.Status.ToString(), slideId = snapshot.Current?.SlideId, blackedOut = snapshot.IsBlackedOut, pointer = host.LaserPointer.Current };
     }
 
     private string Device(string? number) => host.Coordinator.Access.Clients[Index(number) - 1].ClientId;

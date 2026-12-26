@@ -40,6 +40,7 @@ These do not block V1.0, unless V1.0 is released from code that already contains
 | TC-F-017-03 | Pair two phones. Give control to the second one, also while one of them has no Wi-Fi. Then revoke one phone. | Only the presenter can change slides, both phones show their role after reconnecting, and the revoked phone returns to pairing while the other stays connected. |
 | TC-F-018-03 | In the companion window, pair two phones. Ask for control on the viewer, dismiss it, ask again and give control. Allow and withdraw notes. Revoke one phone, then all. Use only the keyboard once, and Narrator once. | The list always matches the phones. Transfer and revoke ask first, and No changes nothing. The activity list shows device numbers and no names. |
 | TC-F-019-03 | On two phones, set a shared countdown, pause and resume it. Lock one phone for two minutes, then unlock it. Turn its Wi-Fi off and on. | Both phones show the same time within one second. |
+| TC-F-014-03 | Start `DeckRelay.exe --pointer`. Point at all four corners and the center with 16:9 and 4:3 decks, on a projector with a different scaling than the PC, and with Presenter View on. Click and type on the PC meanwhile. | The dot is where the finger is, only on the audience's screen, and disappears when the finger lifts or the slide changes. Clicks and keys reach PowerPoint, and closing it does not ask to save anything new. |
 
 ## Also confirm
 

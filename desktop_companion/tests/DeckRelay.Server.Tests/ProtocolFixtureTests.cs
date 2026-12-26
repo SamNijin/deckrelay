@@ -6,6 +6,7 @@ using DeckRelay.Core.Adapters;
 using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Notes;
+using DeckRelay.Core.Pointer;
 using DeckRelay.Core.Session;
 using DeckRelay.Core.Timer;
 using DeckRelay.Server.Serialization;
@@ -78,6 +79,10 @@ public class ProtocolFixtureTests
         Assert.True(CommandParser.TryParseControlRequest(
             Encoding.UTF8.GetBytes(Fixtures["controlRequest"]!.ToJsonString()), out var controlRequest));
         Assert.Equal("example-request-005", controlRequest);
+        Assert.True(PointerMessage.TryParse(Encoding.UTF8.GetBytes(Fixtures["pointerMove"]!.ToJsonString()), out var pointing));
+        Assert.Equal(new PointerMessage("s-42", "slide-6", new SlidePoint(0.25, 0.5)), pointing);
+        Assert.True(PointerMessage.TryParse(Encoding.UTF8.GetBytes(Fixtures["pointerStop"]!.ToJsonString()), out pointing));
+        Assert.Null(pointing.Point);
         AssertMatches("commandAck", CommandAck.From(new CommandResult("example-request-001", 12, null)));
         AssertMatches("staleCommandAck", CommandAck.From(new CommandResult(
             "example-request-002", 12, new DomainError(ErrorCode.StaleRevision, "Refresh state before navigating."))));
@@ -137,7 +142,7 @@ public class ProtocolFixtureTests
             Current = slides.Find($"slide-{deckIndex}"),
             SharedTimer = SharedTimer.StartAt(At("2026-12-25T10:00:00Z")),
             Timer = new TimerAnchor(At("2026-12-25T10:00:00Z"), TimerAnchorKind.ShowBegin),
-            Capabilities = new AdapterCapabilities(true, true, true, true),
+            Capabilities = new AdapterCapabilities(true, true, true, true, true),
             SpeakerNotesEnabled = true,
         };
     }
