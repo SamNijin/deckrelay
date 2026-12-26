@@ -13,7 +13,7 @@ val releaseKey = Properties().apply {
 }
 
 android {
-    namespace = "io.github.samnijin.deckrelay"
+    namespace = "samnijin.com.deckrelay"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -23,7 +23,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.github.samnijin.deckrelay"
+        applicationId = "samnijin.com.deckrelay"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

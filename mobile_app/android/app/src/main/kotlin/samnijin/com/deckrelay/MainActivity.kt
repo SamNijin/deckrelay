@@ -1,4 +1,4 @@
-package io.github.samnijin.deckrelay
+package samnijin.com.deckrelay
 
 import io.flutter.embedding.android.FlutterActivity
 
