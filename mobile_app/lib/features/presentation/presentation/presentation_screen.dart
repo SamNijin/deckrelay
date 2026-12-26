@@ -10,6 +10,7 @@ import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/settings.dart';
 import '../../slide_picker/presentation/slide_picker_screen.dart';
 import '../../timer/presentation/countdown_dialog.dart';
+import '../../timer/presentation/shared_timer_menu.dart';
 import 'blackout_controls.dart';
 import 'navigation_controls.dart';
 import 'presenter_view.dart';
@@ -145,6 +146,17 @@ class _MoreMenu extends ConsumerWidget {
     PresentationMode.teleprompter: 'Teleprompter mode',
   };
 
+  static void _setCountdown(BuildContext context, WidgetRef ref) => unawaited(
+    showDialog<void>(
+      context: context,
+      builder: (_) => CountdownDialog(
+        title: 'Countdown on this phone',
+        minutes: ref.read(settingsProvider).countdownMinutes,
+        onChanged: ref.read(settingsProvider.notifier).setCountdown,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) =>
       PopupMenuButton<VoidCallback>(
@@ -159,14 +171,10 @@ class _MoreMenu extends ConsumerWidget {
             ),
           const PopupMenuDivider(),
           PopupMenuItem(
-            value: () => unawaited(
-              showDialog<void>(
-                context: context,
-                builder: (_) => const CountdownDialog(),
-              ),
-            ),
-            child: const Text('Countdown…'),
+            value: () => _setCountdown(context, ref),
+            child: const Text('Countdown on this phone…'),
           ),
+          ...sharedTimerItems(context, ref),
           PopupMenuItem(
             value: () =>
                 unawaited(ref.read(connectionProvider.notifier).disconnect()),

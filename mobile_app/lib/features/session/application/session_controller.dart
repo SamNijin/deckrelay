@@ -57,7 +57,7 @@ class SessionController extends Notifier<SessionView> {
       send(blackout ? PresenterAction.blackout : PresenterAction.resume);
 
   /// Sends one command. Completes with true only when the host confirmed the result.
-  Future<bool> send(PresenterAction action, {String? slideId}) {
+  Future<bool> send(PresenterAction action, {String? slideId, int? minutes}) {
     final session = state.state;
     final allowed = switch (action) {
       PresenterAction.next => state.canGoNext,
@@ -65,6 +65,10 @@ class SessionController extends Notifier<SessionView> {
       PresenterAction.gotoSlide => state.canNavigate && slideId != null,
       PresenterAction.blackout ||
       PresenterAction.resume => state.canSetBlackout,
+      PresenterAction.timerSet ||
+      PresenterAction.timerPause ||
+      PresenterAction.timerResume ||
+      PresenterAction.timerReset => state.canChangeTimer,
     };
     final socket = _socket;
     if (!allowed || session == null || socket == null) {
@@ -79,6 +83,7 @@ class SessionController extends Notifier<SessionView> {
         state: session,
         action: action,
         slideId: slideId,
+        minutes: minutes,
       ),
     );
     _commandTimer = Timer(commandTimeout, socket.close);
