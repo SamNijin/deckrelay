@@ -2,6 +2,10 @@
 
 This records actual changes, not planned features. See ROADMAP.md for future releases.
 
+## Unreleased — V1.1 in progress
+
+- Added blackout and resume from the phone, confirmed by the computer (F-016, ADR-0010). Not yet run against PowerPoint.
+
 ## Unreleased — V1.0 implementation in progress
 
 - Added the engine-neutral .NET core: session identity and revisions, hidden-slide mapping, confirmed navigation, preview and notes policy, timer anchor (F-002, F-004, F-005, F-006, F-008, F-009).
