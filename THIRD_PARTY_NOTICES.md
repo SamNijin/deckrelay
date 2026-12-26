@@ -2,6 +2,8 @@
 
 This repository contains no third-party source code, binaries, presentation files or assets. The implementation and interface are original. The build tools download the dependencies below.
 
+The project itself uses the [MIT license](LICENSE), copyright SamNijin. License text source: https://opensource.org/license/mit.
+
 ## Research references (not bundled dependencies)
 
 | Project | Observed license | Reference |
@@ -56,4 +58,3 @@ GitHub Actions are pinned to commits in [.github](.github/workflows/README.md), 
 
 - Include the license texts of distributed dependencies in the APK and the Windows package.
 - Review transitive and Android library licenses.
-- Confirm the copyright holder in [LICENSE](LICENSE). MIT template source: https://opensource.org/license/mit.

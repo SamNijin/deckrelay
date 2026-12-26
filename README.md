@@ -127,7 +127,7 @@ The user must start the connection explicitly and allow private networks only in
 
 [Contribution guidelines](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-**License plan:** [MIT template](LICENSE). The maintainer must confirm the copyright holder and license compatibility before publishing. No third-party source is included in this repository.
+**License:** [MIT](LICENSE), copyright SamNijin. Dependency licenses still need a final review before release; see the [third-party notices](THIRD_PARTY_NOTICES.md). No third-party source is included in this repository.
 
 ## V1.0 public-release checklist
 
