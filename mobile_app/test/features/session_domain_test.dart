@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:deckrelay/features/annotations/domain/stroke.dart';
 import 'package:deckrelay/features/session/data/session_codec.dart';
 import 'package:deckrelay/features/session/domain/session_reducer.dart';
 import 'package:deckrelay/features/session/domain/session_state.dart';
@@ -96,6 +97,40 @@ void main() {
         ..['capabilities'] = {'navigate': true};
       expect(decodeSessionState(old).blackedOut, isFalse);
       expect(decodeSessionState(old).capabilities.blackout, isFalse);
+    });
+
+    test('drawing encodes exactly', () {
+      final before =
+          (decodeHostMessage(jsonEncode(fixture('afterNavigationStateEvent')))!
+                  as StateMessage)
+              .state;
+      final text = encodeCommand(
+        requestId: 'example-request-007',
+        state: before,
+        action: PresenterAction.draw,
+        stroke: const Stroke(
+          color: StrokeColor.red,
+          width: StrokeWidth.thin,
+          places: [(x: 0.1, y: 0.2), (x: 0.3, y: 0.40000001)],
+        ),
+      );
+      expect(jsonDecode(text), fixture('drawCommand'));
+    });
+
+    test('TC-F-015-01 a long stroke stays small enough and complete', () {
+      var stroke = const Stroke(
+        color: StrokeColor.yellow,
+        width: StrokeWidth.thick,
+        places: [(x: 0, y: 0)],
+      );
+      for (var step = 1; step <= 3000; step++) {
+        stroke = stroke.extendedTo((step % 100) / 100, step / 3000);
+      }
+      stroke = stroke.extendedTo(1.5, 1);
+      expect(stroke.places.length, lessThanOrEqualTo(Stroke.maxPlaces));
+      expect(stroke.places.first, (x: 0.0, y: 0.0));
+      expect(stroke.places.last, (x: 1.0, y: 1.0));
+      expect(jsonEncode(stroke.points).length, lessThan(3500));
     });
 
     test('pointer encodes exactly', () {

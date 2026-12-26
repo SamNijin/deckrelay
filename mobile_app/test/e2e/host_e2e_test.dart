@@ -4,6 +4,8 @@ library;
 import 'dart:convert';
 
 import 'package:deckrelay/app/composition/ports.dart';
+import 'package:deckrelay/features/annotations/application/drawing_controller.dart';
+import 'package:deckrelay/features/annotations/domain/stroke.dart';
 import 'package:deckrelay/features/connection/application/connection_controller.dart';
 import 'package:deckrelay/features/notes/application/notes_controller.dart';
 import 'package:deckrelay/features/notes/domain/notes_view.dart';
@@ -43,6 +45,7 @@ void main() {
     phone
       ..listen(sessionProvider, (_, _) {})
       ..listen(notesProvider, (_, _) {})
+      ..listen(drawingProvider, (_, _) {})
       ..listen(previewCacheProvider, (_, _) {});
     await phone.read(connectionProvider.future);
   });
@@ -223,6 +226,27 @@ void main() {
     session.stopPointer();
     expect(await session.setBlackout(blackout: false), isTrue);
     expect((await host.run('status'))['pointer'], isNull);
+  });
+
+  test('TC-F-015-02 drawings on the real host end with the slide', () async {
+    await host.run('show 3');
+    await pair();
+    await onSlide('slide-3');
+    final drawing = phone.read(drawingProvider.notifier);
+    for (var line = 0; line < 3; line++) {
+      drawing
+        ..start(0.1, 0.1, StrokeColor.green, StrokeWidth.thick)
+        ..move(0.9, 0.5 + line / 10)
+        ..end();
+    }
+    await until(() => view().state!.drawingCount == 3, 'three drawings');
+    await until(() => view().pending == null, 'idle');
+    await drawing.undo();
+    expect((await host.run('status'))['drawings'], 2);
+    await host.run('goto 5');
+    await onSlide('slide-5');
+    expect(view().state!.drawingCount, 0);
+    expect(phone.read(drawingProvider).confirmed, isEmpty);
   });
 
   test('TC-F-011-02 reconnects to the current slide', () async {

@@ -44,6 +44,8 @@ class FakeHost implements HostTransport {
   int controlRequests = 0;
   final List<Map<String, Object?>> pointer = [];
   bool canPoint = false;
+  bool canDraw = false;
+  int drawings = 0;
 
   /// Null behaves like a host before V1.1.
   Map<String, Object?>? sharedTimer;
@@ -81,6 +83,7 @@ class FakeHost implements HostTransport {
         'blackout': presenting && canBlackout && !viewer,
         'sharedTimer': presenting && sharedTimer != null && !viewer,
         'laserPointer': presenting && canPoint && !viewer,
+        'drawing': presenting && canDraw && !viewer,
       },
       'speakerNotesEnabled': presenting && notesShared,
       'blackedOut': presenting && blackout,
@@ -88,6 +91,7 @@ class FakeHost implements HostTransport {
       'deviceNumber': 2,
       'controlRequested': controlRequested,
       'sharedTimer': presenting ? sharedTimer : null,
+      'drawingCount': presenting ? drawings : 0,
     };
   }
 
@@ -138,6 +142,14 @@ class FakeHost implements HostTransport {
         if (action == 'timer_pause') 'running': false,
         if (action == 'timer_resume') 'running': true,
         if (action == 'timer_reset') ...{'elapsedMs': 0, 'wasReset': true},
+      };
+      return;
+    }
+    if (command['action'] case 'draw' || 'undo_drawing' || 'clear_drawings') {
+      drawings = switch (command['action']) {
+        'draw' => drawings + 1,
+        'undo_drawing' => drawings - 1,
+        _ => 0,
       };
       return;
     }
