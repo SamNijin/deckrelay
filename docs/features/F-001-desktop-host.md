@@ -37,7 +37,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-001-03 | manual | Start/stop WPF with PowerPoint open and verify Office remains running. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Server/{CompanionHost,ProtocolListener,HostOptions}.cs`; the WPF window is pending.
-- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `dotnet test tests/DeckRelay.Server.Tests` (`HostLifecycleTests`): passed. TC-F-001-03 needs Windows with PowerPoint.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Server/{CompanionHost,ProtocolListener,HostOptions}.cs`, `desktop_companion/src/DeckRelay.Desktop`; PR pending.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `HostLifecycleTests` and `MainViewModelTests`: passed. The WPF window compiles but has not been run. TC-F-001-03 needs Windows with PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.
