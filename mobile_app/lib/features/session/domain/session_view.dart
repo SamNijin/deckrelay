@@ -55,6 +55,9 @@ class SessionView {
 
   bool get canSetBlackout => _canCommand && state!.capabilities.blackout;
 
+  bool get canAskForControl =>
+      isLive && state != null && state!.isViewer && !state!.controlRequested;
+
   bool get canGoNext => canNavigate && state!.nextSlideId != null;
 
   bool get canGoPrevious => canNavigate && state!.previousSlideId != null;

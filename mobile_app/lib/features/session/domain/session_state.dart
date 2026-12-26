@@ -40,6 +40,8 @@ class SessionState {
     this.speakerNotesEnabled = false,
     this.blackedOut = false,
     this.role = ClientRole.presenter,
+    this.deviceNumber,
+    this.controlRequested = false,
     this.reason,
   });
 
@@ -63,6 +65,12 @@ class SessionState {
   /// The audience sees a black screen instead of the current slide.
   final bool blackedOut;
   final ClientRole role;
+
+  /// Number of this phone in the companion's device list.
+  final int? deviceNumber;
+
+  /// This phone asked for control and the operator has not answered.
+  final bool controlRequested;
   final String? reason;
 
   bool get isViewer => role == ClientRole.viewer;

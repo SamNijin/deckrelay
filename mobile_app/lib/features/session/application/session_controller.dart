@@ -85,6 +85,14 @@ class SessionController extends Notifier<SessionView> {
     return result.future;
   }
 
+  /// Asks the operator for control. The host's next state shows that it arrived; control itself
+  /// changes only when the operator agrees on the computer.
+  void askForControl() {
+    if (state.canAskForControl) {
+      _socket?.send(encodeControlRequest(_newRequestId()));
+    }
+  }
+
   /// Checks reality after the app was in the background: refreshes a live link, which also
   /// realigns the timer, or skips the remaining reconnect delay.
   Future<void> resume() async {
