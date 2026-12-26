@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../annotations/domain/stroke.dart';
 import '../domain/session_state.dart';
 import '../domain/session_view.dart';
 
@@ -101,6 +102,7 @@ SessionState decodeSessionState(Map<String, Object?> json) {
         wasReset: _optional<bool>(timer, 'wasReset') ?? false,
       ),
     },
+    drawingCount: _optional<int>(json, 'drawingCount') ?? 0,
     reason: _optional<String>(json, 'reason'),
   );
   if (state.isPresenting &&
@@ -116,6 +118,7 @@ String encodeCommand({
   required PresenterAction action,
   String? slideId,
   int? minutes,
+  Stroke? stroke,
 }) => jsonEncode({
   'type': 'command',
   'requestId': requestId,
@@ -131,9 +134,15 @@ String encodeCommand({
     PresenterAction.timerPause => 'timer_pause',
     PresenterAction.timerResume => 'timer_resume',
     PresenterAction.timerReset => 'timer_reset',
+    PresenterAction.draw => 'draw',
+    PresenterAction.undoDrawing => 'undo_drawing',
+    PresenterAction.clearDrawings => 'clear_drawings',
   },
   'slideId': ?slideId,
   'minutes': ?minutes,
+  'color': ?stroke?.color.name,
+  'width': ?stroke?.width.name,
+  'points': ?stroke?.points,
 });
 
 String encodeControlRequest(String requestId) =>
@@ -162,6 +171,7 @@ Capabilities _capabilities(Object? json) => json is Map<String, Object?>
         blackout: json['blackout'] == true,
         sharedTimer: json['sharedTimer'] == true,
         laserPointer: json['laserPointer'] == true,
+        drawing: json['drawing'] == true,
       )
     : const Capabilities();
 
