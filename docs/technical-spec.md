@@ -376,23 +376,24 @@ See docs/development/DOCUMENTATION_WORKFLOW.md, docs/features/README.md, docs/te
 
 ## 17 / Git branching, reviews and release discipline
 
-**Chosen strategy.** Lightweight GitHub Flow with protected main and short-lived task branches. One public repository root, no permanent develop branch, service-specific Git roots or nested repos. Forks submit PRs into the same canonical repository.
+**Chosen strategy** (changed on 2026-12-26 by [ADR-0009](architecture/adr/ADR-0009-permanent-develop-branch.md); the PDF still shows the earlier policy). Two permanent branches: develop collects reviewed work, and protected main receives it through a pull request that the owner merges. Task branches are short-lived. One public repository root, no service-specific Git roots or nested repos. Forks submit PRs into the same canonical repository.
 
 **Branch naming**
-- main - reviewed, integration-ready trunk; no direct pushes beyond approved initial import.
-- feat/F-003-qr-pairing - approved feature or small vertical slice from main.
-- fix/BUG-0001-late-notes - accepted defect, reproduction and solution from main.
+- main - work approved by the owner; no direct pushes beyond approved initial import.
+- develop - reviewed and tested work for the next merge to main.
+- feat/F-003-qr-pairing - approved feature or small vertical slice from develop.
+- fix/BUG-0001-late-notes - accepted defect, reproduction and solution from develop.
 - docs/F-008-notes-clarity, refactor/F-004-state-reducer, chore/dependency-refresh - focused changes.
-- release/1.0 - optional stabilization or supported maintenance only; not default long-lived develop.
-- hotfix/BUG-0002-token-revoke - patch from affected released line, reviewed and tested, then forward-port fix to main.
+- release/1.0 - optional stabilization or supported maintenance only.
+- hotfix/BUG-0002-token-revoke - patch from affected released line, reviewed and tested, then forward-port fix to main and develop.
 
-**Pull request flow.** Create or claim issue, update main, branch, implement small modular change + tests + updated docs/registry, run checks, open PR with issue/feature/bug ID, exact test evidence and ADR if meaningful. Review by independent maintainer where available, resolve conversations, require passing checks, squash merge then delete branch. Never fabricate approvals. Avoid force push to main or release branches. For shared branches avoid rewriting others' history.
+**Pull request flow.** Create or claim issue, update develop, branch, implement small modular change + tests + updated docs/registry, run checks, open PR with issue/feature/bug ID, exact test evidence and ADR if meaningful. Review by independent maintainer where available, resolve conversations, require passing checks, then merge into develop with a merge commit. Keep the branch unless the owner decides to delete it. Never fabricate approvals. Avoid force push to main, develop or release branches. For shared branches avoid rewriting others' history.
 
 **Commit messages.** Conventional-style type(scope): concise change, plus feature/bug ID, e.g. feat(pairing): validate host pin (F-003) or fix(notes): discard stale reply (BUG-0001). Small coherent commits. Breaking changes need explicit contract, migration and ADR.
 
 **Protection and release gates.** After public repo is created, configure required PRs/checks, conversation resolution, no branch deletion/force push, one independent review when review team exists. Solo bootstrap uses PR + actual CI and documents missing reviewer. Require deckrelay-docs plus real Flutter and Windows checks after they exist. Release from approved verified commit with SemVer tag (v1.0.0 / v1.0.1), same app release tag for both apps, separate protocol version. Publish APK/Windows build, checksums, signing status and actual test matrix only after maintainer approval.
 
-**Hotfix.** Branch from supported release line/tag if main has moved ahead, reproduce/fix/regression, PR and approved patch tag; reconcile/forward-port to main. Revert through reviewed PR when needed. Do not rewrite a release tag or publish without explicit approval. Full commands, branch table and reviewer policy: docs/development/BRANCHING_STRATEGY.md.
+**Hotfix.** Branch from supported release line/tag if main has moved ahead, reproduce/fix/regression, PR and approved patch tag; reconcile/forward-port to main and develop. Revert through reviewed PR when needed. Do not rewrite a release tag or publish without explicit approval. Full commands, branch table and reviewer policy: docs/development/BRANCHING_STRATEGY.md.
 
 ## 18 / Modular code and dependency rules
 

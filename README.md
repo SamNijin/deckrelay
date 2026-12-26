@@ -1,144 +1,104 @@
 # DeckRelay
 
-**Open-source, local-first presentation controller** for Microsoft PowerPoint, built with Flutter and a Windows C#/.NET companion.
+Control a PowerPoint slideshow from your Android phone over your own Wi-Fi. No account, cloud service, ads or tracking.
 
-> **Status: V1.0 in progress, nothing released.** Both applications are implemented and pass their automated tests with synthetic slides. Nothing has been tested with real PowerPoint or on a physical phone yet. The [feature index](docs/features/README.md) shows the state of each feature.
+[![Desktop](https://github.com/SamNijin/deckrelay/actions/workflows/desktop.yml/badge.svg?branch=main)](https://github.com/SamNijin/deckrelay/actions/workflows/desktop.yml)
+[![Mobile](https://github.com/SamNijin/deckrelay/actions/workflows/mobile.yml/badge.svg?branch=main)](https://github.com/SamNijin/deckrelay/actions/workflows/mobile.yml)
+[![Documentation](https://github.com/SamNijin/deckrelay/actions/workflows/docs-check.yml/badge.svg?branch=main)](https://github.com/SamNijin/deckrelay/actions/workflows/docs-check.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Start here
+> **V1.0 is in development and has not been released.** The code for all V1.0 features is written and passes its automated tests with synthetic slides. It **has not been tested with real PowerPoint or on a physical phone**, so do not rely on it for a real presentation yet.
 
-- **Try it:** [desktop companion](desktop_companion/README.md) and [mobile app](mobile_app/README.md). Both run without PowerPoint by using synthetic slides.
-- **Contribute:** [contribution guidelines](CONTRIBUTING.md), [architecture](docs/architecture/MODULAR_ARCHITECTURE.md) and [documentation hub](docs/README.md).
-- **Specification:** [Markdown](docs/technical-spec.md), [PDF](docs/DeckRelay_Technical_and_Engineering_Specification_v3.pdf), and the [protocol](protocol/README.md).
-- **Coding agents:** follow [CLAUDE.md](CLAUDE.md). V1.1 and later need the owner's approval after V1.0 passes acceptance.
+## Features
 
-## One repository, two application directories
+- **See your slides:** current, previous and next slide as still images.
+- **Move through the show:** Next, Previous, or jump to any visible slide. The phone always follows the real slideshow, including changes made on the computer.
+- **Read your notes:** speaker notes appear only after you allow them on the computer, separately for each slideshow.
+- **Keep time:** elapsed time and an optional countdown.
+- **Choose a layout:** presenter, clicker with large buttons, or teleprompter.
+- **Recover from Wi-Fi loss:** the phone reconnects and shows the actual slide before the buttons work again.
+
+Animations and video are not shown on the phone. V1.0 supports one phone at a time.
+
+## How it works
 
 ```text
-deckrelay/                  # ONE public Git repository root
-├── README.md
-├── CLAUDE.md
-├── LICENSE
-├── ROADMAP.md
-├── CONTRIBUTING.md
-├── CODE_OF_CONDUCT.md
-├── SECURITY.md
-├── CHANGELOG.md
-├── THIRD_PARTY_NOTICES.md
-├── .gitignore
-├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   ├── PULL_REQUEST_TEMPLATE.md
-│   └── workflows/
-├── docs/
-│   ├── DeckRelay_Technical_and_Engineering_Specification_v3.pdf
-│   ├── README.md
-│   ├── technical-spec.md
-│   ├── features/            # 30 feature specs + registry
-│   ├── bugs/                # accepted bug reports + verified fixes
-│   ├── architecture/        # module boundaries and ADRs
-│   ├── development/         # workflow, branch, tests/release
-│   └── templates/           # feature, bug and decision templates
-├── protocol/
-│   ├── README.md            # error and close codes
-│   └── v1-examples.json
-├── scripts/
-│   ├── build-all.ps1
-│   ├── check-docs.py
-│   └── README.md
-├── assets/
-│   └── README.md
-├── mobile_app/                # Flutter Android (future iOS/tablet)
-│   └── README.md
-└── desktop_companion/         # Windows WPF/C#/.NET + API host
-    └── README.md
+Android phone  <-- encrypted, local network only -->  Windows companion  <-->  PowerPoint
 ```
 
-- Repository name working choice: deckrelay (availability and trademark not yet verified). Only the root is a Git repository. Initialize Git at root if needed; never run git init in either application directory, create submodules, nested repos or separate public repos.
-- Each application has its own dependency configuration, tests, outputs and per-service README. Shared protocol, license, issues, versioning, release notes and CI live at the root.
-- Both services must be independently buildable and have one root build entry point that runs both on Windows. Build outputs stay in their respective folders and are ignored by Git.
-- Future adapters remain within desktop_companion. Optional browser client assets stay in that project; no third mandatory service.
+1. Start the connection in the Windows companion.
+2. Scan its QR code with the phone. The code works once and expires after two minutes.
+3. Start your slideshow in PowerPoint and control it from the phone.
 
-## Product and release scope
+The QR code tells the phone exactly which computer to trust. You can revoke the phone at any time. Notes and slide images are never saved on the phone. The [security policy](SECURITY.md) has the details.
 
-| Release | Target |
+## Requirements
+
+| | |
 |---|---|
-| V1.0 | Windows + Android; live PowerPoint attach; current/previous/next static previews; Next/Previous/direct jump; secure QR pairing; state synchronization; speaker notes with opt-in; elapsed time/countdown; presenter, clicker and teleprompter modes; reconnect and cache; mock adapter; community and release readiness |
-| V1.1 | Blackout/resume, laser pointer and annotations; multiple clients; presenter/viewer roles; operator controls; shared timing |
-| V1.2 | Custom layouts and gestures; optional device controls; iOS/tablet; optional browser remote |
-| V2.0 | Capability-based LibreOffice, Keynote and Google Slides adapters; Linux/macOS as feasible; experimental live preview/voice control only after feasibility and privacy review |
+| Computer | Windows 10 or 11 with desktop PowerPoint |
+| Phone | Android 7.0 or later |
+| Network | Both devices on the same private Wi-Fi or hotspot |
 
-See [ROADMAP.md](ROADMAP.md) and the PDF for acceptance criteria. V1.0 is the only implementation scope now. The vision is local-only, privacy-first, no ads, mandatory accounts, paid backend or tracking. Static previews do not reproduce live animation/video.
+## Try a test build
 
-## System architecture
+There is no release to download yet. Each run of the [desktop](https://github.com/SamNijin/deckrelay/actions/workflows/desktop.yml) and [mobile](https://github.com/SamNijin/deckrelay/actions/workflows/mobile.yml) workflows has a test package under **Artifacts** for a few days. You need to be signed in to GitHub to download it.
 
-```text
-Flutter mobile_app
-    ⇅   pinned HTTPS + WSS over trusted LAN/hotspot
-Windows desktop_companion (WPF + ASP.NET Core)
-    ⇅   IPresentationAdapter / serialized STA COM
-Microsoft PowerPoint (authoritative slideshow)
+1. Unpack the Windows package and run `DeckRelay.exe --mock`. This uses synthetic slides and does not need PowerPoint. Without `--mock`, it uses PowerPoint.
+2. Install the APK on the phone and scan the code.
+
+The Windows package is not signed and the APK has a debug signature, so both systems show a warning. When Windows Firewall asks, allow private networks only.
+
+If something does not work, see [troubleshooting](docs/troubleshooting.md) or [open an issue](https://github.com/SamNijin/deckrelay/issues).
+
+## Build from source
+
+You need Flutter 3.44.6, the Android SDK, JDK 17 and .NET SDK 10.0.4xx.
+
+```sh
+# Windows companion: builds and tests on any platform, runs on Windows
+cd desktop_companion
+dotnet build DeckRelay.sln -c Release
+dotnet test DeckRelay.sln -c Release --no-build
+
+# Android app
+cd ../mobile_app
+flutter pub get
+flutter test
+flutter build apk --release
 ```
 
-The desktop app provides a mock adapter for development without Office; mock state must never masquerade as a real presentation. Native COM and cross-device validation require Windows with installed PowerPoint and a real Android device.
+On Windows, `.\scripts\build-all.ps1` checks and packages both. The [desktop](desktop_companion/README.md) and [mobile](mobile_app/README.md) guides cover running without PowerPoint, end-to-end tests and signing.
 
-## Engineering workflow (required for all contributors and coding agents)
+## Repository
 
-- Before coding: open/claim an issue, read the relevant F-NNN feature doc, approve scope and tests, create a short-lived branch from protected main (e.g., feat/F-003-qr-pairing). No permanent develop branch or nested Git.
-- While coding: keep feature domain/data/application/presentation boundaries in Flutter; keep Core independent and COM/WPF/server in separate .NET projects. See [modular architecture](docs/architecture/MODULAR_ARCHITECTURE.md). Use ADRs for contract or architectural changes.
-- Every feature and fix updates the corresponding docs, registry/index, test evidence and changelog in the same PR. Use test IDs TC-F-NNN-NN and document actual result, environment and PR. A bug must have accepted issue, BUG-NNNN document, reproduce, confirmed cause, verified solution, regression and fix/release evidence; private vulnerabilities stay private.
-- Run python3 scripts/check-docs.py before opening PR; The [CI workflows](.github/workflows/README.md) run it together with the mobile, desktop and end-to-end tests. Require PR review and passing check(s); squash merge, delete feature branch. Tag verified releases only with maintainer approval.
-- Feature documents record only checks that were actually run. The [manual acceptance plan](docs/development/MANUAL_ACCEPTANCE.md) lists what still needs real hardware.
+| Folder | Content |
+|---|---|
+| [desktop_companion](desktop_companion/README.md) | Windows companion: C#, .NET 10, WPF |
+| [mobile_app](mobile_app/README.md) | Android app: Flutter |
+| [protocol](protocol/README.md) | Messages that both applications share |
+| [docs](docs/README.md) | Specification, architecture, features, bugs |
+| [scripts](scripts/README.md) | Build and check scripts |
 
-## Expected user flow (V1.0)
+## Status and roadmap
 
-1. Launch Windows companion, explicitly start local connection and open PowerPoint slideshow.
-2. Scan host QR from Android. Receive confirmed session and current/adjacent previews.
-3. Select Presenter, Clicker or Teleprompter. Enable notes sharing on PC if desired; phone shows actual notes only after opt-in.
-4. Press Next/Previous or select a slide; PC changes first, mobile confirms result. PC-side changes also update phone.
-5. Review elapsed/countdown. If Wi-Fi drops, controls disable and app re-syncs before enabling them.
-6. Closing/replacing the show returns phone to waiting/new session. Revoke on desktop to invalidate access.
+| Version | Plan | State |
+|---|---|---|
+| V1.0 | Everything listed above | Code complete; [real-device tests](docs/development/MANUAL_ACCEPTANCE.md) open |
+| V1.1 | Laser pointer, annotations, blackout, several devices with roles | Not started |
+| V1.2 | Custom layouts, gestures, iOS and tablets, browser remote | Not started |
+| V2.0 | LibreOffice, Keynote and Google Slides | Exploration |
 
-## Build and run
+The [feature index](docs/features/README.md) shows the state and test results of each feature. See also the [roadmap](ROADMAP.md), [changelog](CHANGELOG.md) and [release checklist](docs/development/TESTING_AND_RELEASE.md).
 
-On Windows, with Flutter 3.44.6, the Android SDK, JDK 17 and .NET SDK 10.0.4xx installed, one script checks and packages both applications:
+## Contributing
 
-```powershell
-.\scripts\build-all.ps1
-```
+Contributions are welcome, and most work needs neither Windows nor PowerPoint. Start with the [contribution guide](CONTRIBUTING.md), and open pull requests against `develop`. Please follow the [code of conduct](CODE_OF_CONDUCT.md).
 
-On Linux or macOS, use the commands in the [mobile](mobile_app/README.md) and [desktop](desktop_companion/README.md) READMEs. Everything builds there, but the companion window and PowerPoint need Windows.
+Do not report security problems in a public issue. Follow the [security policy](SECURITY.md) instead.
 
-Check the documentation from any platform with `python3 scripts/check-docs.py`.
+## License
 
-The user must start the connection explicitly and allow private networks only in Windows Firewall. Do not expose the companion to the internet.
+[MIT](LICENSE), copyright SamNijin. Dependencies are listed in the [third-party notices](THIRD_PARTY_NOTICES.md).
 
-## Core guardrails
-
-- PowerPoint/adapter is authoritative: never simulate success, fabricate state or silently replay commands.
-- No keyboard injection in V1.0. Use real COM on STA; do not quit Office or alter source files.
-- QR certificate pinning for HTTP and WebSocket, no production plaintext/trust-all, no tokens in URLs/logs; revoke, rate limits and bounded retry.
-- Notes off per new session; no durable notes cache or note content in broadcasts/logs; a delayed note response must not bypass revocation.
-- Skip hidden slides, enforce boundaries, reject unsupported sessions. Preview is static, not live video.
-- Use capability interface; no unsupported V1.1+ controls/engines. No scope creep, no unrequested cloud functionality, no unverified dependencies.
-- Study open-source references in spec section 14 only; source reuse requires exact-version license, notices and provenance. No copied proprietary UI/assets; do not import unlicensed/GPL components without review.
-- Do not claim real-host testing, CI passing, release signing or published apps without evidence.
-
-## Open-source participation
-
-[Contribution guidelines](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
-
-**License:** [MIT](LICENSE), copyright SamNijin. Dependency licenses still need a final review before release; see the [third-party notices](THIRD_PARTY_NOTICES.md). No third-party source is included in this repository.
-
-## V1.0 public-release checklist
-
-- [ ] Both real app projects and root build work from one Git root.
-- [ ] Feature docs/registry and bug records maintained, actual tests linked, short-lived branches/PRs and protected main configured.
-- [ ] PowerPoint attach, navigation, previews and PC-side sync verified.
-- [ ] Notes opt-in, timer/countdown, three modes and accessible states verified.
-- [ ] Pairing, pinning, revoke, stale sessions, boundaries, hidden slides, reconnect and privacy checks pass.
-- [ ] Mock runs without Office; CI and fixture tests configured and verified.
-- [ ] Real Windows + Android validation documented with actual versions.
-- [ ] Build artifacts, checksum, signing status, installation and release notes documented.
-- [ ] Root/service READMEs and contributions/security templates finalized.
-- [ ] License copyright holder, notices and private vulnerability reporting confirmed.
-- [ ] Open issues/blocked checks clearly reported; no falsely marked releases.
+DeckRelay is an independent project and is not affiliated with Microsoft. PowerPoint is a trademark of Microsoft.

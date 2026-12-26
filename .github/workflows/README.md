@@ -9,7 +9,7 @@ Every pull request and every push to `main` runs these checks. All four first pa
 | `deckrelay-end-to-end` | `mobile.yml` | Runs the app's networking against the real .NET server | |
 | `deckrelay-windows-mock` | `desktop.yml` | Locked restore, format, build, test, package on Windows | `deckrelay-windows-unsigned` |
 
-Make all four required checks on `main`.
+Make all four required checks on `main` and `develop`.
 
 ## Test a pull request
 
