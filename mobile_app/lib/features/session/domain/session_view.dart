@@ -9,7 +9,17 @@ enum LinkStatus {
   replaced,
 }
 
-enum PresenterAction { next, previous, gotoSlide, blackout, resume }
+enum PresenterAction {
+  next,
+  previous,
+  gotoSlide,
+  blackout,
+  resume,
+  timerSet,
+  timerPause,
+  timerResume,
+  timerReset,
+}
 
 class PendingCommand {
   const PendingCommand(this.requestId, {this.ack});
@@ -54,6 +64,8 @@ class SessionView {
       _canCommand && state!.capabilities.navigate && !state!.blackedOut;
 
   bool get canSetBlackout => _canCommand && state!.capabilities.blackout;
+
+  bool get canChangeTimer => _canCommand && state!.capabilities.sharedTimer;
 
   bool get canAskForControl =>
       isLive && state != null && state!.isViewer && !state!.controlRequested;

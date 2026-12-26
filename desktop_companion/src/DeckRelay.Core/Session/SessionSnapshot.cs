@@ -40,6 +40,8 @@ public sealed record SessionSnapshot
 
     public TimerAnchor? Timer { get; init; }
 
+    public SharedTimer? SharedTimer { get; init; }
+
     public AdapterCapabilities Capabilities { get; init; } = AdapterCapabilities.None;
 
     public bool SpeakerNotesEnabled { get; init; }

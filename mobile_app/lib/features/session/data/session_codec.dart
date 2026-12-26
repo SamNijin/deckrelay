@@ -92,6 +92,15 @@ SessionState decodeSessionState(Map<String, Object?> json) {
     },
     deviceNumber: _optional<int>(json, 'deviceNumber'),
     controlRequested: _optional<bool>(json, 'controlRequested') ?? false,
+    sharedTimer: switch (_optional<Map<String, Object?>>(json, 'sharedTimer')) {
+      null => null,
+      final timer => SharedTimer(
+        running: _required<bool>(timer, 'running'),
+        elapsed: Duration(milliseconds: _required<int>(timer, 'elapsedMs')),
+        minutes: _optional<int>(timer, 'minutes'),
+        wasReset: _optional<bool>(timer, 'wasReset') ?? false,
+      ),
+    },
     reason: _optional<String>(json, 'reason'),
   );
   if (state.isPresenting &&
@@ -106,6 +115,7 @@ String encodeCommand({
   required SessionState state,
   required PresenterAction action,
   String? slideId,
+  int? minutes,
 }) => jsonEncode({
   'type': 'command',
   'requestId': requestId,
@@ -117,8 +127,13 @@ String encodeCommand({
     PresenterAction.gotoSlide => 'goto_slide',
     PresenterAction.blackout => 'blackout',
     PresenterAction.resume => 'resume',
+    PresenterAction.timerSet => 'timer_set',
+    PresenterAction.timerPause => 'timer_pause',
+    PresenterAction.timerResume => 'timer_resume',
+    PresenterAction.timerReset => 'timer_reset',
   },
   'slideId': ?slideId,
+  'minutes': ?minutes,
 });
 
 String encodeControlRequest(String requestId) =>
@@ -131,6 +146,7 @@ Capabilities _capabilities(Object? json) => json is Map<String, Object?>
         preview: json['preview'] == true,
         speakerNotes: json['speakerNotes'] == true,
         blackout: json['blackout'] == true,
+        sharedTimer: json['sharedTimer'] == true,
       )
     : const Capabilities();
 

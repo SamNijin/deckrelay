@@ -98,6 +98,28 @@ void main() {
       expect(decodeSessionState(old).capabilities.blackout, isFalse);
     });
 
+    test('shared timer decodes and is optional', () {
+      final before =
+          (decodeHostMessage(jsonEncode(fixture('afterNavigationStateEvent')))!
+                  as StateMessage)
+              .state;
+      final text = encodeCommand(
+        requestId: 'example-request-006',
+        state: before,
+        action: PresenterAction.timerSet,
+        minutes: 20,
+      );
+      expect(jsonDecode(text), fixture('timerSetCommand'));
+      final paused =
+          (decodeHostMessage(jsonEncode(fixture('pausedTimerStateEvent')))!
+                  as StateMessage)
+              .state
+              .sharedTimer!;
+      expect((paused.running, paused.minutes), (false, 20));
+      expect(paused.elapsed, const Duration(minutes: 13));
+      expect(decodeSessionState(fixture('waitingState')).sharedTimer, isNull);
+    });
+
     test('viewer state turns off every command and role is optional', () {
       final state =
           (decodeHostMessage(jsonEncode(fixture('viewerStateEvent')))!

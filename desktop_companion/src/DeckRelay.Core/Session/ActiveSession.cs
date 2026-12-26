@@ -16,6 +16,8 @@ internal sealed record ActiveSession
 
     public required TimerAnchor Timer { get; init; }
 
+    public required SharedTimer SharedTimer { get; init; }
+
     public required int DeckRevision { get; init; }
 
     public required IReadOnlyList<AdapterSlide> Deck { get; init; }
@@ -31,6 +33,7 @@ internal sealed record ActiveSession
         SessionId = "s-" + Guid.NewGuid().ToString("N"),
         ShowKey = reading.ShowKey!,
         Timer = timer,
+        SharedTimer = SharedTimer.StartAt(timer.StartedAt),
         DeckRevision = 1,
         Deck = reading.Slides,
         ContentStamp = reading.ContentStamp,

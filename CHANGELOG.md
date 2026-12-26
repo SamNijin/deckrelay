@@ -7,6 +7,7 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 - Added blackout and resume from the phone, confirmed by the computer (F-016, ADR-0010). Not yet run against PowerPoint.
 - Added pairing of up to eight devices with one presenter and read-only viewers, enforced by the computer (F-017, ADR-0011).
 - Added a device list to the companion window: give control, allow notes, revoke one or all devices, and answer requests for control from viewers (F-018). The window has not been run yet.
+- Added a timer shared by all devices, which the presenter can set, pause, resume and reset (F-019, ADR-0012).
 
 ## Unreleased — V1.0 implementation in progress
 

@@ -11,12 +11,33 @@ class Capabilities {
     this.preview = false,
     this.speakerNotes = false,
     this.blackout = false,
+    this.sharedTimer = false,
   });
 
   final bool navigate;
   final bool preview;
   final bool speakerNotes;
   final bool blackout;
+
+  /// This phone may change the shared timer.
+  final bool sharedTimer;
+}
+
+/// The clock all devices share, as of the state's server time.
+class SharedTimer {
+  const SharedTimer({
+    required this.running,
+    required this.elapsed,
+    this.minutes,
+    this.wasReset = false,
+  });
+
+  final bool running;
+  final Duration elapsed;
+
+  /// Planned length set by the presenter.
+  final int? minutes;
+  final bool wasReset;
 }
 
 /// State confirmed by the host. The app never edits or predicts it.
@@ -42,6 +63,7 @@ class SessionState {
     this.role = ClientRole.presenter,
     this.deviceNumber,
     this.controlRequested = false,
+    this.sharedTimer,
     this.reason,
   });
 
@@ -71,6 +93,9 @@ class SessionState {
 
   /// This phone asked for control and the operator has not answered.
   final bool controlRequested;
+
+  /// Null when no show runs or the host has no shared timer.
+  final SharedTimer? sharedTimer;
   final String? reason;
 
   bool get isViewer => role == ClientRole.viewer;

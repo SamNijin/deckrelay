@@ -21,7 +21,8 @@ class TimerLabel extends ConsumerWidget {
       children: [
         Text(
           '${reading.sinceAttachment ? 'Since attachment' : 'Elapsed'} '
-          '${formatDuration(reading.elapsed)}',
+          '${formatDuration(reading.elapsed)}'
+          '${reading.paused ? ', paused' : ''}',
           style: theme.textTheme.titleMedium,
         ),
         if (remaining != null)

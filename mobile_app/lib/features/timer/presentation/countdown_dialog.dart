@@ -1,20 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/settings.dart';
 
-/// Sets the local countdown. It never affects the slideshow.
-class CountdownDialog extends ConsumerStatefulWidget {
-  const CountdownDialog({super.key});
+/// Asks for a planned length in minutes. It never affects the slideshow.
+class CountdownDialog extends StatefulWidget {
+  const CountdownDialog({
+    required this.title,
+    required this.minutes,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String title;
+  final int? minutes;
+
+  /// Gets null when the countdown is turned off.
+  final void Function(int? minutes) onChanged;
 
   @override
-  ConsumerState<CountdownDialog> createState() => _CountdownDialogState();
+  State<CountdownDialog> createState() => _CountdownDialogState();
 }
 
-class _CountdownDialogState extends ConsumerState<CountdownDialog> {
+class _CountdownDialogState extends State<CountdownDialog> {
   late final TextEditingController _minutes = TextEditingController(
-    text: '${ref.read(settingsProvider).countdownMinutes ?? 30}',
+    text: '${widget.minutes ?? 30}',
   );
   String? _error;
 
@@ -36,13 +45,13 @@ class _CountdownDialogState extends ConsumerState<CountdownDialog> {
   }
 
   void _close(int? minutes) {
-    ref.read(settingsProvider.notifier).setCountdown(minutes);
     Navigator.of(context).pop();
+    widget.onChanged(minutes);
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: const Text('Countdown'),
+    title: Text(widget.title),
     scrollable: true,
     content: TextField(
       controller: _minutes,

@@ -5,6 +5,7 @@ class TimerReading {
   const TimerReading({
     required this.elapsed,
     required this.sinceAttachment,
+    this.paused = false,
     this.remaining,
   });
 
@@ -13,6 +14,9 @@ class TimerReading {
   /// The show was already running when the computer noticed it.
   final bool sinceAttachment;
 
+  /// The presenter paused the timer for everyone.
+  final bool paused;
+
   /// Countdown left, negative in overtime; null when the countdown is off.
   final Duration? remaining;
 
@@ -20,7 +24,8 @@ class TimerReading {
 }
 
 /// Uses the host's own clock for the time up to the snapshot and the phone's monotonic clock after
-/// it, so a wrong phone clock has no effect. Returns null when no show runs.
+/// it, so a wrong phone clock has no effect. The shared timer and its planned length win over the
+/// show's start time and the countdown set on this phone. Returns null when no show runs.
 TimerReading? readTimer({
   required SessionState? state,
   required Duration receivedAt,
@@ -31,14 +36,22 @@ TimerReading? readTimer({
   if (state == null || !state.isPresenting || startedAt == null) {
     return null;
   }
-  final elapsed = state.serverTime.difference(startedAt) + (now - receivedAt);
+  final shared = state.sharedTimer;
+  final sinceSnapshot = now - receivedAt;
+  final elapsed = switch (shared) {
+    null => state.serverTime.difference(startedAt) + sinceSnapshot,
+    SharedTimer(running: false) => shared.elapsed,
+    _ => shared.elapsed + sinceSnapshot,
+  };
   final shown = elapsed.isNegative ? Duration.zero : elapsed;
+  final minutes = shared?.minutes ?? countdownMinutes;
   return TimerReading(
     elapsed: shown,
-    sinceAttachment: state.timerAnchor == TimerAnchor.attachedToExistingShow,
-    remaining: countdownMinutes == null
-        ? null
-        : Duration(minutes: countdownMinutes) - shown,
+    sinceAttachment:
+        state.timerAnchor == TimerAnchor.attachedToExistingShow &&
+        !(shared?.wasReset ?? false),
+    paused: !(shared?.running ?? true),
+    remaining: minutes == null ? null : Duration(minutes: minutes) - shown,
   );
 }
 

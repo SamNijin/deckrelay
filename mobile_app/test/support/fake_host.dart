@@ -42,6 +42,9 @@ class FakeHost implements HostTransport {
   final List<Map<String, Object?>> commands = [];
   final List<String> requests = [];
   int controlRequests = 0;
+
+  /// Null behaves like a host before V1.1.
+  Map<String, Object?>? sharedTimer;
   FakeSocket? socket;
   int connections = 0;
   bool closed = false;
@@ -74,12 +77,14 @@ class FakeHost implements HostTransport {
         'preview': presenting,
         'speakerNotes': presenting,
         'blackout': presenting && canBlackout && !viewer,
+        'sharedTimer': presenting && sharedTimer != null && !viewer,
       },
       'speakerNotesEnabled': presenting && notesShared,
       'blackedOut': presenting && blackout,
       'role': viewer ? 'viewer' : 'presenter',
       'deviceNumber': 2,
       'controlRequested': controlRequested,
+      'sharedTimer': presenting ? sharedTimer : null,
     };
   }
 
@@ -116,6 +121,17 @@ class FakeHost implements HostTransport {
   void apply(Map<String, Object?> command) => change(() {
     if (command['action'] case 'blackout' || 'resume') {
       blackout = command['action'] == 'blackout';
+      return;
+    }
+    if (command['action'] case final String action
+        when action.startsWith('timer_')) {
+      sharedTimer = {
+        ...sharedTimer!,
+        if (action == 'timer_set') 'minutes': command['minutes'],
+        if (action == 'timer_pause') 'running': false,
+        if (action == 'timer_resume') 'running': true,
+        if (action == 'timer_reset') ...{'elapsedMs': 0, 'wasReset': true},
+      };
       return;
     }
     final order = visible.indexOf(slide);
