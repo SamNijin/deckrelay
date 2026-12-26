@@ -19,7 +19,7 @@
       "id": "F-002",
       "title": "Active PowerPoint session detection",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-002-powerpoint-session.md",
       "tests": [
         "TC-F-002-01",
@@ -86,7 +86,7 @@
       "id": "F-006",
       "title": "Previous and Next navigation",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-006-slide-navigation.md",
       "tests": [
         "TC-F-006-01",
@@ -193,7 +193,7 @@
       "id": "F-012",
       "title": "Mock adapter and development validation",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-012-mock-adapter.md",
       "tests": [
         "TC-F-012-01",

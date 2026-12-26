@@ -1,21 +1,21 @@
 # Feature documentation index
 
-Every product capability has an ID, module boundary, behavior/contract, failure policy and acceptance tests. Update the individual doc, registry and test evidence in the same PR as implementation. Status **planned** (V1.0) or **deferred** (future) is intentional; no application features have been implemented. See [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
+Every product capability has an ID, module boundary, behavior/contract, failure policy and acceptance tests. Update the individual doc, registry and test evidence in the same PR as implementation. Status reflects evidence recorded in each document: **implemented** means code and automated tests exist while real-platform checks are still open; **deferred** features have no code. See [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
 
 | ID | Feature | Release | Status |
 |---|---|---|---|
 | F-001 | [Desktop host lifecycle](F-001-desktop-host.md) | V1.0 | planned |
-| F-002 | [Active PowerPoint session detection](F-002-powerpoint-session.md) | V1.0 | planned |
+| F-002 | [Active PowerPoint session detection](F-002-powerpoint-session.md) | V1.0 | in_progress |
 | F-003 | [Secure QR pairing and revocation](F-003-secure-pairing.md) | V1.0 | planned |
 | F-004 | [Authoritative state and real-time synchronization](F-004-state-sync.md) | V1.0 | planned |
 | F-005 | [Current, previous and upcoming slide previews](F-005-slide-previews.md) | V1.0 | planned |
-| F-006 | [Previous and Next navigation](F-006-slide-navigation.md) | V1.0 | planned |
+| F-006 | [Previous and Next navigation](F-006-slide-navigation.md) | V1.0 | in_progress |
 | F-007 | [Change Slide and thumbnail picker](F-007-slide-picker.md) | V1.0 | planned |
 | F-008 | [Speaker notes and privacy](F-008-speaker-notes.md) | V1.0 | planned |
 | F-009 | [Presentation elapsed timer and countdown](F-009-presentation-timer.md) | V1.0 | planned |
 | F-010 | [Presenter, clicker and teleprompter modes](F-010-presenter-modes.md) | V1.0 | planned |
 | F-011 | [Reconnect, offline and error recovery](F-011-reconnect-recovery.md) | V1.0 | planned |
-| F-012 | [Mock adapter and development validation](F-012-mock-adapter.md) | V1.0 | planned |
+| F-012 | [Mock adapter and development validation](F-012-mock-adapter.md) | V1.0 | in_progress |
 | F-013 | [Accessibility and responsive layouts](F-013-accessibility.md) | V1.0 | planned |
 | F-014 | [Virtual laser pointer](F-014-laser-pointer.md) | V1.1 | deferred |
 | F-015 | [Reversible slide annotations](F-015-annotations.md) | V1.1 | deferred |

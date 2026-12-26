@@ -2,7 +2,13 @@
 
 This records actual changes, not planned features. See ROADMAP.md for future releases.
 
-## Unreleased — implementation handoff revision 3.0 (2026-12-26)
+## Unreleased — V1.0 implementation in progress
+
+- Added the engine-neutral .NET core: session identity and revisions, hidden-slide mapping, confirmed navigation, preview and notes policy, timer anchor (F-002, F-004, F-005, F-006, F-008, F-009).
+- Added the synthetic adapter and an adapter contract test suite (F-012).
+- Added the `deckrelay-windows-mock` CI workflow. It has not run on GitHub yet.
+
+## Handoff revision 3.0 (2026-12-26)
 
 - Adopted DeckRelay as working project name and the deckrelay monorepo/DeckRelay solution naming (availability unverified).
 - Added 30 feature documents and 90 target acceptance cases, registry/index, documentation-first PR gates, modular architecture and baseline ADRs.
