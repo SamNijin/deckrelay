@@ -33,7 +33,7 @@ public sealed class CompanionHost : IAsyncDisposable
         Coordinator = new SessionCoordinator(adapter, _time, coordinatorOptions);
         _previews = new PreviewService(Coordinator, adapter, _store);
         _notes = new NotesService(Coordinator, adapter);
-        Pairing = new PairingService(_time);
+        Pairing = new PairingService(_time, Coordinator.Access);
     }
 
     /// <summary>Operator-facing events. Text never includes content, credentials or paths.</summary>
@@ -76,7 +76,7 @@ public sealed class CompanionHost : IAsyncDisposable
         }
     }
 
-    /// <summary>Revokes the controller, closes the listener and drops cached images. Safe to repeat.</summary>
+    /// <summary>Revokes every client, closes the listener and drops cached images. Safe to repeat.</summary>
     public async Task StopAsync()
     {
         await _lifecycle.WaitAsync();
@@ -134,7 +134,7 @@ public sealed class CompanionHost : IAsyncDisposable
             return;
         }
 
-        Pairing.Revoke();
+        Pairing.RevokeAll();
         await listener.DisposeAsync();
         _listener = null;
         _store.RetainOnly(null, 0);

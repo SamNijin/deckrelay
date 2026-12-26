@@ -10,7 +10,8 @@ Every error body is `{"error":{"code","message"}}`. Codes beyond those listed in
 
 | Code | Status | Meaning |
 |---|---|---|
-| `already_paired` | 409 | The pairing secret is right, but another controller holds access. The secret stays valid until it expires. |
+| `device_limit` | 409 | The pairing secret is right, but eight devices are paired. The secret stays valid until it expires. Since V1.1. |
+| `already_paired` | 409 | Sent only by V1.0 hosts, which pair one phone. |
 | `throttled` | 429 | Five failed pairing attempts from one address within a minute. |
 
 `stale_session`, `no_active_session` and `invalid_slide` are 404. `stale_revision` is 409. Session-scoped requests need a numeric `rev`; without one the answer is 400 `invalid_payload`.
@@ -22,7 +23,7 @@ Every error body is `{"error":{"code","message"}}`. Codes beyond those listed in
 | 1001 | The host is stopping | Reconnect with backoff |
 | 1008, 1009 | Unreadable or oversized message | Client defect; reconnect |
 | 4401 | Access revoked or expired | Delete the credential and pair again |
-| 4409 | A newer connection from the same controller took over | Do not reconnect automatically |
+| 4409 | A newer connection from the same device took over | Do not reconnect automatically |
 
 A readable command with invalid fields gets a `command_ack` with `invalid_payload` instead of a close. Requests that carry an `Origin` header are refused, because no browser client exists in V1.0.
 
@@ -33,6 +34,12 @@ A repeated `requestId` in the same pairing and session returns the first result 
 ## Blackout (since V1.1)
 
 The commands `blackout` and `resume` hide and show the audience's slide. They take no `slideId`. `state.blackedOut` reports the real screen and `capabilities.blackout` tells whether the host supports it. Clients treat a missing field as `false`. While the screen is black, `next`, `previous` and `goto_slide` fail with `blacked_out`. See [ADR-0010](../docs/architecture/adr/ADR-0010-blackout-commands.md).
+
+## Roles (since V1.1)
+
+Each device receives its own state. `state.role` is `presenter` or `viewer`. `capabilities.navigate`, `capabilities.blackout` and `speakerNotesEnabled` already take the role into account, so apps that ignore `role` still switch the right controls off. Clients treat a missing role as `presenter` and an unknown one as `viewer`.
+
+A viewer's command fails with `forbidden`, and its notes requests return `disabled` unless the operator allows them. A role change arrives as a `session_state` with an unchanged `revision`. Only the computer can change roles. See [ADR-0011](../docs/architecture/adr/ADR-0011-roles-and-control.md).
 
 ## Synthetic content
 

@@ -115,7 +115,7 @@ public class ContentServiceTests
     }
 
     private static Task<NotesResult> ReadAsync(CoordinatorFixture fixture, NotesService notes, string slideId) =>
-        notes.GetAsync(fixture.Snapshot.SessionId!, slideId, fixture.Snapshot.DeckRevision, CoordinatorFixture.Token);
+        notes.GetAsync("client", fixture.Snapshot.SessionId!, slideId, fixture.Snapshot.DeckRevision, CoordinatorFixture.Token);
 
     private sealed class FakeStore : IPreviewStore
     {

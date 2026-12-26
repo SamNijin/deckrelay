@@ -9,6 +9,7 @@ enum HostFailureKind {
   /// The session or deck changed since the request was made.
   stale,
   alreadyPaired,
+  deviceLimit,
   throttled,
 
   /// The host answered but cannot serve this right now.

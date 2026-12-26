@@ -186,6 +186,37 @@ void main() {
     expect(find.byTooltip('Make screen black'), findsNothing);
   });
 
+  for (final mode in PresentationMode.values) {
+    testWidgets('TC-F-017-01 a viewer has no controls in ${mode.name} mode', (
+      tester,
+    ) async {
+      final harness = await open(
+        tester,
+        settings: Settings(mode: mode),
+        size: const Size(360, 640),
+        textScale: 2,
+      );
+      expect(find.text('Next'), findsOneWidget);
+
+      harness.host.change(() => harness.host.viewer = true);
+      await settle(tester);
+      expect(find.text('Viewing only').hitTestable(), findsOneWidget);
+      expect(find.text('Next'), findsNothing);
+      expect(find.byTooltip('Make screen black'), findsNothing);
+      await tester.tap(find.byTooltip('Change slide'));
+      await settle(tester);
+      await tester.tap(find.text('2'), warnIfMissed: false);
+      await settle(tester);
+      expect(harness.host.commands, isEmpty);
+
+      await tester.pageBack();
+      await settle(tester);
+      harness.host.change(() => harness.host.viewer = false);
+      await settle(tester);
+      expect(enabled(tester, 'Next'), isTrue);
+    });
+  }
+
   testWidgets('TC-F-007-01 picker marks the slide and cancel sends nothing', (
     tester,
   ) async {

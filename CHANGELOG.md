@@ -5,6 +5,7 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 ## Unreleased — V1.1 in progress
 
 - Added blackout and resume from the phone, confirmed by the computer (F-016, ADR-0010). Not yet run against PowerPoint.
+- Added pairing of up to eight devices with one presenter and read-only viewers, enforced by the computer (F-017, ADR-0011). The companion window cannot transfer control yet (F-018).
 
 ## Unreleased — V1.0 implementation in progress
 

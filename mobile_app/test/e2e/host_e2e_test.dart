@@ -150,6 +150,47 @@ void main() {
     await until(() => view().state!.blackedOut, 'black from the PC');
   });
 
+  test('TC-F-017-02 two phones, handoff and revoke', () async {
+    await host.run('show 3');
+    await pair();
+    await onSlide('slide-3');
+    final other = ProviderContainer(
+      overrides: [
+        credentialStoreProvider.overrideWithValue(MemoryCredentialStore()),
+        settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
+        allowLoopbackHostProvider.overrideWithValue(true),
+      ],
+    );
+    addTearDown(other.dispose);
+    other.listen(sessionProvider, (_, _) {});
+    await other.read(connectionProvider.future);
+    await host.run('pair');
+    await other.read(connectionProvider.notifier).pairWithQr(host.qrText);
+    SessionView second() => other.read(sessionProvider);
+    await until(() => second().state?.currentSlideId == 'slide-3', 'second');
+    expect((view().state!.isViewer, second().state!.isViewer), (false, true));
+
+    await host.run('control 2');
+    await until(
+      () => view().state!.isViewer && !second().state!.isViewer,
+      'handoff',
+    );
+    final first = phone.read(sessionProvider.notifier);
+    expect(await first.send(PresenterAction.next), isFalse);
+    expect(
+      await other.read(sessionProvider.notifier).send(PresenterAction.next),
+      isTrue,
+    );
+    await onSlide('slide-5');
+
+    await host.run('revoke 2');
+    await until(
+      () => other.read(connectionProvider).value!.credential == null,
+      'second revoked',
+    );
+    expect(view().isLive, isTrue);
+  });
+
   test('TC-F-011-02 reconnects to the current slide', () async {
     await host.run('show');
     await pair();

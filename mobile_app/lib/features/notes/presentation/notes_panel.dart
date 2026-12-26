@@ -64,8 +64,8 @@ class NotesPanel extends ConsumerWidget {
           ),
         NotesStatus.available => const _Hint('This slide has no notes.'),
         NotesStatus.disabled => const _Hint(
-          'Notes are not shared. Turn on speaker notes in DeckRelay on your '
-          'computer.',
+          'Notes are not shared with this phone. They can be turned on in '
+          'DeckRelay on the computer.',
         ),
         NotesStatus.notSupported => const _Hint(
           'Notes are not available for this slideshow.',

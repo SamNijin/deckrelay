@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Session;
 using DeckRelay.Server;
 using DeckRelay.Server.Serialization;
@@ -22,6 +23,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly TimeProvider _time;
     private readonly Func<IReadOnlyList<LanAddress>> _discover;
     private QrPayload? _offer;
+    private int _clientCount;
 
     public MainViewModel(
         CompanionHost host,
@@ -35,12 +37,12 @@ public sealed class MainViewModel : INotifyPropertyChanged
         _discover = discover ?? LanAddresses.Discover;
         Start = new RelayCommand(StartAsync, () => !IsRunning && SelectedAddress is not null);
         Stop = new RelayCommand(StopAsync, () => IsRunning);
-        NewCode = new RelayCommand(() => Run(ShowNewCode), () => IsRunning && !IsPaired);
-        Revoke = new RelayCommand(() => Run(_host.Pairing.Revoke), () => IsPaired);
+        NewCode = new RelayCommand(() => Run(ShowNewCode), () => IsRunning);
+        RevokeAll = new RelayCommand(() => Run(RevokeEveryone), () => Clients.Count > 0);
         Rescan = new RelayCommand(() => _host.Coordinator.RescanDeckAsync(CancellationToken.None), () => CanShareNotes);
         RefreshAddresses = new RelayCommand(() => Run(LoadAddresses), () => !IsRunning);
         _host.Coordinator.SnapshotChanged += _ => _post(NotifyAll);
-        _host.Pairing.ControllerChanged += () => _post(OnControllerChanged);
+        _host.Coordinator.Access.Changed += () => _post(OnClientsChanged);
         _host.Diagnostic += text => _post(() => AddLog(text));
         LoadAddresses();
     }
@@ -53,7 +55,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public RelayCommand NewCode { get; }
 
-    public RelayCommand Revoke { get; }
+    public RelayCommand RevokeAll { get; }
 
     public RelayCommand Rescan { get; }
 
@@ -91,8 +93,6 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public bool IsStopped => !IsRunning;
 
-    public bool IsPaired => _host.Pairing.Controller is not null;
-
     public bool CanShareNotes => _host.Coordinator.Snapshot.Status == SessionStatus.Presenting;
 
     public string Status => StatusText.Describe(_host.Coordinator.Snapshot);
@@ -100,8 +100,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public string Slide => StatusText.DescribeSlide(_host.Coordinator.Snapshot);
 
     public string Connection => !IsRunning ? "Connection is off."
-        : _host.Pairing.Controller is { } controller ? $"Connected controller: {controller.ClientName}"
-        : "Ready to pair.";
+        : Clients is not { Count: > 0 } clients ? "Ready to pair."
+        : $"Presenter: {clients.FirstOrDefault(client => client.CanControl)?.Name ?? "none"}. Viewers: {clients.Count(client => !client.CanControl)}.";
 
     /// <summary>Setting this asks the host; the displayed value always comes from its confirmed state.</summary>
     public bool NotesShared
@@ -115,14 +115,18 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public string PairingHint => LiveOffer is { } offer
         ? $"Scan with the DeckRelay app. Expires in {Math.Ceiling((offer.ExpiresAt - _time.GetUtcNow().UtcDateTime).TotalSeconds):0} s."
-        : IsRunning && !IsPaired ? "The code has expired. Create a new one." : "";
+        : !IsRunning ? ""
+        : Clients.Count == 0 ? "The code has expired. Create a new one."
+        : "Create a new code to add another device.";
 
     public string ManualPairing => LiveOffer is { } offer
         ? $"Address: {offer.BaseUrl}\nFingerprint: {offer.CertSha256}\nCode: {offer.PairingSecret}"
         : "";
 
+    private IReadOnlyList<ClientAccess> Clients => _host.Coordinator.Access.Clients;
+
     private QrPayload? LiveOffer =>
-        _offer is { } offer && IsRunning && !IsPaired && offer.ExpiresAt > _time.GetUtcNow().UtcDateTime ? offer : null;
+        _offer is { } offer && IsRunning && offer.ExpiresAt > _time.GetUtcNow().UtcDateTime ? offer : null;
 
     /// <summary>Called every second to age the pairing code.</summary>
     public void Tick()
@@ -168,10 +172,27 @@ public sealed class MainViewModel : INotifyPropertyChanged
         NotifyAll();
     }
 
-    private void OnControllerChanged()
+    private void RevokeEveryone()
     {
         _offer = null;
-        AddLog(IsPaired ? "Controller paired." : "Controller access ended.");
+        _host.Pairing.RevokeAll();
+    }
+
+    private void OnClientsChanged()
+    {
+        var count = Clients.Count;
+        if (count > _clientCount)
+        {
+            // Pairing used the code up.
+            _offer = null;
+            AddLog("Device paired.");
+        }
+        else if (count < _clientCount)
+        {
+            AddLog("Device access ended.");
+        }
+
+        _clientCount = count;
         NotifyAll();
     }
 
@@ -201,7 +222,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
     {
         // An empty name tells bindings that every property may have changed.
         Notify("");
-        foreach (var command in new[] { Start, Stop, NewCode, Revoke, Rescan, RefreshAddresses })
+        foreach (var command in new[] { Start, Stop, NewCode, RevokeAll, Rescan, RefreshAddresses })
         {
             command.Refresh();
         }

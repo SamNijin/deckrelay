@@ -43,7 +43,8 @@
       "blackout": false
     },
     "speakerNotesEnabled": false,
-    "blackedOut": false
+    "blackedOut": false,
+    "role": "presenter"
   },
   "sessionStateEvent": {
     "type": "session_state",
@@ -71,7 +72,8 @@
         "blackout": true
       },
       "speakerNotesEnabled": true,
-      "blackedOut": false
+      "blackedOut": false,
+      "role": "presenter"
     }
   },
   "slideListExcerpt": {
@@ -142,7 +144,8 @@
         "blackout": true
       },
       "speakerNotesEnabled": true,
-      "blackedOut": false
+      "blackedOut": false,
+      "role": "presenter"
     }
   },
   "blackoutCommand": {
@@ -178,7 +181,38 @@
         "blackout": true
       },
       "speakerNotesEnabled": true,
-      "blackedOut": true
+      "blackedOut": true,
+      "role": "presenter"
+    }
+  },
+  "viewerStateEvent": {
+    "type": "session_state",
+    "state": {
+      "protocolVersion": 1,
+      "sessionId": "s-42",
+      "revision": 12,
+      "deckRevision": 1,
+      "status": "presenting",
+      "presentationName": "Demo.pptx",
+      "totalVisibleSlides": 18,
+      "currentSlideId": "slide-6",
+      "currentDeckIndex": 6,
+      "currentOrder": 5,
+      "previousSlideId": "slide-5",
+      "nextSlideId": "slide-7",
+      "startedAt": "2026-12-25T10:00:00Z",
+      "reason": null,
+      "serverTime": "2026-12-25T10:12:36Z",
+      "timerAnchor": "show_begin",
+      "capabilities": {
+        "navigate": false,
+        "preview": true,
+        "speakerNotes": true,
+        "blackout": false
+      },
+      "speakerNotesEnabled": false,
+      "blackedOut": false,
+      "role": "viewer"
     }
   },
   "staleCommandAck": {
@@ -189,6 +223,16 @@
     "error": {
       "code": "stale_revision",
       "message": "Refresh state before navigating."
+    }
+  },
+  "forbiddenCommandAck": {
+    "type": "command_ack",
+    "requestId": "example-request-004",
+    "ok": false,
+    "stateRevision": 12,
+    "error": {
+      "code": "forbidden",
+      "message": "Another device controls the slideshow."
     }
   },
   "notesResponse": {

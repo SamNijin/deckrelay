@@ -25,6 +25,7 @@ class FakeHost implements HostTransport {
   bool notesShared = false;
   bool blackout = false;
   bool canBlackout = true;
+  bool viewer = false;
   String? reason;
   String timerAnchor = 'show_begin';
   Duration elapsed = const Duration(minutes: 5);
@@ -67,13 +68,14 @@ class FakeHost implements HostTransport {
       'serverTime': DateTime.utc(2026, 1, 1, 10).add(elapsed).toIso8601String(),
       'timerAnchor': presenting ? timerAnchor : null,
       'capabilities': {
-        'navigate': presenting,
+        'navigate': presenting && !viewer,
         'preview': presenting,
         'speakerNotes': presenting,
-        'blackout': presenting && canBlackout,
+        'blackout': presenting && canBlackout && !viewer,
       },
       'speakerNotesEnabled': presenting && notesShared,
       'blackedOut': presenting && blackout,
+      'role': viewer ? 'viewer' : 'presenter',
     };
   }
 

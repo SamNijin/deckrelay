@@ -14,9 +14,9 @@ Do not disclose or exploit another user's live presentation. Coordinate disclosu
 
 - Local network only; user-started private listener, no public port forwarding, no telemetry or accounts.
 - Single-use expiring QR pairing secret, exact host certificate pinning for HTTPS and WSS, authenticated API/images/notes; revoke/expiry, rate limits and payload validation.
-- PowerPoint session and deck revisions, idempotent command IDs, one controller in V1.0, no arbitrary commands/paths, no silent retry.
+- PowerPoint session and deck revisions, idempotent command IDs, one presenter at a time with roles checked by the host on every request, no arbitrary commands/paths, no silent retry.
 - Explicit per-session notes opt-in, memory-only notes, no content in logs, bounded preview cache and purge.
 - Mock uses synthetic content and opt-in isolated local development; production never permits trust-all TLS or plaintext.
 - CI uses least-privilege tokens and does not expose signing secrets to untrusted PRs. Third-party dependencies and license provenance must be reviewed.
 
-Before release, test authorization, stale sessions, certificate mismatch, revoke, privacy, malformed input and denial-of-service limits using a fake adapter and actual Windows/Android acceptance criteria. Future roles and browser clients require separate security review.
+Before release, test authorization, stale sessions, certificate mismatch, revoke, privacy, malformed input and denial-of-service limits using a fake adapter and actual Windows/Android acceptance criteria. Browser clients require separate security review.

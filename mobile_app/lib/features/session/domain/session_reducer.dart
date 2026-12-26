@@ -118,6 +118,7 @@ String? _describe(String? errorCode) => switch (errorCode) {
   'at_boundary' => 'There is no further slide.',
   'invalid_slide' => 'That slide is no longer available.',
   'blacked_out' => 'Show the slide again before changing it.',
+  'forbidden' => 'Another device controls the slideshow now.',
   'busy' => 'PowerPoint is busy. Try again.',
   'no_active_session' => 'The slideshow has ended.',
   'unsupported_session' => 'This slideshow cannot be controlled.',

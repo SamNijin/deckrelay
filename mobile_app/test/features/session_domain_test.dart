@@ -54,6 +54,10 @@ void main() {
       expect((ok! as AckMessage).ack.errorCode, isNull);
       final stale = decodeHostMessage(jsonEncode(fixture('staleCommandAck')));
       expect((stale! as AckMessage).ack.errorCode, 'stale_revision');
+      final refused = decodeHostMessage(
+        jsonEncode(fixture('forbiddenCommandAck')),
+      );
+      expect((refused! as AckMessage).ack.errorCode, 'forbidden');
     });
 
     test('command encodes exactly', () {
@@ -92,6 +96,21 @@ void main() {
         ..['capabilities'] = {'navigate': true};
       expect(decodeSessionState(old).blackedOut, isFalse);
       expect(decodeSessionState(old).capabilities.blackout, isFalse);
+    });
+
+    test('viewer state turns off every command and role is optional', () {
+      final state =
+          (decodeHostMessage(jsonEncode(fixture('viewerStateEvent')))!
+                  as StateMessage)
+              .state;
+      expect(state.isViewer, isTrue);
+      final view = run([StateReceived(state, Duration.zero, opensLink: true)]);
+      expect((view.canNavigate, view.canSetBlackout), (false, false));
+
+      SessionState withRole(Object? role) =>
+          decodeSessionState({...fixture('waitingState'), 'role': role});
+      expect(withRole(null).isViewer, isFalse);
+      expect(withRole('later').isViewer, isTrue);
     });
 
     test('unknown additions are tolerated and broken messages are not', () {

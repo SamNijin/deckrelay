@@ -3,6 +3,9 @@ namespace DeckRelay.Core;
 public enum ErrorCode
 {
     InvalidPayload,
+
+    /// <summary>The client may not do this in its current role.</summary>
+    Forbidden,
     NoActiveSession,
     UnsupportedSession,
     StaleSession,
