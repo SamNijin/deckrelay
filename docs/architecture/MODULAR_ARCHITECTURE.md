@@ -1,6 +1,6 @@
 # Modular architecture and code conventions
 
-The product uses one public monorepo with exactly two application folders. Avoid microservices, nested repositories and duplicated shared state. This is the target architecture; no application source has been generated in this handoff.
+The product uses one public monorepo with exactly two application folders. Avoid microservices, nested repositories and duplicated shared state. The layouts below show the actual modules.
 
 ## Dependency direction
 
@@ -29,36 +29,29 @@ Flutter and C# share semantics, not source or host filesystem. Never reference .
 ```text
 lib/
   main.dart
-  app/
-    routing.dart
-    theme/
-    composition/
+  app/               # screen choice, theme
+    composition/     # ports wired to implementations; tests override these
   core/
-    config/
-    network/          # pinned HTTP, WebSocket transport
-    security/         # QR parser, cert pin policy, secure credentials
-    logging/          # sanitized diagnostics
-    storage/          # bounded cache and preference primitives
-    permissions/
+    network/         # pinned HTTPS/WSS transport, backoff
+    security/        # credential, secure storage
+    platform/        # clock, keeping the screen awake
   features/
-    connection/      # F-003, F-011
-    session/         # F-004 authoritative state, pending commands
-    preview/         # F-005 cache and slide image models
-    presentation/    # F-006, F-010 shared control and modes
+    connection/      # F-003 pairing
+    session/         # F-004, F-006, F-011 confirmed state, commands, reconnect
+    preview/         # F-005 image cache
+    presentation/    # F-010, F-013 modes and controls
     slide_picker/    # F-007
-    notes/           # F-008 privacy and view
-    timer/           # F-009 injected clock
-    settings/        # local settings and modes
-  shared/
-    widgets/
-    accessibility/
+    notes/           # F-008
+    timer/           # F-009
+    settings/        # local preferences
+  shared/widgets/
 test/
-  core/
-  features/          # mirrors lib/features
-integration_test/
+  core/ features/ app/
+  e2e/               # against the real .NET server
+  support/           # fakes and fixtures
 ```
 
-Each feature has domain/ (entities, pure rules, abstract repositories), data/ (DTO mapping, API/local repository implementations), application/ (controller/provider/use cases), and presentation/ (widgets/screens). Create only layers needed for its responsibility; do not create meaningless wrappers or empty layers. Domain knows neither Flutter widgets, Riverpod nor Dio. Presentation receives typed state and sends intentions; no networking or secret storage in widgets. Application owns pending/confirmed state, not duplicate state per screen. Data implements narrow domain ports; networking in core; reusable UI in shared.
+Each feature has domain/ (entities, pure rules, abstract repositories), data/ (DTO mapping, API/local repository implementations), application/ (controller/provider/use cases), and presentation/ (widgets/screens). Create only layers needed for its responsibility; do not create meaningless wrappers or empty layers. Domain knows neither Flutter widgets, Riverpod nor the network library. Presentation receives typed state and sends intentions; no networking or secret storage in widgets. Application owns pending/confirmed state, not duplicate state per screen. Data implements narrow domain ports; networking in core; reusable UI in shared.
 
 **Cross-feature dependency rule:** connection supplies authenticated transport via a port; session supplies read-only state and command coordinator via public domain/application interfaces. Preview, notes, timer, slide picker and modes consume it; they do not import private internals or each other's state. Keep one session controller. Use immutable typed models, explicit error categories, injected clock/cache/transport for tests, and dispose subscriptions on session change/revoke.
 
@@ -82,6 +75,7 @@ src/
     Preview/
     Notes/
   DeckRelay.Mock/          # synthetic adapter only
+  DeckRelay.DevHost/       # console host over the mock, not released (ADR-0005)
   DeckRelay.Server/
     Security/              # TLS, pairing, auth/revoke/rate limit
     Endpoints/             # REST DTOs and route handlers
@@ -92,7 +86,8 @@ tests/
   DeckRelay.Core.Tests/
   DeckRelay.Server.Tests/
   DeckRelay.Adapter.ContractTests/
-  DeckRelay.PowerPoint.ManualTests/  # or documented manual suite
+  DeckRelay.PowerPoint.Tests/  # rules only; COM is checked manually
+  DeckRelay.Desktop.Tests/     # view models
 ```
 
 Core should be portable and free of WPF/COM dependencies. Server validates auth, parses/serializes transport and delegates state changes to Core; no direct COM calls in endpoints. Desktop creates adapter/server/coordinator, owns start/stop and viewmodel state; no business or network logic mixed into WPF views. PowerPoint owns one STA queue/message loop, reference lifetime, Office-busy handling and read-only preview/notes. Mock implements the same ports using explicit synthetic state. Use separate class libraries for meaningful boundaries rather than one huge service. Future adapter providers remain under desktop_companion/src; use capability flags rather than PowerPoint assumptions in core/client.
@@ -107,4 +102,4 @@ Core should be portable and free of WPF/COM dependencies. Server validates auth,
 
 ## Initial decisions
 
-See [ADR index](adr/README.md). Planned architecture is subject to real implementation verification; actual API/assembly/module paths and run commands must be updated as code is created.
+See [ADR index](adr/README.md). Update this page when a module moves.
