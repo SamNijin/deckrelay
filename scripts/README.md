@@ -18,6 +18,14 @@ python3 scripts/check-apk.py path/to/app-release.apk
 
 Fails if the APK asks for an unexpected permission or contains Google's ML Kit, Play Services or data transport components. It needs `ANDROID_HOME` or `ANDROID_SDK_ROOT`.
 
+## clean-artifacts.sh (Linux, needs the GitHub CLI)
+
+```sh
+DRY_RUN=1 scripts/clean-artifacts.sh SamNijin/deckrelay 24
+```
+
+Deletes workflow artifacts older than the given number of hours. With `DRY_RUN=1` it only lists them. The **Clean artifacts** workflow runs it twice a day.
+
 ## check-docs.py (any platform)
 
 ```sh

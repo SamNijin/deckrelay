@@ -14,6 +14,7 @@ The original policy merged every task branch straight into `main`, with squash m
 ## Decision
 Option 2.
 
+- `develop` is the staging branch: test packages are built from it and tried before anything reaches `main`.
 - Task branches start from `develop` and merge into it through a pull request.
 - `main` changes only through a pull request from `develop`, or from a hotfix branch. The owner merges it.
 - Pull requests use merge commits, so individual commits stay visible and stacked branches need no rebasing.

@@ -42,7 +42,7 @@ The QR code tells the phone exactly which computer to trust. You can revoke the 
 
 ## Try a test build
 
-There is no release to download yet. Each run of the [desktop](https://github.com/SamNijin/deckrelay/actions/workflows/desktop.yml) and [mobile](https://github.com/SamNijin/deckrelay/actions/workflows/mobile.yml) workflows has a test package under **Artifacts** for a few days. You need to be signed in to GitHub to download it.
+There is no release to download yet. Maintainers can build test packages with the [Build apps](https://github.com/SamNijin/deckrelay/actions/workflows/build.yml) workflow. Everyone signed in to GitHub can download them from the finished run, under **Artifacts**, for one day.
 
 1. Unpack the Windows package and run `DeckRelay.exe --mock`. This uses synthetic slides and does not need PowerPoint. Without `--mock`, it uses PowerPoint.
 2. Install the APK on the phone and scan the code.
