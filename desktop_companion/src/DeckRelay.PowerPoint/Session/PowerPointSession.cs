@@ -1,0 +1,194 @@
+using System.Runtime.InteropServices;
+using DeckRelay.Core.Adapters;
+using DeckRelay.PowerPoint.Com;
+
+namespace DeckRelay.PowerPoint.Session;
+
+/// <summary>
+/// Finds the running slideshow. Every member runs on the dispatcher thread. A reference to
+/// PowerPoint is held only while a show runs, so closing PowerPoint is never blocked.
+/// </summary>
+internal sealed class PowerPointSession(Action changed, TimeProvider time)
+{
+    private const string ProgId = "PowerPoint.Application";
+    private const int True = -1;
+
+    /// <summary>Reading a whole deck takes several calls per slide, so it is not done on every poll.</summary>
+    private static readonly TimeSpan DeckRefreshInterval = TimeSpan.FromSeconds(5);
+
+    private static readonly AdapterCapabilities Capabilities = new(Navigate: true, Preview: true, SpeakerNotes: true);
+
+    private object? _application;
+    private ApplicationEvents? _events;
+    private int _generation;
+    private AdapterSlide[] _deck = [];
+    private string? _deckShowKey;
+    private long _deckReadAt;
+
+    public AdapterReading Read()
+    {
+        try
+        {
+            using var scope = new ComScope();
+            if (Attach(out var unavailable) is not { } application)
+            {
+                return AdapterReading.Unavailable(unavailable);
+            }
+
+            var windows = scope.Use(((dynamic)application).SlideShowWindows);
+            var count = (int)windows.Count;
+            if (count == 0)
+            {
+                Detach();
+                return AdapterReading.Waiting();
+            }
+
+            return count > 1 ? AdapterReading.Unsupported(ShowRules.MultipleShows) : ReadShow(scope, windows);
+        }
+        catch (COMException exception) when (OfficeCall.Classify(exception.HResult) == AdapterFailure.Disconnected)
+        {
+            Detach();
+            return AdapterReading.Unavailable("presentation_app_not_running");
+        }
+    }
+
+    /// <summary>Runs an operation on the show identified by <paramref name="showKey"/>.</summary>
+    public T WithShow<T>(string showKey, Func<ComScope, dynamic, dynamic, T> operation)
+    {
+        using var scope = new ComScope();
+        if (_application is null)
+        {
+            throw Ended();
+        }
+
+        var windows = scope.Use(((dynamic)_application).SlideShowWindows);
+        if ((int)windows.Count != 1)
+        {
+            throw Ended();
+        }
+
+        var window = scope.Use(windows[1]);
+        var presentation = scope.Use(window.Presentation);
+        if (ShowKey(window, presentation) != showKey)
+        {
+            throw Ended();
+        }
+
+        return operation(scope, window, presentation);
+    }
+
+    public void Detach()
+    {
+        _events?.Unsubscribe();
+        _events = null;
+        _deck = [];
+        _deckShowKey = null;
+        if (_application is not null)
+        {
+            Marshal.ReleaseComObject(_application);
+            _application = null;
+            _generation++;
+        }
+    }
+
+    private AdapterReading ReadShow(ComScope scope, dynamic windows)
+    {
+        var window = scope.Use(windows[1]);
+        var presentation = scope.Use(window.Presentation);
+        var view = scope.Use(window.View);
+        var settings = scope.Use(presentation.SlideShowSettings);
+        string showKey = ShowKey(window, presentation);
+        var facts = new ShowFacts(
+            (int)view.State, (int)settings.ShowType, (int)settings.RangeType, (int)view.IsNamedShow == True);
+        if (ShowRules.UnsupportedReason(facts) is { } reason)
+        {
+            return AdapterReading.Unsupported(reason, showKey);
+        }
+
+        var slide = scope.Use(view.Slide);
+        var currentId = SlideIds.Format((int)slide.SlideID);
+        RefreshDeck(scope, presentation, showKey, currentId);
+        return new AdapterReading
+        {
+            Status = AdapterStatus.Presenting,
+            ShowKey = showKey,
+            PresentationName = (string)presentation.Name,
+            Slides = _deck,
+            CurrentSlideId = currentId,
+            Capabilities = Capabilities,
+        };
+    }
+
+    private void RefreshDeck(ComScope scope, dynamic presentation, string showKey, string currentId)
+    {
+        var slides = scope.Use(presentation.Slides);
+        var count = (int)slides.Count;
+        if (_deckShowKey == showKey
+            && _deck.Length == count
+            && time.GetElapsedTime(_deckReadAt) < DeckRefreshInterval
+            && _deck.Any(slide => slide.SlideId == currentId))
+        {
+            return;
+        }
+
+        var deck = new List<AdapterSlide>(count);
+        for (var index = 1; index <= count; index++)
+        {
+            using var slideScope = new ComScope();
+            var slide = slideScope.Use(slides[index]);
+            var transition = slideScope.Use(slide.SlideShowTransition);
+            deck.Add(new AdapterSlide(
+                SlideIds.Format((int)slide.SlideID), index, (int)transition.Hidden == True, ReadTitle(slideScope, slide)));
+        }
+
+        _deck = [.. deck];
+        _deckShowKey = showKey;
+        _deckReadAt = time.GetTimestamp();
+    }
+
+    private static string? ReadTitle(ComScope scope, dynamic slide)
+    {
+        var shapes = scope.Use(slide.Shapes);
+        if ((int)shapes.HasTitle != True)
+        {
+            return null;
+        }
+
+        var title = scope.Use(shapes.Title);
+        var frame = scope.Use(title.TextFrame);
+        var range = scope.Use(frame.TextRange);
+        var text = ((string)range.Text).ReplaceLineEndings(" ").Replace('\v', ' ').Trim();
+        return text.Length == 0 ? null : text;
+    }
+
+    /// <summary>The generation separates two runs of the same file that reuse a window handle.</summary>
+    private string ShowKey(dynamic window, dynamic presentation) =>
+        $"{_generation}:{(long)window.HWND}:{(string)presentation.FullName}";
+
+    private object? Attach(out string unavailable)
+    {
+        unavailable = "";
+        if (_application is not null)
+        {
+            return _application;
+        }
+
+        if (NativeMethods.CLSIDFromProgID(ProgId, out var classId) < 0)
+        {
+            unavailable = "presentation_app_not_installed";
+            return null;
+        }
+
+        if (NativeMethods.GetActiveObject(ref classId, IntPtr.Zero, out var application) < 0 || application is null)
+        {
+            unavailable = "presentation_app_not_running";
+            return null;
+        }
+
+        _application = application;
+        _events = ApplicationEvents.TrySubscribe(application, changed, () => _generation++);
+        return application;
+    }
+
+    private static AdapterException Ended() => new(AdapterFailure.Disconnected, "The show has ended.");
+}
