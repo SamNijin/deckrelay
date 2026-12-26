@@ -1,7 +1,7 @@
 # F-001 — Desktop host lifecycle
 
 - Release: V1.0
-- Status: planned
+- Status: in_progress
 - Depends on: None (foundation)
 - Issue / PR: not assigned (create on GitHub before implementation)
 - Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
@@ -28,16 +28,16 @@ Provide an explicit, discoverable Windows companion that starts the local servic
 - Logs contain no notes, slides, QR secrets, bearer tokens or filesystem paths.
 
 ## Acceptance and test plan
-Every check starts as **not run**; implement tests and link actual evidence before changing status.
+Results record actual runs only; anything not executed stays **Not run**.
 
 | Test ID | Level | Acceptance criterion | Result |
 |---|---|---|---|
-| TC-F-001-01 | unit | Start/stop is idempotent; cancellation and cleanup happen once. | Not run |
-| TC-F-001-02 | integration | Bind only the selected private interface; verify port conflict is reported. | Not run |
+| TC-F-001-01 | unit | Start/stop is idempotent; cancellation and cleanup happen once. | Passed |
+| TC-F-001-02 | integration | Bind only the selected private interface; verify port conflict is reported. | Passed |
 | TC-F-001-03 | manual | Start/stop WPF with PowerPoint open and verify Office remains running. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: pending.
-- Actual test command, date, environment, result and evidence: not run.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Server/{CompanionHost,ProtocolListener,HostOptions}.cs`; the WPF window is pending.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `dotnet test tests/DeckRelay.Server.Tests` (`HostLifecycleTests`): passed. TC-F-001-03 needs Windows with PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

@@ -4,14 +4,14 @@ Every product capability has an ID, module boundary, behavior/contract, failure 
 
 | ID | Feature | Release | Status |
 |---|---|---|---|
-| F-001 | [Desktop host lifecycle](F-001-desktop-host.md) | V1.0 | planned |
+| F-001 | [Desktop host lifecycle](F-001-desktop-host.md) | V1.0 | in_progress |
 | F-002 | [Active PowerPoint session detection](F-002-powerpoint-session.md) | V1.0 | in_progress |
-| F-003 | [Secure QR pairing and revocation](F-003-secure-pairing.md) | V1.0 | planned |
-| F-004 | [Authoritative state and real-time synchronization](F-004-state-sync.md) | V1.0 | planned |
-| F-005 | [Current, previous and upcoming slide previews](F-005-slide-previews.md) | V1.0 | planned |
+| F-003 | [Secure QR pairing and revocation](F-003-secure-pairing.md) | V1.0 | in_progress |
+| F-004 | [Authoritative state and real-time synchronization](F-004-state-sync.md) | V1.0 | in_progress |
+| F-005 | [Current, previous and upcoming slide previews](F-005-slide-previews.md) | V1.0 | in_progress |
 | F-006 | [Previous and Next navigation](F-006-slide-navigation.md) | V1.0 | in_progress |
-| F-007 | [Change Slide and thumbnail picker](F-007-slide-picker.md) | V1.0 | planned |
-| F-008 | [Speaker notes and privacy](F-008-speaker-notes.md) | V1.0 | planned |
+| F-007 | [Change Slide and thumbnail picker](F-007-slide-picker.md) | V1.0 | in_progress |
+| F-008 | [Speaker notes and privacy](F-008-speaker-notes.md) | V1.0 | in_progress |
 | F-009 | [Presentation elapsed timer and countdown](F-009-presentation-timer.md) | V1.0 | planned |
 | F-010 | [Presenter, clicker and teleprompter modes](F-010-presenter-modes.md) | V1.0 | planned |
 | F-011 | [Reconnect, offline and error recovery](F-011-reconnect-recovery.md) | V1.0 | planned |
