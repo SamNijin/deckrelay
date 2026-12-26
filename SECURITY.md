@@ -2,7 +2,7 @@
 
 ## Status and supported releases
 
-No public software release exists yet; this repository is an implementation handoff. Maintainers must populate supported versions and security patch policy after V1.0 is released.
+No public release exists yet. V1.0 is implemented but has not passed real-device acceptance. Maintainers must populate supported versions and security patch policy after V1.0 is released.
 
 ## Reporting vulnerabilities
 

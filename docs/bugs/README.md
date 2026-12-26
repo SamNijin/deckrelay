@@ -1,6 +1,6 @@
 # Bug register and verified solutions
 
-**Status:** no actual application bugs have been reported or reproduced in this handoff because the apps have not been implemented. Do not interpret an empty list as proven bug-free.
+**Status:** no accepted application bugs are recorded. Neither application has been released or run on real hardware yet, so an empty list does not mean they are free of bugs.
 
 Use this durable index plus [registry.json](registry.json). For each accepted public issue, allocate a unique BUG-NNNN ID, document the report/reproduction and add a record in this folder using [bug template](../templates/BUG_TEMPLATE.md). Record root cause and verified solution on fixing it; link GitHub issue, feature, PR, regression tests and release version.
 
