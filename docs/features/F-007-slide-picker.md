@@ -36,7 +36,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-007-03 | manual | Jump to middle slide after a hidden gap and verify PowerPoint lands on correct original index. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Navigation`, `mobile_app/lib/features/slide_picker`; PR pending.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Navigation`, `mobile_app/lib/features/slide_picker`; PR [#2](https://github.com/SamNijin/deckrelay/pull/2), [#6](https://github.com/SamNijin/deckrelay/pull/6).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET SDK 10.0.405 `NavigationTests`, `SessionSocketTests`; Flutter 3.44.6 `test/app/app_test.dart`: passed with synthetic slides. TC-F-007-03 needs PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

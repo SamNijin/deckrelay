@@ -18,7 +18,7 @@ Mark test mapping in source or test report with TC-F-NNN-NN and BUG-NNNN. Record
 
 ## CI plan in single repository
 
-- Four checks run on every pull request: `deckrelay-docs`, `deckrelay-flutter`, `deckrelay-end-to-end` and `deckrelay-windows-mock`. The [CI guide](../../.github/workflows/README.md) describes them and how to test a pull request. None has run on GitHub yet.
+- Four checks run on every pull request: `deckrelay-docs`, `deckrelay-flutter`, `deckrelay-end-to-end` and `deckrelay-windows-mock`. The [CI guide](../../.github/workflows/README.md) describes them and how to test a pull request. On 2026-12-26 all four passed for pull request [#7](https://github.com/SamNijin/deckrelay/pull/7). On Windows, all 130 .NET tests passed, including the two that Linux skips ([desktop](https://github.com/SamNijin/deckrelay/actions/runs/51934796209)). On Linux, the 72 app tests, the 5 end-to-end tests and the APK check passed ([mobile and end-to-end](https://github.com/SamNijin/deckrelay/actions/runs/51934796074)).
 - Root scripts/build-all.ps1 checks and packages both projects on Windows and writes SHA-256 checksums. It has not been run on Windows yet. Real COM/hardware manual suite blocks public release, not ordinary mock PR testing. Fix failures, track accepted defects in bug register; document valid blocked checks rather than inventing green status.
 - Release job (maintainer approved tags): versioned APK + Windows package, checksums and signing status, reproducible build info, known defects, changelog and verification evidence. Keep release signing keys out of code and untrusted PR.
 

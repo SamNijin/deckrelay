@@ -38,7 +38,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-008-03 | manual | Real deck with notes, blank notes and hidden slide; verify correct text/privacy. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Notes`, `desktop_companion/src/DeckRelay.PowerPoint/Notes`, `mobile_app/lib/features/notes`; PR pending.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Notes`, `desktop_companion/src/DeckRelay.PowerPoint/Notes`, `mobile_app/lib/features/notes`; PR [#2](https://github.com/SamNijin/deckrelay/pull/2), [#3](https://github.com/SamNijin/deckrelay/pull/3), [#4](https://github.com/SamNijin/deckrelay/pull/4), [#5](https://github.com/SamNijin/deckrelay/pull/5), [#6](https://github.com/SamNijin/deckrelay/pull/6).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET SDK 10.0.405 `ContentServiceTests`, `ContentEndpointTests`; Flutter 3.44.6 `session_controller_test.dart` and the end-to-end test: passed with synthetic notes. TC-F-008-03 needs PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

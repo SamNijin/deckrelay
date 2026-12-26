@@ -37,7 +37,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-004-03 | manual | PC keyboard/clicker changes appear on phone within target on real PowerPoint. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Session`, `desktop_companion/src/DeckRelay.Server/WebSockets`, `mobile_app/lib/features/session`; PR pending.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Session`, `desktop_companion/src/DeckRelay.Server/WebSockets`, `mobile_app/lib/features/session`; PR [#2](https://github.com/SamNijin/deckrelay/pull/2), [#3](https://github.com/SamNijin/deckrelay/pull/3), [#5](https://github.com/SamNijin/deckrelay/pull/5).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET `SessionSocketTests` and Flutter 3.44.6 `test/features/session_domain_test.dart`: passed. TC-F-004-03 needs PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

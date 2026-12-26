@@ -14,7 +14,7 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 - Replaced the ML Kit based scanner with an open-source one, because ML Kit reports usage data to Google (F-003, ADR-0008).
 - Added end-to-end tests of the app's networking against the real .NET server (F-012).
 - Documented error and close codes in `protocol/README.md`.
-- Added the `deckrelay-windows-mock`, `deckrelay-flutter` and `deckrelay-end-to-end` CI checks. None has run on GitHub yet.
+- Added the `deckrelay-windows-mock`, `deckrelay-flutter` and `deckrelay-end-to-end` CI checks.
 
 ## Handoff revision 3.0 (2026-12-26)
 
