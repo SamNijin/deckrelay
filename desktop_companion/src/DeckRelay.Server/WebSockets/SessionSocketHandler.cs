@@ -43,7 +43,7 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
 
         using var ending = CancellationTokenSource.CreateLinkedTokenSource(aborted, grant.Ended, replaced.Token, hostStopping);
         var outbox = Channel.CreateBounded<object>(MaxQueuedMessages);
-        var commands = Channel.CreateBounded<NavigationCommand>(MaxQueuedCommands);
+        var commands = Channel.CreateBounded<PresenterCommand>(MaxQueuedCommands);
 
         void Send(object message)
         {
@@ -95,7 +95,7 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
 
     /// <summary>Returns a close status when the client broke the protocol, or null when it closed.</summary>
     private async Task<WebSocketCloseStatus?> ReceiveAsync(
-        WebSocket socket, ChannelWriter<NavigationCommand> commands, Action<object> send)
+        WebSocket socket, ChannelWriter<PresenterCommand> commands, Action<object> send)
     {
         var buffer = new byte[MaxMessageBytes];
         while (true)
@@ -136,7 +136,7 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
     }
 
     private async Task ExecuteAsync(
-        ControllerGrant grant, ChannelReader<NavigationCommand> commands, Action<object> send, CancellationToken cancellationToken)
+        ControllerGrant grant, ChannelReader<PresenterCommand> commands, Action<object> send, CancellationToken cancellationToken)
     {
         await foreach (var command in commands.ReadAllAsync(cancellationToken))
         {

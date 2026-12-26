@@ -40,7 +40,7 @@ class NoticeShown extends SessionEvent {
 }
 
 const unconfirmedNotice =
-    'The slide change was not confirmed. Check the current slide.';
+    'The computer did not confirm the change. Check the current slide.';
 
 /// The only place that changes a [SessionView].
 SessionView reduceSession(SessionView view, SessionEvent event) =>
@@ -117,6 +117,7 @@ String? _describe(String? errorCode) => switch (errorCode) {
   'stale_session' => 'The slideshow changed at the same moment. Try again.',
   'at_boundary' => 'There is no further slide.',
   'invalid_slide' => 'That slide is no longer available.',
+  'blacked_out' => 'Show the slide again before changing it.',
   'busy' => 'PowerPoint is busy. Try again.',
   'no_active_session' => 'The slideshow has ended.',
   'unsupported_session' => 'This slideshow cannot be controlled.',

@@ -1,20 +1,22 @@
 namespace DeckRelay.Core.Navigation;
 
-public enum NavigationAction
+public enum PresenterAction
 {
     Next,
     Previous,
     GotoSlide,
+    Blackout,
+    Resume,
 }
 
-public sealed record NavigationCommand(
+public sealed record PresenterCommand(
     string RequestId,
     string SessionId,
     long ExpectedRevision,
-    NavigationAction Action,
+    PresenterAction Action,
     string? SlideId = null);
 
-/// <summary>Outcome of a command. <paramref name="Error"/> is null only when the engine confirmed the slide.</summary>
+/// <summary>Outcome of a command. <paramref name="Error"/> is null only when the engine confirmed the result.</summary>
 public sealed record CommandResult(string RequestId, long StateRevision, DomainError? Error)
 {
     public bool Ok => Error is null;

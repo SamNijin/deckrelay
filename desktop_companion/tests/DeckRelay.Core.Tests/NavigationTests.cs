@@ -12,16 +12,16 @@ public class NavigationTests
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync(3);
 
-        Assert.True((await fixture.SendAsync(NavigationAction.Next)).Ok);
+        Assert.True((await fixture.SendAsync(PresenterAction.Next)).Ok);
         Assert.Equal("slide-5", fixture.Snapshot.Current!.SlideId);
-        Assert.True((await fixture.SendAsync(NavigationAction.Previous)).Ok);
+        Assert.True((await fixture.SendAsync(PresenterAction.Previous)).Ok);
         Assert.Equal("slide-3", fixture.Snapshot.Current!.SlideId);
     }
 
     [Theory]
-    [InlineData(1, NavigationAction.Previous)]
-    [InlineData(20, NavigationAction.Next)]
-    public async Task TC_F_006_01_Boundaries_are_rejected_without_ending_the_show(int start, NavigationAction action)
+    [InlineData(1, PresenterAction.Previous)]
+    [InlineData(20, PresenterAction.Next)]
+    public async Task TC_F_006_01_Boundaries_are_rejected_without_ending_the_show(int start, PresenterAction action)
     {
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync(start);
@@ -37,13 +37,13 @@ public class NavigationTests
     {
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync();
-        var stale = fixture.Command(NavigationAction.Next);
+        var stale = fixture.Command(PresenterAction.Next);
         fixture.Adapter.NavigateExternally(8);
         await fixture.RefreshAsync();
         var result = await fixture.Coordinator.ExecuteAsync("client", stale, CoordinatorFixture.Token);
         Assert.Equal((ErrorCode.StaleRevision, fixture.Snapshot.Revision), (result.Error!.Code, result.StateRevision));
 
-        var old = fixture.Command(NavigationAction.Next);
+        var old = fixture.Command(PresenterAction.Next);
         await fixture.PresentAsync();
         result = await fixture.Coordinator.ExecuteAsync("client", old, CoordinatorFixture.Token);
         Assert.Equal(ErrorCode.StaleSession, result.Error!.Code);
@@ -55,7 +55,7 @@ public class NavigationTests
     {
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync();
-        var command = fixture.Command(NavigationAction.Next);
+        var command = fixture.Command(PresenterAction.Next);
         var results = await Task.WhenAll(Enumerable.Range(0, 5)
             .Select(_ => fixture.Coordinator.ExecuteAsync("client", command, CoordinatorFixture.Token)));
 
@@ -69,7 +69,7 @@ public class NavigationTests
     {
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync();
-        var commands = Enumerable.Range(0, 8).Select(_ => fixture.Command(NavigationAction.Next)).ToArray();
+        var commands = Enumerable.Range(0, 8).Select(_ => fixture.Command(PresenterAction.Next)).ToArray();
         var results = await Task.WhenAll(commands
             .Select(command => fixture.Coordinator.ExecuteAsync("client", command, CoordinatorFixture.Token)));
 
@@ -86,7 +86,7 @@ public class NavigationTests
     {
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync();
-        Assert.Equal(ErrorCode.InvalidSlide, (await fixture.SendAsync(NavigationAction.GotoSlide, slideId)).Error!.Code);
+        Assert.Equal(ErrorCode.InvalidSlide, (await fixture.SendAsync(PresenterAction.GotoSlide, slideId)).Error!.Code);
     }
 
     [Fact]
@@ -94,7 +94,7 @@ public class NavigationTests
     {
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync();
-        Assert.True((await fixture.SendAsync(NavigationAction.GotoSlide, "slide-12")).Ok);
+        Assert.True((await fixture.SendAsync(PresenterAction.GotoSlide, "slide-12")).Ok);
         Assert.Equal((12, 10), (fixture.Snapshot.Current!.DeckIndex, fixture.Snapshot.Current.Order));
     }
 
@@ -103,9 +103,9 @@ public class NavigationTests
     {
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync();
-        fixture.Adapter.IgnoreNavigation = true;
+        fixture.Adapter.IgnoreCommands = true;
 
-        Assert.Equal(ErrorCode.CommandFailed, (await fixture.SendAsync(NavigationAction.Next)).Error!.Code);
+        Assert.Equal(ErrorCode.CommandFailed, (await fixture.SendAsync(PresenterAction.Next)).Error!.Code);
         Assert.Equal("slide-1", fixture.Snapshot.Current!.SlideId);
         Assert.Equal(1, fixture.Adapter.NavigationCount);
     }
@@ -120,7 +120,7 @@ public class NavigationTests
         await fixture.PresentAsync();
         fixture.Adapter.NavigationDelay = TimeSpan.FromSeconds(30);
 
-        Assert.Equal(ErrorCode.CommandFailed, (await fixture.SendAsync(NavigationAction.Next)).Error!.Code);
+        Assert.Equal(ErrorCode.CommandFailed, (await fixture.SendAsync(PresenterAction.Next)).Error!.Code);
         Assert.Equal(0, fixture.Adapter.NavigationCount);
     }
 
@@ -130,7 +130,7 @@ public class NavigationTests
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync();
         fixture.Adapter.Fault = AdapterFailure.Busy;
-        Assert.Equal(ErrorCode.Busy, (await fixture.SendAsync(NavigationAction.Next)).Error!.Code);
+        Assert.Equal(ErrorCode.Busy, (await fixture.SendAsync(PresenterAction.Next)).Error!.Code);
     }
 
     [Fact]
@@ -138,11 +138,11 @@ public class NavigationTests
     {
         await using var fixture = new CoordinatorFixture();
         await fixture.RefreshAsync();
-        Assert.Equal(ErrorCode.NoActiveSession, (await fixture.SendAsync(NavigationAction.Next)).Error!.Code);
+        Assert.Equal(ErrorCode.NoActiveSession, (await fixture.SendAsync(PresenterAction.Next)).Error!.Code);
 
         await fixture.PresentAsync();
         fixture.Adapter.MarkUnsupported("custom_show");
         await fixture.RefreshAsync();
-        Assert.Equal(ErrorCode.UnsupportedSession, (await fixture.SendAsync(NavigationAction.Next)).Error!.Code);
+        Assert.Equal(ErrorCode.UnsupportedSession, (await fixture.SendAsync(PresenterAction.Next)).Error!.Code);
     }
 }

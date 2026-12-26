@@ -1,6 +1,6 @@
 # DeckRelay roadmap
 
-Status: V1.0 is implemented and tested with synthetic slides. Its boxes stay open until the [manual acceptance plan](docs/development/MANUAL_ACCEPTANCE.md) passes on real hardware. Later milestones are not started. The authoritative technical requirements and acceptance gates are in [the specification](docs/DeckRelay_Technical_and_Engineering_Specification_v3.pdf), sections 09–13. One repository, two projects, independent builds and a shared protocol. The [feature index](docs/features/README.md) lists every item with a stable ID, required tests and current status. [Documentation and bug workflow](docs/development/DOCUMENTATION_WORKFLOW.md) and [branching](docs/development/BRANCHING_STRATEGY.md) apply to all milestones.
+Status: V1.0 is implemented and tested with synthetic slides. Its boxes stay open until the [manual acceptance plan](docs/development/MANUAL_ACCEPTANCE.md) passes on real hardware. V1.1 has started: the owner approved it on 2026-12-26, before V1.0 acceptance. That does not change what V1.0 needs for its release. The authoritative technical requirements and acceptance gates are in [the specification](docs/DeckRelay_Technical_and_Engineering_Specification_v3.pdf), sections 09–13. One repository, two projects, independent builds and a shared protocol. The [feature index](docs/features/README.md) lists every item with a stable ID, required tests and current status. [Documentation and bug workflow](docs/development/DOCUMENTATION_WORKFLOW.md) and [branching](docs/development/BRANCHING_STRATEGY.md) apply to all milestones.
 
 ## V1.0 — Core public release (implement first)
 
@@ -12,7 +12,7 @@ Status: V1.0 is implemented and tested with synthetic slides. Its boxes stay ope
 - [ ] Reconnect, cache, accessible UI, tests and documented limitations.
 - [ ] Root build, CI, issue templates, license review, release artifacts and real-host validation.
 
-## V1.1 — Collaboration and advanced controls (deferred)
+## V1.1 — Collaboration and advanced controls (in progress)
 
 - [ ] Laser pointer, blackout/resume, reversible annotations (do not edit source presentation).
 - [ ] Multiple paired clients, viewer/read-only, presenter role and desktop operator controls.
@@ -33,4 +33,4 @@ Status: V1.0 is implemented and tested with synthetic slides. Its boxes stay ope
 
 ## Release policy
 
-A checked item requires implementation, applicable tests and documented evidence. No future features are claimed to exist. V1.1+ is authorized separately after V1.0 acceptance. Add issues for each task in the one public repo. Record feature capability, platform limitations, migration implications and release version in any proposal.
+A checked item requires implementation, applicable tests and documented evidence. No future features are claimed to exist. V1.2 and later need separate authorization. Add issues for each task in the one public repo. Record feature capability, platform limitations, migration implications and release version in any proposal.

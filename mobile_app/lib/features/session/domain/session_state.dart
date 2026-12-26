@@ -7,11 +7,13 @@ class Capabilities {
     this.navigate = false,
     this.preview = false,
     this.speakerNotes = false,
+    this.blackout = false,
   });
 
   final bool navigate;
   final bool preview;
   final bool speakerNotes;
+  final bool blackout;
 }
 
 /// State confirmed by the host. The app never edits or predicts it.
@@ -33,6 +35,7 @@ class SessionState {
     this.timerAnchor,
     this.capabilities = const Capabilities(),
     this.speakerNotesEnabled = false,
+    this.blackedOut = false,
     this.reason,
   });
 
@@ -52,6 +55,9 @@ class SessionState {
   final TimerAnchor? timerAnchor;
   final Capabilities capabilities;
   final bool speakerNotesEnabled;
+
+  /// The audience sees a black screen instead of the current slide.
+  final bool blackedOut;
   final String? reason;
 
   bool get isPresenting => status == SessionStatus.presenting;

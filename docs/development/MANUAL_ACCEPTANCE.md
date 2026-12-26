@@ -30,6 +30,14 @@ Record the Windows, Office, Android and device versions, the commit, the date an
 | TC-F-012-03 | Run `DeckRelay.exe --mock` on a PC without Office. | The window and the phone both show that the content is synthetic. |
 | TC-F-013-03 | Rotate the phone, set the largest font size, and use TalkBack. | No clipped controls, and state is announced without relying on color. |
 
+## V1.1 checks
+
+These do not block V1.0, unless V1.0 is released from code that already contains them.
+
+| Test ID | Steps | Expected |
+|---|---|---|
+| TC-F-016-03 | Black out from the phone, then show the slide. Repeat with the B key on the PC. Change the slide with the PC keyboard while the screen is black. | The projector and the phone always agree. The slide is the same after resuming, and the phone's slide buttons are off while the screen is black. |
+
 ## Also confirm
 
 - Closing PowerPoint during a show ends its process in Task Manager while DeckRelay keeps running.

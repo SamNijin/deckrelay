@@ -60,6 +60,21 @@ public abstract class PresentationAdapterContract
     }
 
     [Fact]
+    public async Task TC_F_016_01_Blackout_keeps_the_slide_and_is_repeatable()
+    {
+        StartShow();
+        var before = await Adapter.ReadAsync(Token);
+        Assert.True(before.Capabilities.Blackout);
+        Assert.False(before.IsBlackedOut);
+        foreach (var blackout in new[] { true, true, false, false })
+        {
+            await Adapter.SetBlackoutAsync(before.ShowKey!, blackout, Token);
+            var reading = await Adapter.ReadAsync(Token);
+            Assert.Equal((blackout, before.CurrentSlideId), (reading.IsBlackedOut, reading.CurrentSlideId));
+        }
+    }
+
+    [Fact]
     public async Task TC_F_012_01_Calls_for_an_ended_show_fail_as_disconnected()
     {
         StartShow();
@@ -69,6 +84,7 @@ public abstract class PresentationAdapterContract
         foreach (var call in new Func<Task>[]
         {
             () => Adapter.NavigateAsync(reading.ShowKey!, 1, Token),
+            () => Adapter.SetBlackoutAsync(reading.ShowKey!, true, Token),
             () => Adapter.ExportPreviewAsync(reading.ShowKey!, slide, 640, Token),
             () => Adapter.GetNotesAsync(reading.ShowKey!, slide, Token),
         })

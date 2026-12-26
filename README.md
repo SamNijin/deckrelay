@@ -85,7 +85,7 @@ On Windows, `.\scripts\build-all.ps1` checks and packages both. The [desktop](de
 | Version | Plan | State |
 |---|---|---|
 | V1.0 | Everything listed above | Code complete; [real-device tests](docs/development/MANUAL_ACCEPTANCE.md) open |
-| V1.1 | Laser pointer, annotations, blackout, several devices with roles | Not started |
+| V1.1 | Blackout, several devices with roles, shared timer, laser pointer, annotations | In progress |
 | V1.2 | Custom layouts, gestures, iOS and tablets, browser remote | Not started |
 | V2.0 | LibreOffice, Keynote and Google Slides | Exploration |
 

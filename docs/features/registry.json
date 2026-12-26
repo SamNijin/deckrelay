@@ -259,7 +259,7 @@
       "id": "F-016",
       "title": "Blackout and resume",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "in_progress",
       "path": "F-016-blackout-resume.md",
       "tests": [
         "TC-F-016-01",

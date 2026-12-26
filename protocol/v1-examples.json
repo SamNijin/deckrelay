@@ -39,9 +39,11 @@
     "capabilities": {
       "navigate": false,
       "preview": false,
-      "speakerNotes": false
+      "speakerNotes": false,
+      "blackout": false
     },
-    "speakerNotesEnabled": false
+    "speakerNotesEnabled": false,
+    "blackedOut": false
   },
   "sessionStateEvent": {
     "type": "session_state",
@@ -65,9 +67,11 @@
       "capabilities": {
         "navigate": true,
         "preview": true,
-        "speakerNotes": true
+        "speakerNotes": true,
+        "blackout": true
       },
-      "speakerNotesEnabled": true
+      "speakerNotesEnabled": true,
+      "blackedOut": false
     }
   },
   "slideListExcerpt": {
@@ -134,9 +138,47 @@
       "capabilities": {
         "navigate": true,
         "preview": true,
-        "speakerNotes": true
+        "speakerNotes": true,
+        "blackout": true
       },
-      "speakerNotesEnabled": true
+      "speakerNotesEnabled": true,
+      "blackedOut": false
+    }
+  },
+  "blackoutCommand": {
+    "type": "command",
+    "requestId": "example-request-003",
+    "sessionId": "s-42",
+    "expectedRevision": 12,
+    "action": "blackout"
+  },
+  "blackedOutStateEvent": {
+    "type": "session_state",
+    "state": {
+      "protocolVersion": 1,
+      "sessionId": "s-42",
+      "revision": 13,
+      "deckRevision": 1,
+      "status": "presenting",
+      "presentationName": "Demo.pptx",
+      "totalVisibleSlides": 18,
+      "currentSlideId": "slide-6",
+      "currentDeckIndex": 6,
+      "currentOrder": 5,
+      "previousSlideId": "slide-5",
+      "nextSlideId": "slide-7",
+      "startedAt": "2026-12-25T10:00:00Z",
+      "reason": null,
+      "serverTime": "2026-12-25T10:12:40Z",
+      "timerAnchor": "show_begin",
+      "capabilities": {
+        "navigate": true,
+        "preview": true,
+        "speakerNotes": true,
+        "blackout": true
+      },
+      "speakerNotesEnabled": true,
+      "blackedOut": true
     }
   },
   "staleCommandAck": {

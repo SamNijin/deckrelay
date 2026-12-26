@@ -51,13 +51,20 @@ class SessionController extends Notifier<SessionView> {
     return const SessionView();
   }
 
-  /// Sends one command. Completes with true only when the host confirmed the new slide.
-  Future<bool> navigate(NavigationAction action, {String? slideId}) {
+  /// Hides the slide from the audience or shows it again. Completes with true only when the host
+  /// confirmed it.
+  Future<bool> setBlackout({required bool blackout}) =>
+      send(blackout ? PresenterAction.blackout : PresenterAction.resume);
+
+  /// Sends one command. Completes with true only when the host confirmed the result.
+  Future<bool> send(PresenterAction action, {String? slideId}) {
     final session = state.state;
     final allowed = switch (action) {
-      NavigationAction.next => state.canGoNext,
-      NavigationAction.previous => state.canGoPrevious,
-      NavigationAction.gotoSlide => state.canNavigate && slideId != null,
+      PresenterAction.next => state.canGoNext,
+      PresenterAction.previous => state.canGoPrevious,
+      PresenterAction.gotoSlide => state.canNavigate && slideId != null,
+      PresenterAction.blackout ||
+      PresenterAction.resume => state.canSetBlackout,
     };
     final socket = _socket;
     if (!allowed || session == null || socket == null) {

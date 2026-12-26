@@ -2,7 +2,7 @@
 
 [v1-examples.json](v1-examples.json) holds the representative payloads and [the specification](../docs/technical-spec.md) sections 05–07 and 10 define their meaning. Both applications test their own message types against that file, so change it only together with both test suites.
 
-The details below fill gaps the specification leaves open. They add no fields and change no example.
+The details below fill gaps the specification leaves open. Except for the V1.1 additions, they add no fields and change no example.
 
 ## HTTP errors
 
@@ -29,6 +29,10 @@ A readable command with invalid fields gets a `command_ack` with `invalid_payloa
 ## Command results
 
 A repeated `requestId` in the same pairing and session returns the first result and never moves the show again. After an `ok` acknowledgement, the client waits until it holds a state whose `revision` is at least `stateRevision`.
+
+## Blackout (since V1.1)
+
+The commands `blackout` and `resume` hide and show the audience's slide. They take no `slideId`. `state.blackedOut` reports the real screen and `capabilities.blackout` tells whether the host supports it. Clients treat a missing field as `false`. While the screen is black, `next`, `previous` and `goto_slide` fail with `blacked_out`. See [ADR-0010](../docs/architecture/adr/ADR-0010-blackout-commands.md).
 
 ## Synthetic content
 

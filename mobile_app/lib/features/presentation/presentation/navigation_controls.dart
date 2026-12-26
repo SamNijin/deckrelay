@@ -30,7 +30,7 @@ class NavigationControls extends ConsumerWidget {
       icon: Icons.arrow_back,
       label: 'Previous',
       onPressed: view.canGoPrevious
-          ? () => unawaited(controller.navigate(NavigationAction.previous))
+          ? () => unawaited(controller.send(PresenterAction.previous))
           : null,
       filled: false,
     );
@@ -38,7 +38,7 @@ class NavigationControls extends ConsumerWidget {
       icon: Icons.arrow_forward,
       label: 'Next',
       onPressed: view.canGoNext
-          ? () => unawaited(controller.navigate(NavigationAction.next))
+          ? () => unawaited(controller.send(PresenterAction.next))
           : null,
       filled: true,
     );

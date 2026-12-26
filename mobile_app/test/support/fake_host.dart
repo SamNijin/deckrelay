@@ -23,6 +23,8 @@ class FakeHost implements HostTransport {
   int deckRevision = 1;
   String sessionId = 's-1';
   bool notesShared = false;
+  bool blackout = false;
+  bool canBlackout = true;
   String? reason;
   String timerAnchor = 'show_begin';
   Duration elapsed = const Duration(minutes: 5);
@@ -68,8 +70,10 @@ class FakeHost implements HostTransport {
         'navigate': presenting,
         'preview': presenting,
         'speakerNotes': presenting,
+        'blackout': presenting && canBlackout,
       },
       'speakerNotesEnabled': presenting && notesShared,
+      'blackedOut': presenting && blackout,
     };
   }
 
@@ -100,6 +104,10 @@ class FakeHost implements HostTransport {
   }
 
   void apply(Map<String, Object?> command) => change(() {
+    if (command['action'] case 'blackout' || 'resume') {
+      blackout = command['action'] == 'blackout';
+      return;
+    }
     final order = visible.indexOf(slide);
     slide = switch (command['action']) {
       'next' => visible[order + 1],

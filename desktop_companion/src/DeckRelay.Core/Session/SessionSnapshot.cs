@@ -36,6 +36,8 @@ public sealed record SessionSnapshot
 
     public EligibleSlide? Next => Current is null ? null : Slides.After(Current);
 
+    public bool IsBlackedOut { get; init; }
+
     public TimerAnchor? Timer { get; init; }
 
     public AdapterCapabilities Capabilities { get; init; } = AdapterCapabilities.None;

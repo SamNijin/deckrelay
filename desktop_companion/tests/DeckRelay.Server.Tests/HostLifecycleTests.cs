@@ -96,6 +96,8 @@ public class HostLifecycleTests
 
         public Task NavigateAsync(string showKey, int deckIndex, CancellationToken cancellationToken) => throw new NotSupportedException();
 
+        public Task SetBlackoutAsync(string showKey, bool blackout, CancellationToken cancellationToken) => throw new NotSupportedException();
+
         public Task<PreviewImage> ExportPreviewAsync(string showKey, string slideId, int maxLongEdge, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 

@@ -16,6 +16,7 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
         Commands on standard input:
           show [N] | show43 [N]   start the 16:9 or 4:3 deck at deck index N
           goto N                  change the slide as the PC keyboard would
+          black on|off            black out the screen as the B key on the PC would
           end                     end the show
           notes on|off            share speaker notes for this session
           busy on|off             simulate a busy presentation app
@@ -40,6 +41,9 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
                 break;
             case "goto":
                 adapter.NavigateExternally(Index(argument));
+                break;
+            case "black":
+                adapter.SetBlackoutExternally(argument == "on");
                 break;
             case "end":
                 adapter.EndShow();
@@ -66,7 +70,7 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
 
         await host.Coordinator.RefreshAsync(CancellationToken.None);
         var snapshot = host.Coordinator.Snapshot;
-        return new { ok = true, revision = snapshot.Revision, status = snapshot.Status.ToString(), slideId = snapshot.Current?.SlideId };
+        return new { ok = true, revision = snapshot.Revision, status = snapshot.Status.ToString(), slideId = snapshot.Current?.SlideId, blackedOut = snapshot.IsBlackedOut };
     }
 
     private static int Index(string? value) => int.Parse(value ?? "", CultureInfo.InvariantCulture);

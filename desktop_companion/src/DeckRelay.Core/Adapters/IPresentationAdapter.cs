@@ -17,15 +17,18 @@ public interface IPresentationAdapter : IAsyncDisposable
     /// <summary>Moves the show to a one-based deck index. Completion does not prove the move; re-read.</summary>
     Task NavigateAsync(string showKey, int deckIndex, CancellationToken cancellationToken);
 
+    /// <summary>Shows a black screen or the slide again. Completion does not prove the change; re-read.</summary>
+    Task SetBlackoutAsync(string showKey, bool blackout, CancellationToken cancellationToken);
+
     Task<PreviewImage> ExportPreviewAsync(string showKey, string slideId, int maxLongEdge, CancellationToken cancellationToken);
 
     /// <summary>Returns plain-text notes; an empty string means the slide has none.</summary>
     Task<string> GetNotesAsync(string showKey, string slideId, CancellationToken cancellationToken);
 }
 
-public sealed record AdapterCapabilities(bool Navigate, bool Preview, bool SpeakerNotes)
+public sealed record AdapterCapabilities(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout)
 {
-    public static AdapterCapabilities None { get; } = new(false, false, false);
+    public static AdapterCapabilities None { get; } = new(false, false, false, false);
 }
 
 public enum AdapterStatus
@@ -60,6 +63,9 @@ public sealed record AdapterReading
     public IReadOnlyList<AdapterSlide> Slides { get; init; } = [];
 
     public string? CurrentSlideId { get; init; }
+
+    /// <summary>True while the audience sees a black screen instead of the current slide.</summary>
+    public bool IsBlackedOut { get; init; }
 
     /// <summary>Changes when slide content changes without a structural change.</summary>
     public string ContentStamp { get; init; } = "";

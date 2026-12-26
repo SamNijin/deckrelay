@@ -16,7 +16,7 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time)
     /// <summary>Reading a whole deck takes several calls per slide, so it is not done on every poll.</summary>
     private static readonly TimeSpan DeckRefreshInterval = TimeSpan.FromSeconds(5);
 
-    private static readonly AdapterCapabilities Capabilities = new(Navigate: true, Preview: true, SpeakerNotes: true);
+    private static readonly AdapterCapabilities Capabilities = new(Navigate: true, Preview: true, SpeakerNotes: true, Blackout: true);
 
     private object? _application;
     private ApplicationEvents? _events;
@@ -115,6 +115,7 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time)
             PresentationName = (string)presentation.Name,
             Slides = _deck,
             CurrentSlideId = currentId,
+            IsBlackedOut = facts.ViewState == ShowRules.StateBlackScreen,
             Capabilities = Capabilities,
         };
     }

@@ -82,6 +82,8 @@ SessionState decodeSessionState(Map<String, Object?> json) {
     },
     capabilities: _capabilities(json['capabilities']),
     speakerNotesEnabled: _required<bool>(json, 'speakerNotesEnabled'),
+    // Hosts before V1.1 do not send it.
+    blackedOut: _optional<bool>(json, 'blackedOut') ?? false,
     reason: _optional<String>(json, 'reason'),
   );
   if (state.isPresenting &&
@@ -94,7 +96,7 @@ SessionState decodeSessionState(Map<String, Object?> json) {
 String encodeCommand({
   required String requestId,
   required SessionState state,
-  required NavigationAction action,
+  required PresenterAction action,
   String? slideId,
 }) => jsonEncode({
   'type': 'command',
@@ -102,9 +104,11 @@ String encodeCommand({
   'sessionId': state.sessionId,
   'expectedRevision': state.revision,
   'action': switch (action) {
-    NavigationAction.next => 'next',
-    NavigationAction.previous => 'previous',
-    NavigationAction.gotoSlide => 'goto_slide',
+    PresenterAction.next => 'next',
+    PresenterAction.previous => 'previous',
+    PresenterAction.gotoSlide => 'goto_slide',
+    PresenterAction.blackout => 'blackout',
+    PresenterAction.resume => 'resume',
   },
   'slideId': ?slideId,
 });
@@ -115,6 +119,7 @@ Capabilities _capabilities(Object? json) => json is Map<String, Object?>
         navigate: json['navigate'] == true,
         preview: json['preview'] == true,
         speakerNotes: json['speakerNotes'] == true,
+        blackout: json['blackout'] == true,
       )
     : const Capabilities();
 
