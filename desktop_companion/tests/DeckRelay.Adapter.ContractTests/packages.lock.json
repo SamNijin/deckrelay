@@ -93,7 +93,7 @@
       "deckrelay.mock": {
         "type": "Project",
         "dependencies": {
-          "DeckRelay.Core": "[1.0.0-dev, )"
+          "DeckRelay.Core": "[1.1.0-dev, )"
         }
       }
     },

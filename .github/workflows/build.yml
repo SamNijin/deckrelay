@@ -35,7 +35,7 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           if [ -z "$TAG" ]; then
-            echo "version=1.0.0-dev" >> "$GITHUB_OUTPUT"
+            echo "version=1.1.0-dev" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then

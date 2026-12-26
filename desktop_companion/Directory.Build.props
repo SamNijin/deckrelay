@@ -12,7 +12,7 @@
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
     <!-- Declared everywhere so a win-x64 publish restores against the same lock files. -->
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
-    <Version>1.0.0-dev</Version>
+    <Version>1.1.0-dev</Version>
     <Product>DeckRelay</Product>
   </PropertyGroup>
 </Project>

@@ -65,7 +65,7 @@ Configure branch rules/ruleset for main and develop: PR required; no force push/
 ## Releases and hotfixes
 
 - Version app releases with SemVer tags (v1.0.0, v1.0.1, etc.) on verified commits. Both app builds derive release version from the same tag; protocol version stays independent.
-- V1.0 release gate: documentation, tests and actual Windows/Android evidence; license review; APK + Windows package, checksums, signing status, changelog and tested-platform matrix. Maintainer explicitly approves release; tag and publish only then.
+- Release gate for V1.1.0, the first release (V1.0 and V1.1 together): documentation, tests and actual Windows/Android evidence; license review; APK + Windows package, checksums, signing status, changelog and tested-platform matrix. Maintainer explicitly approves release; tag and publish only then.
 - Default: release from protected main. A temporary release/1.0 branch is allowed when stabilization or patching a supported tag is necessary while main moves forward.
 - Hotfix: privately coordinate security-sensitive issues; create hotfix branch from affected supported line, reproduce, add regression test and bug record or sanitized advisory, PR and test, tag patch after approval. Forward-port the fix to develop, and to main if it was not made there (or reconcile), and update release notes so it is not lost. Never rewrite/reuse released tags.
 - Revert an unsafe merge via reviewed revert PR, document affected version and remediation; do not delete history.
