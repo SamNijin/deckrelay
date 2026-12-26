@@ -45,6 +45,9 @@ public class ProtocolFixtureTests
         AssertMatches("afterNavigationStateEvent", SessionStateEvent.From(Presenting(6, 12), Presenter, At("2026-12-25T10:12:36Z")));
         AssertMatches("viewerStateEvent", SessionStateEvent.From(
             Presenting(6, 12), Presenter with { Number = 2, Role = ClientRole.Viewer, ControlRequested = true }, At("2026-12-25T10:12:36Z")));
+        var paused = SharedTimer.StartAt(At("2026-12-25T10:00:00Z")).Pause(At("2026-12-25T10:13:00Z")) with { Minutes = 20 };
+        AssertMatches("pausedTimerStateEvent", SessionStateEvent.From(
+            Presenting(6, 14) with { SharedTimer = paused }, Presenter, At("2026-12-25T10:20:00Z")));
         AssertMatches("blackedOutStateEvent", SessionStateEvent.From(
             Presenting(6, 13) with { IsBlackedOut = true }, Presenter, At("2026-12-25T10:12:40Z")));
     }
@@ -70,6 +73,8 @@ public class ProtocolFixtureTests
         Assert.Equal(new PresenterCommand("example-request-001", "s-42", 11, PresenterAction.GotoSlide, "slide-6"), command);
         Assert.True(CommandParser.TryParse(Encoding.UTF8.GetBytes(Fixtures["blackoutCommand"]!.ToJsonString()), out _, out command));
         Assert.Equal(new PresenterCommand("example-request-003", "s-42", 12, PresenterAction.Blackout), command);
+        Assert.True(CommandParser.TryParse(Encoding.UTF8.GetBytes(Fixtures["timerSetCommand"]!.ToJsonString()), out _, out command));
+        Assert.Equal(new PresenterCommand("example-request-006", "s-42", 12, PresenterAction.TimerSet, Minutes: 20), command);
         Assert.True(CommandParser.TryParseControlRequest(
             Encoding.UTF8.GetBytes(Fixtures["controlRequest"]!.ToJsonString()), out var controlRequest));
         Assert.Equal("example-request-005", controlRequest);
@@ -97,6 +102,9 @@ public class ProtocolFixtureTests
     [InlineData("{\"type\":\"command\",\"requestId\":\"r\",\"sessionId\":\"s\",\"expectedRevision\":1,\"action\":\"quit\"}", true)]
     [InlineData("{\"type\":\"command\",\"requestId\":\"r\",\"sessionId\":\"s\",\"expectedRevision\":1,\"action\":\"goto_slide\"}", true)]
     [InlineData("{\"type\":\"command\",\"requestId\":\"r\",\"sessionId\":\"s\",\"expectedRevision\":\"1\",\"action\":\"next\"}", true)]
+    [InlineData("{\"type\":\"command\",\"requestId\":\"r\",\"sessionId\":\"s\",\"expectedRevision\":1,\"action\":\"timer_set\",\"minutes\":0}", true)]
+    [InlineData("{\"type\":\"command\",\"requestId\":\"r\",\"sessionId\":\"s\",\"expectedRevision\":1,\"action\":\"timer_set\",\"minutes\":601}", true)]
+    [InlineData("{\"type\":\"command\",\"requestId\":\"r\",\"sessionId\":\"s\",\"expectedRevision\":1,\"action\":\"timer_set\",\"minutes\":\"20\"}", true)]
     public void Malformed_commands_never_become_navigation(string text, bool answerable)
     {
         Assert.Equal(answerable, CommandParser.TryParse(Encoding.UTF8.GetBytes(text), out _, out var command));
@@ -127,6 +135,7 @@ public class ProtocolFixtureTests
             PresentationName = "Demo.pptx",
             Slides = slides,
             Current = slides.Find($"slide-{deckIndex}"),
+            SharedTimer = SharedTimer.StartAt(At("2026-12-25T10:00:00Z")),
             Timer = new TimerAnchor(At("2026-12-25T10:00:00Z"), TimerAnchorKind.ShowBegin),
             Capabilities = new AdapterCapabilities(true, true, true, true),
             SpeakerNotesEnabled = true,

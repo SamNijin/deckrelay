@@ -7,6 +7,10 @@ public enum PresenterAction
     GotoSlide,
     Blackout,
     Resume,
+    TimerSet,
+    TimerPause,
+    TimerResume,
+    TimerReset,
 }
 
 public sealed record PresenterCommand(
@@ -14,7 +18,8 @@ public sealed record PresenterCommand(
     string SessionId,
     long ExpectedRevision,
     PresenterAction Action,
-    string? SlideId = null);
+    string? SlideId = null,
+    int? Minutes = null);
 
 /// <summary>Outcome of a command. <paramref name="Error"/> is null only when the engine confirmed the result.</summary>
 public sealed record CommandResult(string RequestId, long StateRevision, DomainError? Error)

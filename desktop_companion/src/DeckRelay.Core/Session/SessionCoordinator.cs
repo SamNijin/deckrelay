@@ -231,9 +231,32 @@ public sealed class SessionCoordinator : IAsyncDisposable
             return invalid;
         }
 
-        return command.Action is PresenterAction.Blackout or PresenterAction.Resume
-            ? await SetBlackoutAsync(snapshot, command.Action == PresenterAction.Blackout, cancellationToken)
-            : await NavigateAsync(snapshot, command, cancellationToken);
+        switch (command.Action)
+        {
+            case PresenterAction.Blackout or PresenterAction.Resume:
+                return await SetBlackoutAsync(snapshot, command.Action == PresenterAction.Blackout, cancellationToken);
+            case PresenterAction.TimerSet or PresenterAction.TimerPause or PresenterAction.TimerResume or PresenterAction.TimerReset:
+                ChangeTimer(command);
+                return null;
+            default:
+                return await NavigateAsync(snapshot, command, cancellationToken);
+        }
+    }
+
+    /// <summary>Changes only the host's clock; the presentation app is not involved.</summary>
+    private void ChangeTimer(PresenterCommand command)
+    {
+        var now = _time.GetUtcNow();
+        var timer = _session!.SharedTimer;
+        timer = command.Action switch
+        {
+            PresenterAction.TimerSet => timer with { Minutes = command.Minutes },
+            PresenterAction.TimerPause => timer.Pause(now),
+            PresenterAction.TimerResume => timer.Resume(now),
+            _ => timer.Reset(now),
+        };
+        _session = _session with { SharedTimer = timer };
+        Publish(_snapshot with { SharedTimer = timer });
     }
 
     private async Task<DomainError?> NavigateAsync(
@@ -452,6 +475,7 @@ public sealed class SessionCoordinator : IAsyncDisposable
             Current = current,
             IsBlackedOut = reading.IsBlackedOut,
             Timer = _session.Timer,
+            SharedTimer = _session.SharedTimer,
             Capabilities = reading.Capabilities,
             SpeakerNotesEnabled = _session.NotesShared && reading.Capabilities.SpeakerNotes,
         });

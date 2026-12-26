@@ -6,6 +6,7 @@ using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Notes;
 using DeckRelay.Core.Session;
+using DeckRelay.Core.Timer;
 
 namespace DeckRelay.Server.Serialization;
 
@@ -38,7 +39,10 @@ public sealed record ErrorDto(string Code, string Message)
 
 public sealed record ErrorResponse(ErrorDto Error);
 
-public sealed record CapabilitiesDto(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout);
+public sealed record CapabilitiesDto(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout, bool SharedTimer);
+
+/// <summary>The shared clock as of the state's server time.</summary>
+public sealed record SharedTimerDto(bool Running, long ElapsedMs, int? Minutes, bool WasReset);
 
 public sealed record SessionStateDto(
     int ProtocolVersion,
@@ -62,7 +66,8 @@ public sealed record SessionStateDto(
     bool BlackedOut,
     string Role,
     int DeviceNumber,
-    bool ControlRequested)
+    bool ControlRequested,
+    SharedTimerDto? SharedTimer)
 {
     /// <summary>
     /// State as one client may use it. Capabilities exclude what its role forbids, so apps that do
@@ -89,12 +94,16 @@ public sealed record SessionStateDto(
             snapshot.Capabilities.Navigate && access.CanControl,
             snapshot.Capabilities.Preview,
             snapshot.Capabilities.SpeakerNotes,
-            snapshot.Capabilities.Blackout && access.CanControl),
+            snapshot.Capabilities.Blackout && access.CanControl,
+            snapshot.SharedTimer is not null && access.CanControl),
         snapshot.SpeakerNotesEnabled && access.CanReadNotes,
         snapshot.IsBlackedOut,
         Protocol.Wire(access.Role),
         access.Number,
-        access.ControlRequested);
+        access.ControlRequested,
+        snapshot.SharedTimer is { } shared
+            ? new SharedTimerDto(shared.IsRunning, (long)shared.ElapsedAt(serverTime).TotalMilliseconds, shared.Minutes, shared.WasReset)
+            : null);
 }
 
 public sealed record SessionStateEvent(string Type, SessionStateDto State)
@@ -164,6 +173,10 @@ public static class CommandParser
                 "goto_slide" => PresenterAction.GotoSlide,
                 "blackout" => PresenterAction.Blackout,
                 "resume" => PresenterAction.Resume,
+                "timer_set" => PresenterAction.TimerSet,
+                "timer_pause" => PresenterAction.TimerPause,
+                "timer_resume" => PresenterAction.TimerResume,
+                "timer_reset" => PresenterAction.TimerReset,
                 _ => null,
             };
             var slideId = Text(body, "slideId");
@@ -172,9 +185,10 @@ public static class CommandParser
                 && body["expectedRevision"] is JsonValue number
                 && number.TryGetValue<long>(out var revision)
                 && action is { } known
-                && (known != PresenterAction.GotoSlide || slideId is not null))
+                && (known != PresenterAction.GotoSlide || slideId is not null)
+                && TryMinutes(body, out var minutes))
             {
-                command = new PresenterCommand(requestId, sessionId, revision, known, slideId);
+                command = new PresenterCommand(requestId, sessionId, revision, known, slideId, minutes);
             }
 
             return true;
@@ -184,6 +198,24 @@ public static class CommandParser
             // ArgumentException covers duplicate property names.
             return false;
         }
+    }
+
+    /// <summary>Absent or null means no planned length. Anything else must be in range.</summary>
+    private static bool TryMinutes(JsonObject body, out int? minutes)
+    {
+        minutes = null;
+        if (body["minutes"] is not { } node)
+        {
+            return true;
+        }
+
+        if (node is JsonValue value && value.TryGetValue<int>(out var number) && number is >= 1 and <= SharedTimer.MaxMinutes)
+        {
+            minutes = number;
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>Recognizes a viewer's request for control, which needs no session or revision.</summary>
