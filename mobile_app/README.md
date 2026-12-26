@@ -2,7 +2,7 @@
 
 The Android app that shows and controls the slideshow running on a paired Windows computer. It talks only to that computer, over pinned HTTPS and WSS on the local network.
 
-**Status:** V1.0 in progress. Unit, widget and end-to-end tests pass with synthetic slides. The app **has not been run on a physical phone**. See the [manual acceptance plan](../docs/development/MANUAL_ACCEPTANCE.md).
+**Status:** V1.0 and V1.1 are implemented and will be released together as V1.1.0. Unit, widget and end-to-end tests pass with synthetic slides. The app **has not been run on a physical phone**. See the [manual acceptance plan](../docs/development/MANUAL_ACCEPTANCE.md).
 
 ## Requirements
 

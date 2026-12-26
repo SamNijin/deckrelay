@@ -2,7 +2,7 @@
 
 A Windows app that reads and controls the slideshow already running in desktop PowerPoint, and serves it to paired phones over the local network.
 
-**Status:** V1.0 in progress. The server, session logic and view model are tested with synthetic slides. The PowerPoint adapter and the window compile but **have not been run against PowerPoint**. See the [manual acceptance plan](../docs/development/MANUAL_ACCEPTANCE.md).
+**Status:** V1.0 and V1.1 are implemented and will be released together as V1.1.0. The server, session logic and view model are tested with synthetic slides. The PowerPoint adapter and the window compile but **have not been run against PowerPoint**. See the [manual acceptance plan](../docs/development/MANUAL_ACCEPTANCE.md).
 
 ## Requirements
 
