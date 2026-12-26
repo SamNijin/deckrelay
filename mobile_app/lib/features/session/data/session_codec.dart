@@ -139,6 +139,20 @@ String encodeCommand({
 String encodeControlRequest(String requestId) =>
     jsonEncode({'type': 'control_request', 'requestId': requestId});
 
+/// Without a place, the pointer disappears.
+String encodePointer({
+  required String sessionId,
+  required String slideId,
+  ({double x, double y})? place,
+}) => jsonEncode({
+  'type': 'pointer',
+  'sessionId': sessionId,
+  'slideId': slideId,
+  'active': place != null,
+  'x': ?place?.x,
+  'y': ?place?.y,
+});
+
 /// Missing or unknown capabilities count as unavailable.
 Capabilities _capabilities(Object? json) => json is Map<String, Object?>
     ? Capabilities(
@@ -147,6 +161,7 @@ Capabilities _capabilities(Object? json) => json is Map<String, Object?>
         speakerNotes: json['speakerNotes'] == true,
         blackout: json['blackout'] == true,
         sharedTimer: json['sharedTimer'] == true,
+        laserPointer: json['laserPointer'] == true,
       )
     : const Capabilities();
 

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../connection/application/connection_controller.dart';
 import '../../notes/presentation/notes_panel.dart';
+import '../../pointer/presentation/pointer_screen.dart';
 import '../../session/application/session_controller.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/settings.dart';
@@ -175,6 +176,17 @@ class _MoreMenu extends ConsumerWidget {
             child: const Text('Countdown on this phone…'),
           ),
           ...sharedTimerItems(context, ref),
+          if (ref.read(sessionProvider).canPoint)
+            PopupMenuItem(
+              value: () => unawaited(
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PointerScreen(),
+                  ),
+                ),
+              ),
+              child: const Text('Pointer…'),
+            ),
           PopupMenuItem(
             value: () =>
                 unawaited(ref.read(connectionProvider.notifier).disconnect()),

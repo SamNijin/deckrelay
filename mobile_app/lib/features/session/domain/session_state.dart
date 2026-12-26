@@ -12,6 +12,7 @@ class Capabilities {
     this.speakerNotes = false,
     this.blackout = false,
     this.sharedTimer = false,
+    this.laserPointer = false,
   });
 
   final bool navigate;
@@ -21,6 +22,7 @@ class Capabilities {
 
   /// This phone may change the shared timer.
   final bool sharedTimer;
+  final bool laserPointer;
 }
 
 /// The clock all devices share, as of the state's server time.
