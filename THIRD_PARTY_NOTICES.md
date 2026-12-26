@@ -1,6 +1,6 @@
 # Third-party notices and reference policy
 
-No external project source code, app binaries, presentation files or assets are included in this handoff. The project will use original implementation and a visually distinct interface.
+This repository contains no third-party source code, binaries, presentation files or assets. The implementation and interface are original. The build tools download the dependencies below.
 
 ## Research references (not bundled dependencies)
 
@@ -14,12 +14,46 @@ No external project source code, app binaries, presentation files or assets are 
 
 Research references are not endorsements or a license to copy unlicensed code. Verify the exact commit and dependency licenses before code reuse. Preserve required notices/attributions; obtain maintainer review for GPL, restrictive, unlicensed or incompatible material. Follow our security contract rather than adopting reference networking blindly.
 
-## Dependency inventory (fill as implemented)
+## Dependency inventory
 
-| Component / version | Upstream URL | License/SPDX | Notice location / modifications |
-|---|---|---|---|
-| Pending project implementation | Pending | Pending | Pending |
+Direct dependencies, checked on 2026-12-26 against the license file or metadata of each version. The lock files list every transitive version.
 
-Maintain this file alongside lockfiles and release notices; audit transitive dependencies and all assets before the public release. MIT template source: https://opensource.org/license/mit. Confirm the copyright holder before publishing.
+### Distributed with the mobile app
 
-Documentation CI uses actions/checkout at commit 3d3c42e5aac5ba805825da76410c181273ba90b1 (v7.0.1). Upstream: https://github.com/actions/checkout ; no action source is bundled. Verify action/dependency provenance and notices before publication.
+| Component / version | Upstream URL | License/SPDX |
+|---|---|---|
+| Flutter 3.44.6 | https://github.com/flutter/flutter | BSD-3-Clause |
+| camera 0.12.2 | https://pub.dev/packages/camera | BSD-3-Clause |
+| crypto 3.0.8 | https://pub.dev/packages/crypto | BSD-3-Clause |
+| flutter_riverpod 3.5.0 | https://pub.dev/packages/flutter_riverpod | MIT |
+| flutter_secure_storage 11.2.0 | https://pub.dev/packages/flutter_secure_storage | BSD-3-Clause |
+| shared_preferences 2.5.6 | https://pub.dev/packages/shared_preferences | BSD-3-Clause |
+| wakelock_plus 1.8.2 | https://pub.dev/packages/wakelock_plus | BSD-3-Clause |
+| zxing2 0.2.4 | https://pub.dev/packages/zxing2 | BSD-3-Clause; Dart port of ZXing (Apache-2.0) |
+
+The other Dart packages in the lock file use BSD, MIT or Apache-2.0 licenses, except `dbus` (MPL-2.0), which is used only on Linux. Android libraries that Gradle adds, such as AndroidX CameraX, still need a license review before release.
+
+### Distributed with the desktop companion
+
+| Component / version | Upstream URL | License/SPDX |
+|---|---|---|
+| .NET 10, ASP.NET Core and WPF | https://github.com/dotnet | MIT |
+| QRCoder 1.10.0 | https://github.com/Shane32/QRCoder | MIT |
+
+Microsoft PowerPoint is not included. The companion automates the user's installed copy.
+
+### Used only for tests and builds
+
+| Component / version | License/SPDX |
+|---|---|
+| flutter_lints 6 | BSD-3-Clause |
+| Microsoft.NET.Test.Sdk 18.13.0 | MIT |
+| xunit 2.9.3, xunit.runner.visualstudio 4.0.2 | Apache-2.0 |
+
+GitHub Actions are pinned to commits in [.github](.github/workflows/README.md), and no action source is included.
+
+## Before release
+
+- Include the license texts of distributed dependencies in the APK and the Windows package.
+- Review transitive and Android library licenses.
+- Confirm the copyright holder in [LICENSE](LICENSE). MIT template source: https://opensource.org/license/mit.
