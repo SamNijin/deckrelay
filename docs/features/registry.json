@@ -226,7 +226,7 @@
       "id": "F-014",
       "title": "Virtual laser pointer",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "in_progress",
       "path": "F-014-laser-pointer.md",
       "tests": [
         "TC-F-014-01",
