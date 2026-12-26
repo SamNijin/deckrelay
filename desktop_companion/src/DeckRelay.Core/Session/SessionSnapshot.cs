@@ -38,6 +38,9 @@ public sealed record SessionSnapshot
 
     public bool IsBlackedOut { get; init; }
 
+    /// <summary>Host only; see <see cref="AdapterReading.SlideArea"/>.</summary>
+    public ScreenArea? SlideArea { get; init; }
+
     public TimerAnchor? Timer { get; init; }
 
     public SharedTimer? SharedTimer { get; init; }

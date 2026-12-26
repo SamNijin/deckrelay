@@ -39,7 +39,7 @@ public sealed record ErrorDto(string Code, string Message)
 
 public sealed record ErrorResponse(ErrorDto Error);
 
-public sealed record CapabilitiesDto(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout, bool SharedTimer);
+public sealed record CapabilitiesDto(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout, bool SharedTimer, bool LaserPointer);
 
 /// <summary>The shared clock as of the state's server time.</summary>
 public sealed record SharedTimerDto(bool Running, long ElapsedMs, int? Minutes, bool WasReset);
@@ -95,7 +95,8 @@ public sealed record SessionStateDto(
             snapshot.Capabilities.Preview,
             snapshot.Capabilities.SpeakerNotes,
             snapshot.Capabilities.Blackout && access.CanControl,
-            snapshot.SharedTimer is not null && access.CanControl),
+            snapshot.SharedTimer is not null && access.CanControl,
+            snapshot.Capabilities.LaserPointer && access.CanControl),
         snapshot.SpeakerNotesEnabled && access.CanReadNotes,
         snapshot.IsBlackedOut,
         Protocol.Wire(access.Role),

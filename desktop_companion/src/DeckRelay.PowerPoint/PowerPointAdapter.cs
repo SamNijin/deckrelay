@@ -18,9 +18,11 @@ public sealed class PowerPointAdapter : IPresentationAdapter
     private readonly SlideExporter _exporter = new();
     private readonly PowerPointSession _session;
 
-    public PowerPointAdapter(TimeProvider? time = null)
+    /// <param name="time">Clock, for tests.</param>
+    /// <param name="laserPointer">Offers the pointer. Off until it has been verified with a real projector.</param>
+    public PowerPointAdapter(TimeProvider? time = null, bool laserPointer = false)
     {
-        _session = new PowerPointSession(() => Changed?.Invoke(), time ?? TimeProvider.System);
+        _session = new PowerPointSession(() => Changed?.Invoke(), time ?? TimeProvider.System, laserPointer);
     }
 
     public event Action? Changed;

@@ -26,10 +26,13 @@ public interface IPresentationAdapter : IAsyncDisposable
     Task<string> GetNotesAsync(string showKey, string slideId, CancellationToken cancellationToken);
 }
 
-public sealed record AdapterCapabilities(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout)
+public sealed record AdapterCapabilities(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout, bool LaserPointer)
 {
-    public static AdapterCapabilities None { get; } = new(false, false, false, false);
+    public static AdapterCapabilities None { get; } = new(false, false, false, false, false);
 }
+
+/// <summary>An area in physical screen pixels.</summary>
+public sealed record ScreenArea(int X, int Y, int Width, int Height);
 
 public enum AdapterStatus
 {
@@ -66,6 +69,9 @@ public sealed record AdapterReading
 
     /// <summary>True while the audience sees a black screen instead of the current slide.</summary>
     public bool IsBlackedOut { get; init; }
+
+    /// <summary>Where the audience's slide is, for drawing above it. Null when unknown. Never sent to clients.</summary>
+    public ScreenArea? SlideArea { get; init; }
 
     /// <summary>Changes when slide content changes without a structural change.</summary>
     public string ContentStamp { get; init; } = "";
