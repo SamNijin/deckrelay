@@ -15,4 +15,4 @@ What changed and why? Link issue (Closes #...), feature ID (F-NNN) or bug ID (BU
 - [ ] No secrets, private slides, notes, TLS bypass or unlicensed assets; appropriate security/license review.
 - [ ] Accessibility, errors and relevant privacy/security checks addressed.
 - [ ] User-visible docs/changelog updated; no invented tests or release claims.
-- [ ] Required checks passed, independent review obtained where applicable; no direct push to main.
+- [ ] Required checks passed, independent review obtained where applicable; no direct push to main or develop.
