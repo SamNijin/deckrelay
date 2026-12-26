@@ -38,4 +38,4 @@ jobs:
           name: deckrelay-windows-unsigned
           path: artifacts/desktop
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1

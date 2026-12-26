@@ -9,7 +9,7 @@ This is the policy, not a claim that branch protection is already configured. Th
 | Branch | When | Base | Merge target |
 |---|---|---|---|
 | main | Permanent and protected; only work the owner approved | Initial public import | Release tags |
-| develop | Permanent; collects reviewed work | main | main, merged by the owner |
+| develop | Permanent staging branch; collects reviewed work for testing before main | main | main, merged by the owner |
 | feat/F-003-qr-pairing | One approved feature or small vertical slice | develop | develop |
 | fix/BUG-0001-late-notes | A triaged public defect | develop | develop |
 | docs/F-008-notes-clarity | Docs-only change | develop | develop |
@@ -28,7 +28,7 @@ Examples are illustrative identifiers, not actual bugs or branches. External con
 4. Commit focused changes with useful messages; run docs validation and applicable app checks locally. Push branch to fork/remote; open draft PR early if useful.
 5. PR links issue, feature ID or bug ID, affected modules/protocol, test output, screenshots with synthetic content, limitations, docs and any ADR. Obtain reviewer sign-off and passing required checks; resolve comments.
 6. Merge into develop with a merge commit when approved and all checks pass. Do not squash. Keep the branch; only the owner decides to delete branches. Keep durable bug resolution and feature status in versioned docs. GitHub closes linked issues only when the change reaches main.
-7. When develop is ready, open a pull request from develop to main that lists its content, test evidence and unverified checks. The owner merges it with a merge commit. Contributors and coding agents never merge into main.
+7. Test develop as staging: run the **Build apps** workflow on the develop branch and try the packages on real devices. When develop is ready, open a pull request from develop to main that lists its content, test evidence and unverified checks. The owner merges it with a merge commit. Contributors and coding agents never merge into main.
 
 ### Example commands (maintainer)
 

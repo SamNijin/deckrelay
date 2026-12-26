@@ -15,6 +15,7 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 - Added end-to-end tests of the app's networking against the real .NET server (F-012).
 - Documented error and close codes in `protocol/README.md`.
 - Added the `deckrelay-windows-mock`, `deckrelay-flutter` and `deckrelay-end-to-end` CI checks.
+- Added a manual build workflow for one or both applications, which also attaches packages to published releases. Artifacts now expire after one day, and a cleanup runs twice a day.
 - Rewrote the README for users and contributors.
 - Changed the branching policy: `develop` is permanent, and the owner merges it into `main` (ADR-0009).
 

@@ -1,0 +1,30 @@
+# Frees storage twice a day. Release files are not artifacts and are never touched.
+name: Clean artifacts
+on:
+  schedule:
+    - cron: '23 3,15 * * *' # UTC; 08:53 and 20:53 in India
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: What to delete
+        type: choice
+        options: [older than 1 day, everything]
+        default: older than 1 day
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: clean-artifacts
+jobs:
+  clean-artifacts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Delete artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAX_AGE_HOURS: ${{ inputs.scope == 'everything' && '0' || '24' }}
+        run: bash scripts/clean-artifacts.sh "$GITHUB_REPOSITORY" "$MAX_AGE_HOURS"

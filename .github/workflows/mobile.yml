@@ -40,7 +40,7 @@ jobs:
           name: deckrelay-android-debug-signed
           path: mobile_app/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 1
 
   # The app's real networking against the real server over TLS, with synthetic slides.
   deckrelay-end-to-end:
