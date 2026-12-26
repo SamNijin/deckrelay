@@ -7,7 +7,7 @@ import '../../../app/theme.dart';
 import '../../session/application/session_controller.dart';
 import '../../session/domain/session_view.dart';
 
-/// Previous and Next for every mode. Disabled at the ends, while a command is pending and whenever
+/// Previous and Next for every mode, or a hint for viewers. Disabled at the ends, while a command is pending and whenever
 /// the state is not confirmed.
 class NavigationControls extends ConsumerWidget {
   const NavigationControls({
@@ -25,6 +25,9 @@ class NavigationControls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(sessionProvider);
+    if (view.state?.isViewer ?? false) {
+      return const _ViewerHint();
+    }
     final controller = ref.read(sessionProvider.notifier);
     final previous = _button(
       icon: Icons.arrow_back,
@@ -95,6 +98,46 @@ class NavigationControls extends ConsumerWidget {
       child: filled
           ? FilledButton(onPressed: onPressed, child: content)
           : OutlinedButton(onPressed: onPressed, child: content),
+    );
+  }
+}
+
+/// Takes the place of the buttons, so a viewer does not wonder why they are off. Its height is
+/// limited, because enlarged text must not push the slide or the notes away.
+class _ViewerHint extends StatelessWidget {
+  const _ViewerHint();
+
+  static const _maxHeight = 112.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context).textTheme;
+    return Center(
+      heightFactor: 1,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxHeight: _maxHeight),
+        child: SingleChildScrollView(
+          child: Semantics(
+            liveRegion: true,
+            child: Column(
+              children: [
+                Text(
+                  'Viewing only',
+                  textAlign: TextAlign.center,
+                  style: theme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  'Another device controls the slideshow.',
+                  textAlign: TextAlign.center,
+                  style: theme.bodyMedium,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

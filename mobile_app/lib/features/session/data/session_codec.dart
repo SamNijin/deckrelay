@@ -84,6 +84,12 @@ SessionState decodeSessionState(Map<String, Object?> json) {
     speakerNotesEnabled: _required<bool>(json, 'speakerNotesEnabled'),
     // Hosts before V1.1 do not send it.
     blackedOut: _optional<bool>(json, 'blackedOut') ?? false,
+    role: switch (json['role']) {
+      // Hosts before V1.1 pair a single phone, which controls the show.
+      null || 'presenter' => ClientRole.presenter,
+      // An unknown role gets the fewest controls.
+      _ => ClientRole.viewer,
+    },
     reason: _optional<String>(json, 'reason'),
   );
   if (state.isPresenting &&

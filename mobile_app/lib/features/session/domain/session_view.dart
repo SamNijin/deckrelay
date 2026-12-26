@@ -43,7 +43,11 @@ class SessionView {
   bool get isLive => link == LinkStatus.live;
 
   bool get _canCommand =>
-      isLive && pending == null && (state?.isPresenting ?? false);
+      isLive &&
+      pending == null &&
+      state != null &&
+      state!.isPresenting &&
+      !state!.isViewer;
 
   /// The slide cannot be changed while the audience sees a black screen.
   bool get canNavigate =>

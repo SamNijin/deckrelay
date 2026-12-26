@@ -123,9 +123,14 @@ class PinnedHttpClient {
     }
     return switch ((status, code)) {
       (HttpStatus.unauthorized, _) => _unauthorized,
+      // Sent by hosts before V1.1, which pair a single phone.
       (HttpStatus.conflict, 'already_paired') => const HostFailure(
         HostFailureKind.alreadyPaired,
         'Another phone is paired. Revoke it on the computer first.',
+      ),
+      (HttpStatus.conflict, 'device_limit') => const HostFailure(
+        HostFailureKind.deviceLimit,
+        'Too many devices are paired. Revoke one on the computer first.',
       ),
       (HttpStatus.tooManyRequests, _) => const HostFailure(
         HostFailureKind.throttled,

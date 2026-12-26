@@ -1,5 +1,8 @@
 enum SessionStatus { waiting, presenting, unsupported, unavailable }
 
+/// What this phone may do. The host enforces it; the app only explains it.
+enum ClientRole { presenter, viewer }
+
 enum TimerAnchor { showBegin, attachedToExistingShow }
 
 class Capabilities {
@@ -36,6 +39,7 @@ class SessionState {
     this.capabilities = const Capabilities(),
     this.speakerNotesEnabled = false,
     this.blackedOut = false,
+    this.role = ClientRole.presenter,
     this.reason,
   });
 
@@ -58,7 +62,10 @@ class SessionState {
 
   /// The audience sees a black screen instead of the current slide.
   final bool blackedOut;
+  final ClientRole role;
   final String? reason;
+
+  bool get isViewer => role == ClientRole.viewer;
 
   bool get isPresenting => status == SessionStatus.presenting;
 }
