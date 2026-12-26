@@ -68,7 +68,7 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
                 {
                     ok = true,
                     devices = host.Coordinator.Access.Clients.Select(
-                        client => new { client.Name, role = Protocol.Wire(client.Role), client.NotesGranted }),
+                        client => new { client.Number, role = Protocol.Wire(client.Role), client.NotesGranted, client.IsConnected, client.ControlRequested }),
                 };
             case "control":
                 await host.Coordinator.TransferControlAsync(Device(argument), CancellationToken.None);

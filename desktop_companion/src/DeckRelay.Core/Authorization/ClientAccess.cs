@@ -9,9 +9,20 @@ public enum ClientRole
     Viewer,
 }
 
-/// <summary>What one paired client may do. <paramref name="NotesGranted"/> matters only for viewers.</summary>
-public sealed record ClientAccess(string ClientId, string Name, ClientRole Role, bool NotesGranted)
+/// <summary>
+/// One paired client and what it may do. <paramref name="Number"/> tells devices with the same name
+/// apart and is never reused while the companion runs.
+/// </summary>
+public sealed record ClientAccess(string ClientId, int Number, string Name, ClientRole Role)
 {
+    /// <summary>Matters only for viewers.</summary>
+    public bool NotesGranted { get; init; }
+
+    public bool IsConnected { get; init; }
+
+    /// <summary>A viewer asked for control and the operator has not answered.</summary>
+    public bool ControlRequested { get; init; }
+
     public bool CanControl => Role == ClientRole.Presenter;
 
     /// <summary>Notes also need the operator to share them for the running session.</summary>

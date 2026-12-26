@@ -17,7 +17,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
     {
         _host = new CompanionHost(_adapter);
         _viewModel = new MainViewModel(
-            _host, action => action(), _time, () => [new LanAddress("loopback", IPAddress.Loopback)])
+            _host, action => action(), _ => true, _time, () => [new LanAddress("loopback", IPAddress.Loopback)])
         {
             Port = "0",
         };
@@ -99,14 +99,14 @@ public sealed class MainViewModelTests : IAsyncLifetime
         await _viewModel.Start.ExecuteAsync();
         _host.Coordinator.Access.Add("a", "Phone A");
         Assert.Null(_viewModel.PairingCode);
-        Assert.Equal("Presenter: Phone A. Viewers: 0.", _viewModel.Connection);
+        Assert.Equal("Device 1 is the presenter.", _viewModel.Connection);
 
         await _viewModel.NewCode.ExecuteAsync();
         Assert.NotNull(_viewModel.PairingCode);
         _host.Coordinator.Access.Add("b", "Phone B");
-        Assert.Equal("Presenter: Phone A. Viewers: 1.", _viewModel.Connection);
+        Assert.Equal("Device 1 is the presenter.", _viewModel.Connection);
         _host.Coordinator.Access.Remove("a");
-        Assert.Equal("Presenter: none. Viewers: 1.", _viewModel.Connection);
+        Assert.Equal("No device has control. Give it to one of the devices below.", _viewModel.Connection);
     }
 
     [Fact]

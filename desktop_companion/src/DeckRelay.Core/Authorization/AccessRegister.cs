@@ -8,6 +8,7 @@ public sealed class AccessRegister
 {
     private readonly Lock _lock = new();
     private readonly List<ClientAccess> _clients = [];
+    private int _lastNumber;
 
     /// <summary>Raised after any change, outside the lock.</summary>
     public event Action? Changed;
@@ -39,7 +40,7 @@ public sealed class AccessRegister
         lock (_lock)
         {
             var role = _clients.Exists(client => client.CanControl) ? ClientRole.Viewer : ClientRole.Presenter;
-            added = new ClientAccess(clientId, name, role, NotesGranted: false);
+            added = new ClientAccess(clientId, ++_lastNumber, name, role);
             _clients.Add(added);
         }
 
@@ -66,13 +67,23 @@ public sealed class AccessRegister
     public bool SetNotesGranted(string clientId, bool granted) =>
         Update(clientId, client => client with { NotesGranted = granted });
 
+    public bool SetConnected(string clientId, bool connected) =>
+        Update(clientId, client => client with { IsConnected = connected });
+
+    /// <summary>Records that a viewer wants control. Only the operator can grant it.</summary>
+    public bool RequestControl(string clientId) =>
+        Update(clientId, client => client with { ControlRequested = !client.CanControl });
+
+    public bool DismissRequest(string clientId) =>
+        Update(clientId, client => client with { ControlRequested = false });
+
     /// <summary>
     /// Makes one client the presenter and every other a viewer. Only the coordinator calls this, so
     /// that a transfer never overlaps a running command.
     /// </summary>
     internal bool TransferControl(string clientId) => Update(
         clientId,
-        client => client with { Role = ClientRole.Presenter },
+        client => client with { Role = ClientRole.Presenter, ControlRequested = false },
         other => other with { Role = ClientRole.Viewer });
 
     private bool Update(
