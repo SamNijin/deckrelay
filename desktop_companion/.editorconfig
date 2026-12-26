@@ -25,3 +25,7 @@ dotnet_diagnostic.CA1707.severity = none
 dotnet_diagnostic.CA1861.severity = none
 # xUnit owns fixture lifetimes.
 dotnet_diagnostic.CA1001.severity = none
+
+[src/DeckRelay.Desktop/**.cs]
+# WPF ends these lifetimes through OnClosing and OnExit rather than Dispose.
+dotnet_diagnostic.CA1001.severity = none

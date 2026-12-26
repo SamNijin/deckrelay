@@ -1,0 +1,35 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0-windows7.0": {
+      "QRCoder": {
+        "type": "Direct",
+        "requested": "[1.10.0, )",
+        "resolved": "1.10.0",
+        "contentHash": "y8TWCkL9pa0vQs/kPxqc/SRhhjIUicgI4qtqKiYF4lQgw8+BDyysTZtTddGrrYT4A4gF9W3wk5QBXvPgwgFiKQ=="
+      },
+      "deckrelay.core": {
+        "type": "Project"
+      },
+      "deckrelay.mock": {
+        "type": "Project",
+        "dependencies": {
+          "DeckRelay.Core": "[1.0.0-dev, )"
+        }
+      },
+      "deckrelay.powerpoint": {
+        "type": "Project",
+        "dependencies": {
+          "DeckRelay.Core": "[1.0.0-dev, )"
+        }
+      },
+      "deckrelay.server": {
+        "type": "Project",
+        "dependencies": {
+          "DeckRelay.Core": "[1.0.0-dev, )"
+        }
+      }
+    },
+    "net10.0-windows7.0/win-x64": {}
+  }
+}
