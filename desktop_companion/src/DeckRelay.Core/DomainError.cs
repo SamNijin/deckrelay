@@ -9,6 +9,9 @@ public enum ErrorCode
     StaleRevision,
     InvalidSlide,
     AtBoundary,
+
+    /// <summary>The slide cannot be changed while the screen is black.</summary>
+    BlackedOut,
     Busy,
     CommandFailed,
     PreviewUnavailable,

@@ -37,7 +37,7 @@ public sealed record ErrorDto(string Code, string Message)
 
 public sealed record ErrorResponse(ErrorDto Error);
 
-public sealed record CapabilitiesDto(bool Navigate, bool Preview, bool SpeakerNotes);
+public sealed record CapabilitiesDto(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout);
 
 public sealed record SessionStateDto(
     int ProtocolVersion,
@@ -57,7 +57,8 @@ public sealed record SessionStateDto(
     DateTime ServerTime,
     string? TimerAnchor,
     CapabilitiesDto Capabilities,
-    bool SpeakerNotesEnabled)
+    bool SpeakerNotesEnabled,
+    bool BlackedOut)
 {
     public static SessionStateDto From(SessionSnapshot snapshot, DateTimeOffset serverTime) => new(
         Protocol.Version,
@@ -76,8 +77,13 @@ public sealed record SessionStateDto(
         snapshot.Reason,
         serverTime.UtcDateTime,
         snapshot.Timer is { } timer ? Protocol.Wire(timer.Kind) : null,
-        new CapabilitiesDto(snapshot.Capabilities.Navigate, snapshot.Capabilities.Preview, snapshot.Capabilities.SpeakerNotes),
-        snapshot.SpeakerNotesEnabled);
+        new CapabilitiesDto(
+            snapshot.Capabilities.Navigate,
+            snapshot.Capabilities.Preview,
+            snapshot.Capabilities.SpeakerNotes,
+            snapshot.Capabilities.Blackout),
+        snapshot.SpeakerNotesEnabled,
+        snapshot.IsBlackedOut);
 }
 
 public sealed record SessionStateEvent(string Type, SessionStateDto State)
@@ -126,7 +132,7 @@ public static class CommandParser
     /// Returns false when the message cannot be answered at all. A null command with a request ID
     /// means it can be answered with invalid_payload.
     /// </summary>
-    public static bool TryParse(ReadOnlySpan<byte> message, out string requestId, out NavigationCommand? command)
+    public static bool TryParse(ReadOnlySpan<byte> message, out string requestId, out PresenterCommand? command)
     {
         requestId = "";
         command = null;
@@ -140,11 +146,13 @@ public static class CommandParser
             }
 
             requestId = id;
-            NavigationAction? action = Text(body, "action") switch
+            PresenterAction? action = Text(body, "action") switch
             {
-                "next" => NavigationAction.Next,
-                "previous" => NavigationAction.Previous,
-                "goto_slide" => NavigationAction.GotoSlide,
+                "next" => PresenterAction.Next,
+                "previous" => PresenterAction.Previous,
+                "goto_slide" => PresenterAction.GotoSlide,
+                "blackout" => PresenterAction.Blackout,
+                "resume" => PresenterAction.Resume,
                 _ => null,
             };
             var slideId = Text(body, "slideId");
@@ -153,9 +161,9 @@ public static class CommandParser
                 && body["expectedRevision"] is JsonValue number
                 && number.TryGetValue<long>(out var revision)
                 && action is { } known
-                && (known != NavigationAction.GotoSlide || slideId is not null))
+                && (known != PresenterAction.GotoSlide || slideId is not null))
             {
-                command = new NavigationCommand(requestId, sessionId, revision, known, slideId);
+                command = new PresenterCommand(requestId, sessionId, revision, known, slideId);
             }
 
             return true;

@@ -16,6 +16,8 @@ public sealed class MockPresentationAdapter : IPresentationAdapter
     private int _contentVersion;
     private string? _unsupportedReason;
     private bool _notesSupported = true;
+    private bool _blackoutSupported = true;
+    private bool _blackedOut;
 
     public event Action? Changed;
 
@@ -32,10 +34,12 @@ public sealed class MockPresentationAdapter : IPresentationAdapter
     /// <summary>Awaited before an image is returned.</summary>
     public Func<Task>? BeforePreviewReturn { get; set; }
 
-    /// <summary>When true, navigation is accepted but the show does not move.</summary>
-    public bool IgnoreNavigation { get; set; }
+    /// <summary>When true, commands are accepted but the show does not change.</summary>
+    public bool IgnoreCommands { get; set; }
 
     public int NavigationCount { get; private set; }
+
+    public int BlackoutCount { get; private set; }
 
     public int ExportCount { get; private set; }
 
@@ -63,8 +67,9 @@ public sealed class MockPresentationAdapter : IPresentationAdapter
                     .Select((slide, index) => new AdapterSlide(slide.SlideId, index + 1, slide.IsHidden, slide.Title))
                     .ToArray(),
                 CurrentSlideId = _deck.Slides[_currentIndex].SlideId,
+                IsBlackedOut = _blackedOut,
                 ContentStamp = _contentVersion.ToString(CultureInfo.InvariantCulture),
-                Capabilities = new AdapterCapabilities(true, true, _notesSupported),
+                Capabilities = new AdapterCapabilities(true, true, _notesSupported, _blackoutSupported),
             });
         }
     }
@@ -86,13 +91,30 @@ public sealed class MockPresentationAdapter : IPresentationAdapter
             }
 
             NavigationCount++;
-            if (!IgnoreNavigation)
+            if (!IgnoreCommands)
             {
                 _currentIndex = deckIndex - 1;
             }
         }
 
         Changed?.Invoke();
+    }
+
+    public Task SetBlackoutAsync(string showKey, bool blackout, CancellationToken cancellationToken)
+    {
+        ThrowIfFaulted();
+        lock (_lock)
+        {
+            RequireShow(showKey);
+            BlackoutCount++;
+            if (!IgnoreCommands)
+            {
+                _blackedOut = blackout;
+            }
+        }
+
+        Changed?.Invoke();
+        return Task.CompletedTask;
     }
 
     public async Task<PreviewImage> ExportPreviewAsync(string showKey, string slideId, int maxLongEdge, CancellationToken cancellationToken)
@@ -142,18 +164,25 @@ public sealed class MockPresentationAdapter : IPresentationAdapter
         _currentIndex = deckIndex - 1;
         _unsupportedReason = null;
         _contentVersion = 0;
+        _blackedOut = false;
         _run++;
     });
 
     public void EndShow() => Mutate(() => _deck = null);
 
-    /// <summary>Moves the show as the PC keyboard would, including onto hidden slides.</summary>
+    /// <summary>Moves the show as the PC keyboard would, including onto hidden slides. Ends a blackout.</summary>
     public void NavigateExternally(int deckIndex) => Mutate(() =>
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(deckIndex, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(deckIndex, _deck?.Slides.Count ?? 0);
         _currentIndex = deckIndex - 1;
+        _blackedOut = false;
     });
+
+    /// <summary>Changes the screen as the B key on the PC would.</summary>
+    public void SetBlackoutExternally(bool blackout) => Mutate(() => _blackedOut = blackout);
+
+    public void SetBlackoutSupported(bool supported) => Mutate(() => _blackoutSupported = supported);
 
     public void MarkUnsupported(string? reason) => Mutate(() => _unsupportedReason = reason);
 

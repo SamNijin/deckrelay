@@ -39,6 +39,15 @@ public sealed class PowerPointAdapter : IPresentationAdapter
         WorkPriority.Control,
         cancellationToken);
 
+    public Task SetBlackoutAsync(string showKey, bool blackout, CancellationToken cancellationToken) => RunAsync(
+        () => _session.WithShow(showKey, (scope, window, _) =>
+        {
+            scope.Use(window.View).State = blackout ? ShowRules.StateBlackScreen : ShowRules.StateRunning;
+            return true;
+        }),
+        WorkPriority.Control,
+        cancellationToken);
+
     public Task<PreviewImage> ExportPreviewAsync(string showKey, string slideId, int maxLongEdge, CancellationToken cancellationToken) => RunAsync(
         () => _session.WithShow<PreviewImage>(showKey, (scope, _, presentation) =>
             _exporter.Export(scope, presentation, FindSlide(scope, presentation, slideId), maxLongEdge)),
