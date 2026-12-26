@@ -16,7 +16,17 @@ class ConnectScreen extends ConsumerWidget {
     final connection = ref.watch(connectionProvider).value;
     final isPairing = connection?.isPairing ?? false;
     return Scaffold(
-      appBar: AppBar(title: const Text('DeckRelay')),
+      appBar: AppBar(
+        title: const Text('DeckRelay'),
+        actions: [
+          IconButton(
+            onPressed: () =>
+                showLicensePage(context: context, applicationName: 'DeckRelay'),
+            icon: const Icon(Icons.info_outline),
+            tooltip: 'Licenses',
+          ),
+        ],
+      ),
       body: SafeArea(
         child: MessageView(
           icon: Icons.cast_connected,
