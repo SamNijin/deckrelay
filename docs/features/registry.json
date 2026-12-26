@@ -5,7 +5,7 @@
       "id": "F-001",
       "title": "Desktop host lifecycle",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-001-desktop-host.md",
       "tests": [
         "TC-F-001-01",
@@ -35,7 +35,7 @@
       "id": "F-003",
       "title": "Secure QR pairing and revocation",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-003-secure-pairing.md",
       "tests": [
         "TC-F-003-01",
@@ -51,7 +51,7 @@
       "id": "F-004",
       "title": "Authoritative state and real-time synchronization",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-004-state-sync.md",
       "tests": [
         "TC-F-004-01",
@@ -68,7 +68,7 @@
       "id": "F-005",
       "title": "Current, previous and upcoming slide previews",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-005-slide-previews.md",
       "tests": [
         "TC-F-005-01",
@@ -103,7 +103,7 @@
       "id": "F-007",
       "title": "Change Slide and thumbnail picker",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-007-slide-picker.md",
       "tests": [
         "TC-F-007-01",
@@ -120,7 +120,7 @@
       "id": "F-008",
       "title": "Speaker notes and privacy",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-008-speaker-notes.md",
       "tests": [
         "TC-F-008-01",

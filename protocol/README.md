@@ -1,0 +1,35 @@
+# Protocol v1
+
+[v1-examples.json](v1-examples.json) holds the representative payloads and [the specification](../docs/technical-spec.md) sections 05–07 and 10 define their meaning. Both applications test their own message types against that file, so change it only together with both test suites.
+
+The details below fill gaps the specification leaves open. They add no fields and change no example.
+
+## HTTP errors
+
+Every error body is `{"error":{"code","message"}}`. Codes beyond those listed in specification section 06:
+
+| Code | Status | Meaning |
+|---|---|---|
+| `already_paired` | 409 | The pairing secret is right, but another controller holds access. The secret stays valid until it expires. |
+| `throttled` | 429 | Five failed pairing attempts from one address within a minute. |
+
+`stale_session`, `no_active_session` and `invalid_slide` are 404. `stale_revision` is 409. Session-scoped requests need a numeric `rev`; without one the answer is 400 `invalid_payload`.
+
+## WebSocket close codes
+
+| Code | Meaning | Client behavior |
+|---|---|---|
+| 1001 | The host is stopping | Reconnect with backoff |
+| 1008, 1009 | Unreadable or oversized message | Client defect; reconnect |
+| 4401 | Access revoked or expired | Delete the credential and pair again |
+| 4409 | A newer connection from the same controller took over | Do not reconnect automatically |
+
+A readable command with invalid fields gets a `command_ack` with `invalid_payload` instead of a close. Requests that carry an `Origin` header are refused, because no browser client exists in V1.0.
+
+## Command results
+
+A repeated `requestId` in the same pairing and session returns the first result and never moves the show again. After an `ok` acknowledgement, the client waits until it holds a state whose `revision` is at least `stateRevision`.
+
+## Synthetic content
+
+The protocol has no mock flag. Synthetic hosts and decks carry a `[MOCK]` prefix in `hostName` and `presentationName`.
