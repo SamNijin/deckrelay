@@ -2,9 +2,11 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using DeckRelay.Core;
+using DeckRelay.Core.Annotations;
 using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Notes;
+using DeckRelay.Core.Pointer;
 using DeckRelay.Core.Session;
 using DeckRelay.Core.Timer;
 
@@ -39,7 +41,7 @@ public sealed record ErrorDto(string Code, string Message)
 
 public sealed record ErrorResponse(ErrorDto Error);
 
-public sealed record CapabilitiesDto(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout, bool SharedTimer, bool LaserPointer);
+public sealed record CapabilitiesDto(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout, bool SharedTimer, bool LaserPointer, bool Drawing);
 
 /// <summary>The shared clock as of the state's server time.</summary>
 public sealed record SharedTimerDto(bool Running, long ElapsedMs, int? Minutes, bool WasReset);
@@ -67,7 +69,8 @@ public sealed record SessionStateDto(
     string Role,
     int DeviceNumber,
     bool ControlRequested,
-    SharedTimerDto? SharedTimer)
+    SharedTimerDto? SharedTimer,
+    int DrawingCount)
 {
     /// <summary>
     /// State as one client may use it. Capabilities exclude what its role forbids, so apps that do
@@ -96,7 +99,8 @@ public sealed record SessionStateDto(
             snapshot.Capabilities.SpeakerNotes,
             snapshot.Capabilities.Blackout && access.CanControl,
             snapshot.SharedTimer is not null && access.CanControl,
-            snapshot.Capabilities.LaserPointer && access.CanControl),
+            snapshot.Capabilities.LaserPointer && access.CanControl,
+            snapshot.Capabilities.Drawing && access.CanControl),
         snapshot.SpeakerNotesEnabled && access.CanReadNotes,
         snapshot.IsBlackedOut,
         Protocol.Wire(access.Role),
@@ -104,7 +108,8 @@ public sealed record SessionStateDto(
         access.ControlRequested,
         snapshot.SharedTimer is { } shared
             ? new SharedTimerDto(shared.IsRunning, (long)shared.ElapsedAt(serverTime).TotalMilliseconds, shared.Minutes, shared.WasReset)
-            : null);
+            : null,
+        snapshot.Drawings?.Strokes.Count ?? 0);
 }
 
 public sealed record SessionStateEvent(string Type, SessionStateDto State)
@@ -178,6 +183,9 @@ public static class CommandParser
                 "timer_pause" => PresenterAction.TimerPause,
                 "timer_resume" => PresenterAction.TimerResume,
                 "timer_reset" => PresenterAction.TimerReset,
+                "draw" => PresenterAction.Draw,
+                "undo_drawing" => PresenterAction.UndoDrawing,
+                "clear_drawings" => PresenterAction.ClearDrawings,
                 _ => null,
             };
             var slideId = Text(body, "slideId");
@@ -189,7 +197,13 @@ public static class CommandParser
                 && (known != PresenterAction.GotoSlide || slideId is not null)
                 && TryMinutes(body, out var minutes))
             {
-                command = new PresenterCommand(requestId, sessionId, revision, known, slideId, minutes);
+                var stroke = known == PresenterAction.Draw ? ReadStroke(body) : null;
+                if (known == PresenterAction.Draw && stroke is null)
+                {
+                    return true;
+                }
+
+                command = new PresenterCommand(requestId, sessionId, revision, known, slideId, minutes, stroke);
             }
 
             return true;
@@ -217,6 +231,45 @@ public static class CommandParser
         }
 
         return false;
+    }
+
+    /// <summary>Returns null unless color, width and every point are valid.</summary>
+    private static Stroke? ReadStroke(JsonObject body)
+    {
+        StrokeColor? color = Text(body, "color") switch
+        {
+            "red" => StrokeColor.Red,
+            "blue" => StrokeColor.Blue,
+            "green" => StrokeColor.Green,
+            "yellow" => StrokeColor.Yellow,
+            _ => null,
+        };
+        StrokeWidth? width = Text(body, "width") switch
+        {
+            "thin" => StrokeWidth.Thin,
+            "thick" => StrokeWidth.Thick,
+            _ => null,
+        };
+        if (color is null || width is null || body["points"] is not JsonArray numbers
+            || numbers.Count % 2 != 0 || numbers.Count > 2 * Stroke.MaxPoints)
+        {
+            return null;
+        }
+
+        var points = new SlidePoint[numbers.Count / 2];
+        for (var index = 0; index < points.Length; index++)
+        {
+            if (numbers[2 * index] is not JsonValue x || !x.TryGetValue<double>(out var left)
+                || numbers[(2 * index) + 1] is not JsonValue y || !y.TryGetValue<double>(out var top))
+            {
+                return null;
+            }
+
+            points[index] = new SlidePoint(left, top);
+        }
+
+        var stroke = new Stroke(color.Value, width.Value, points);
+        return stroke.IsValid ? stroke : null;
     }
 
     /// <summary>Recognizes a viewer's request for control, which needs no session or revision.</summary>

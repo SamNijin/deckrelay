@@ -26,9 +26,9 @@ public interface IPresentationAdapter : IAsyncDisposable
     Task<string> GetNotesAsync(string showKey, string slideId, CancellationToken cancellationToken);
 }
 
-public sealed record AdapterCapabilities(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout, bool LaserPointer)
+public sealed record AdapterCapabilities(bool Navigate, bool Preview, bool SpeakerNotes, bool Blackout, bool LaserPointer, bool Drawing)
 {
-    public static AdapterCapabilities None { get; } = new(false, false, false, false, false);
+    public static AdapterCapabilities None { get; } = new(false, false, false, false, false, false);
 }
 
 /// <summary>An area in physical screen pixels.</summary>

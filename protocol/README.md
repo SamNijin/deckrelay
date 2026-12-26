@@ -53,6 +53,10 @@ The presenter's commands are `timer_set` with `minutes` from 1 to 600, or withou
 
 With `capabilities.laserPointer`, the presenter may send `pointer` messages with `sessionId`, `slideId` and the place `x` and `y`, each from 0 to 1 from the top left of the slide. `active: false` hides the pointer. The host never answers these messages and ignores those that do not apply. It shows at most 60 moves per second and hides the pointer after two seconds of silence, so clients repeat a resting place every 500 ms. See [ADR-0013](../docs/architecture/adr/ADR-0013-pointer-overlay.md).
 
+## Drawing (since V1.1)
+
+With `capabilities.drawing`, the presenter may send the commands `draw`, `undo_drawing` and `clear_drawings`. `draw` needs `color` (`red`, `blue`, `green`, `yellow`), `width` (`thin`, `thick`) and `points`, a flat list `[x, y, x, y, …]` of 1 to 200 places from 0 to 1. Up to 50 strokes fit on a slide; the next one fails with `limit_reached`. `state.drawingCount` tells how many the audience sees. See [ADR-0014](../docs/architecture/adr/ADR-0014-drawing.md).
+
 ## Synthetic content
 
 The protocol has no mock flag. Synthetic hosts and decks carry a `[MOCK]` prefix in `hostName` and `presentationName`.

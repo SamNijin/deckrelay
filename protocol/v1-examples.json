@@ -42,14 +42,16 @@
       "speakerNotes": false,
       "blackout": false,
       "sharedTimer": false,
-      "laserPointer": false
+      "laserPointer": false,
+      "drawing": false
     },
     "speakerNotesEnabled": false,
     "blackedOut": false,
     "role": "presenter",
     "deviceNumber": 1,
     "controlRequested": false,
-    "sharedTimer": null
+    "sharedTimer": null,
+    "drawingCount": 0
   },
   "sessionStateEvent": {
     "type": "session_state",
@@ -76,7 +78,8 @@
         "speakerNotes": true,
         "blackout": true,
         "sharedTimer": true,
-        "laserPointer": true
+        "laserPointer": true,
+        "drawing": true
       },
       "speakerNotesEnabled": true,
       "blackedOut": false,
@@ -88,7 +91,8 @@
         "elapsedMs": 755000,
         "minutes": null,
         "wasReset": false
-      }
+      },
+      "drawingCount": 0
     }
   },
   "slideListExcerpt": {
@@ -158,7 +162,8 @@
         "speakerNotes": true,
         "blackout": true,
         "sharedTimer": true,
-        "laserPointer": true
+        "laserPointer": true,
+        "drawing": true
       },
       "speakerNotesEnabled": true,
       "blackedOut": false,
@@ -170,7 +175,8 @@
         "elapsedMs": 756000,
         "minutes": null,
         "wasReset": false
-      }
+      },
+      "drawingCount": 0
     }
   },
   "blackoutCommand": {
@@ -213,7 +219,8 @@
         "speakerNotes": true,
         "blackout": true,
         "sharedTimer": true,
-        "laserPointer": true
+        "laserPointer": true,
+        "drawing": true
       },
       "speakerNotesEnabled": true,
       "blackedOut": true,
@@ -225,7 +232,8 @@
         "elapsedMs": 760000,
         "minutes": null,
         "wasReset": false
-      }
+      },
+      "drawingCount": 0
     }
   },
   "viewerStateEvent": {
@@ -253,7 +261,8 @@
         "speakerNotes": true,
         "blackout": false,
         "sharedTimer": false,
-        "laserPointer": false
+        "laserPointer": false,
+        "drawing": false
       },
       "speakerNotesEnabled": false,
       "blackedOut": false,
@@ -265,7 +274,8 @@
         "elapsedMs": 756000,
         "minutes": null,
         "wasReset": false
-      }
+      },
+      "drawingCount": 0
     }
   },
   "pausedTimerStateEvent": {
@@ -293,7 +303,8 @@
         "speakerNotes": true,
         "blackout": true,
         "sharedTimer": true,
-        "laserPointer": true
+        "laserPointer": true,
+        "drawing": true
       },
       "speakerNotesEnabled": true,
       "blackedOut": false,
@@ -305,7 +316,8 @@
         "elapsedMs": 780000,
         "minutes": 20,
         "wasReset": false
-      }
+      },
+      "drawingCount": 0
     }
   },
   "staleCommandAck": {
@@ -345,6 +357,21 @@
     "sessionId": "s-42",
     "slideId": "slide-6",
     "active": false
+  },
+  "drawCommand": {
+    "type": "command",
+    "requestId": "example-request-007",
+    "sessionId": "s-42",
+    "expectedRevision": 12,
+    "action": "draw",
+    "color": "red",
+    "width": "thin",
+    "points": [
+      0.1,
+      0.2,
+      0.3,
+      0.4
+    ]
   },
   "notesResponse": {
     "sessionId": "s-42",

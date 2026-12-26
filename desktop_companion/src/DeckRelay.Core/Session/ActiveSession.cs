@@ -1,4 +1,5 @@
 using DeckRelay.Core.Adapters;
+using DeckRelay.Core.Annotations;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Timer;
 
@@ -27,6 +28,9 @@ internal sealed record ActiveSession
     public required SlideMap Slides { get; init; }
 
     public bool NotesShared { get; init; }
+
+    /// <summary>Null when nothing is drawn.</summary>
+    public SlideDrawings? Drawings { get; init; }
 
     public static ActiveSession Begin(AdapterReading reading, TimerAnchor timer) => new()
     {

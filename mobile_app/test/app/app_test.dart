@@ -388,6 +388,57 @@ void main() {
     expect(host.commands, isEmpty);
   });
 
+  testWidgets('TC-F-015-02 drawings wait for the computer and can be undone', (
+    tester,
+  ) async {
+    final host = FakeHost()..canDraw = true;
+    await open(tester, host: host, size: const Size(360, 640), textScale: 2);
+    await tester.runAsync(
+      () => precacheImage(
+        MemoryImage(tinyPng),
+        tester.element(find.byType(Scaffold).first),
+      ),
+    );
+    await choose(tester, 'Draw…');
+    await settle(tester);
+    final center = tester.getCenter(find.byType(FittedBox));
+    Future<void> line() async {
+      final finger = await tester.startGesture(center);
+      await finger.moveBy(const Offset(30, 10));
+      await finger.up();
+    }
+
+    // The second stroke waits until the first one is answered.
+    host.autoAnswer = false;
+    await tester.tap(find.byTooltip('blue pen'));
+    await settle(tester);
+    await line();
+    await line();
+    await settle(tester);
+    expect(host.commands.single['color'], 'blue');
+    expect(find.text('Sending…'), findsOneWidget);
+    host.autoAnswer = true;
+    host.apply(host.commands.single);
+    host.acknowledge(host.commands.single['requestId']! as String);
+    await settle(tester);
+    expect(find.text('Drawings on the slide: 2'), findsOneWidget);
+    expect(host.commands, hasLength(2));
+
+    await tester.tap(find.byTooltip('Undo last drawing'));
+    await settle(tester);
+    expect(find.text('Drawings on the slide: 1'), findsOneWidget);
+    await tester.tap(find.byTooltip('Remove all drawings'));
+    await settle(tester);
+    expect(find.textContaining('Draw on the slide.'), findsOneWidget);
+
+    host.change(() => host.blackout = true);
+    await settle(tester);
+    await line();
+    await settle(tester);
+    expect(host.commands, hasLength(4));
+    expect(host.slide, 1);
+  });
+
   testWidgets('TC-F-009-02 labels a show that was already running', (
     tester,
   ) async {

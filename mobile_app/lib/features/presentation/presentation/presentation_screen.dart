@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../annotations/presentation/drawing_screen.dart';
 import '../../connection/application/connection_controller.dart';
 import '../../notes/presentation/notes_panel.dart';
 import '../../pointer/presentation/pointer_screen.dart';
@@ -159,39 +160,48 @@ class _MoreMenu extends ConsumerWidget {
   );
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      PopupMenuButton<VoidCallback>(
-        tooltip: 'Modes and options',
-        onSelected: (action) => action(),
-        itemBuilder: (_) => [
-          for (final MapEntry(key: option, value: label) in _modes.entries)
-            CheckedPopupMenuItem(
-              checked: option == mode,
-              value: () => ref.read(settingsProvider.notifier).setMode(option),
-              child: Text(label),
+  Widget build(
+    BuildContext context,
+    WidgetRef ref,
+  ) => PopupMenuButton<VoidCallback>(
+    tooltip: 'Modes and options',
+    onSelected: (action) => action(),
+    itemBuilder: (_) => [
+      for (final MapEntry(key: option, value: label) in _modes.entries)
+        CheckedPopupMenuItem(
+          checked: option == mode,
+          value: () => ref.read(settingsProvider.notifier).setMode(option),
+          child: Text(label),
+        ),
+      const PopupMenuDivider(),
+      PopupMenuItem(
+        value: () => _setCountdown(context, ref),
+        child: const Text('Countdown on this phone…'),
+      ),
+      ...sharedTimerItems(context, ref),
+      if (ref.read(sessionProvider).canPoint)
+        PopupMenuItem(
+          value: () => unawaited(
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const PointerScreen()),
             ),
-          const PopupMenuDivider(),
-          PopupMenuItem(
-            value: () => _setCountdown(context, ref),
-            child: const Text('Countdown on this phone…'),
           ),
-          ...sharedTimerItems(context, ref),
-          if (ref.read(sessionProvider).canPoint)
-            PopupMenuItem(
-              value: () => unawaited(
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => const PointerScreen(),
-                  ),
-                ),
-              ),
-              child: const Text('Pointer…'),
+          child: const Text('Pointer…'),
+        ),
+      if (ref.read(sessionProvider).mayDraw)
+        PopupMenuItem(
+          value: () => unawaited(
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const DrawingScreen()),
             ),
-          PopupMenuItem(
-            value: () =>
-                unawaited(ref.read(connectionProvider.notifier).disconnect()),
-            child: const Text('Disconnect'),
           ),
-        ],
-      );
+          child: const Text('Draw…'),
+        ),
+      PopupMenuItem(
+        value: () =>
+            unawaited(ref.read(connectionProvider.notifier).disconnect()),
+        child: const Text('Disconnect'),
+      ),
+    ],
+  );
 }

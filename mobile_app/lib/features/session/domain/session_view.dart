@@ -19,6 +19,9 @@ enum PresenterAction {
   timerPause,
   timerResume,
   timerReset,
+  draw,
+  undoDrawing,
+  clearDrawings,
 }
 
 class PendingCommand {
@@ -73,6 +76,17 @@ class SessionView {
       state!.capabilities.laserPointer &&
       !state!.isViewer &&
       !state!.blackedOut;
+
+  /// A stroke may start even while the one before it is still being confirmed.
+  bool get mayDraw =>
+      isLive &&
+      state != null &&
+      state!.isPresenting &&
+      state!.capabilities.drawing &&
+      !state!.isViewer &&
+      !state!.blackedOut;
+
+  bool get canDraw => mayDraw && pending == null;
 
   bool get canChangeTimer => _canCommand && state!.capabilities.sharedTimer;
 

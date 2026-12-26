@@ -41,6 +41,7 @@ These do not block V1.0, unless V1.0 is released from code that already contains
 | TC-F-018-03 | In the companion window, pair two phones. Ask for control on the viewer, dismiss it, ask again and give control. Allow and withdraw notes. Revoke one phone, then all. Use only the keyboard once, and Narrator once. | The list always matches the phones. Transfer and revoke ask first, and No changes nothing. The activity list shows device numbers and no names. |
 | TC-F-019-03 | On two phones, set a shared countdown, pause and resume it. Lock one phone for two minutes, then unlock it. Turn its Wi-Fi off and on. | Both phones show the same time within one second. |
 | TC-F-014-03 | Start `DeckRelay.exe --pointer`. Point at all four corners and the center with 16:9 and 4:3 decks, on a projector with a different scaling than the PC, and with Presenter View on. Click and type on the PC meanwhile. | The dot is where the finger is, only on the audience's screen, and disappears when the finger lifts or the slide changes. Clicks and keys reach PowerPoint, and closing it does not ask to save anything new. |
+| TC-F-015-03 | Note the file's checksum. Start `DeckRelay.exe --drawing`, draw in all colors and both widths, undo, clear, change the slide, black out and end the show. Close PowerPoint and compare the checksum. | Lines match the phone. They disappear on clear, slide change and show end, and are hidden during a black screen. PowerPoint does not ask to keep or save anything, and the checksum is the same. |
 
 ## Also confirm
 

@@ -1,3 +1,5 @@
+using DeckRelay.Core.Annotations;
+
 namespace DeckRelay.Core.Navigation;
 
 public enum PresenterAction
@@ -11,6 +13,9 @@ public enum PresenterAction
     TimerPause,
     TimerResume,
     TimerReset,
+    Draw,
+    UndoDrawing,
+    ClearDrawings,
 }
 
 public sealed record PresenterCommand(
@@ -19,7 +24,8 @@ public sealed record PresenterCommand(
     long ExpectedRevision,
     PresenterAction Action,
     string? SlideId = null,
-    int? Minutes = null);
+    int? Minutes = null,
+    Stroke? Stroke = null);
 
 /// <summary>Outcome of a command. <paramref name="Error"/> is null only when the engine confirmed the result.</summary>
 public sealed record CommandResult(string RequestId, long StateRevision, DomainError? Error)

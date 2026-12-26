@@ -174,6 +174,45 @@ public class RoleTests
         Assert.False(access.Clients[1].IsConnected);
     }
 
+    [Fact]
+    public async Task TC_F_015_02_Drawings_need_the_presenter_and_end_with_control_or_connection()
+    {
+        await using var fixture = await HostFixture.StartPresentingAsync(3);
+        var token = await fixture.PairAnotherAsync();
+        using var first = await fixture.ConnectAsync();
+        using var second = await fixture.ConnectAsync(token);
+        await first.WaitForSlideAsync("slide-3");
+        await second.WaitForSlideAsync("slide-3");
+        string Draw(string requestId, int points = 2) => new JsonObject
+        {
+            ["type"] = "command",
+            ["requestId"] = requestId,
+            ["sessionId"] = fixture.Snapshot.SessionId,
+            ["expectedRevision"] = fixture.Snapshot.Revision,
+            ["action"] = "draw",
+            ["color"] = "blue",
+            ["width"] = "thick",
+            ["points"] = new JsonArray([.. Enumerable.Repeat(0, 2 * points).Select(_ => (JsonNode)0.1234)]),
+        }.ToJsonString();
+
+        await second.SendTextAsync(Draw("viewer"));
+        Assert.Equal("forbidden", (string?)(await second.WaitForAckAsync("viewer"))["error"]!["code"]);
+
+        // The longest stroke fits into one message.
+        await first.SendTextAsync(Draw("long", 200));
+        Assert.True((bool)(await first.WaitForAckAsync("long"))["ok"]!);
+        await second.WaitForAsync(message => (int?)message["state"]?["drawingCount"] == 1);
+        var access = fixture.Host.Coordinator.Access;
+        await fixture.Host.Coordinator.TransferControlAsync(access.Clients[1].ClientId, default);
+        await second.WaitForAsync(message => (int?)message["state"]?["drawingCount"] == 0);
+
+        await second.SendTextAsync(Draw("again"));
+        Assert.True((bool)(await second.WaitForAckAsync("again"))["ok"]!);
+        second.Dispose();
+        await UntilAsync(() => fixture.Snapshot.Drawings is null);
+        Assert.Equal((0, 0), (fixture.Adapter.NavigationCount, fixture.Adapter.BlackoutCount));
+    }
+
     private static async Task UntilAsync(Func<bool> condition)
     {
         // Far below the two seconds after which a silent pointer disappears anyway.

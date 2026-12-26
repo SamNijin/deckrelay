@@ -13,6 +13,7 @@ class Capabilities {
     this.blackout = false,
     this.sharedTimer = false,
     this.laserPointer = false,
+    this.drawing = false,
   });
 
   final bool navigate;
@@ -23,6 +24,7 @@ class Capabilities {
   /// This phone may change the shared timer.
   final bool sharedTimer;
   final bool laserPointer;
+  final bool drawing;
 }
 
 /// The clock all devices share, as of the state's server time.
@@ -66,6 +68,7 @@ class SessionState {
     this.deviceNumber,
     this.controlRequested = false,
     this.sharedTimer,
+    this.drawingCount = 0,
     this.reason,
   });
 
@@ -98,6 +101,9 @@ class SessionState {
 
   /// Null when no show runs or the host has no shared timer.
   final SharedTimer? sharedTimer;
+
+  /// Strokes the audience sees on the current slide.
+  final int drawingCount;
   final String? reason;
 
   bool get isViewer => role == ClientRole.viewer;

@@ -34,7 +34,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-018-03 | manual | Multiple devices, transfer and revoke via desktop UI. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Desktop/{Devices,ViewModels,Views}`, `desktop_companion/src/DeckRelay.Core/Authorization`, `mobile_app/lib/features/{session,presentation}`; PR pending.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Desktop/{Devices,ViewModels,Views}`, `desktop_companion/src/DeckRelay.Core/Authorization`, `mobile_app/lib/features/{session,presentation}`; [PR #18](https://github.com/SamNijin/deckrelay/pull/18).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET SDK 10.0.405 `DevicesViewModelTests`, `RoleTests`; Flutter 3.44.6 app, domain and end-to-end tests: passed with synthetic slides. The WPF window compiles but has not been run.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

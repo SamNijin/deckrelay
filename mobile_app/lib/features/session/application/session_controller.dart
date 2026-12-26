@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/composition/ports.dart';
 import '../../../core/network/host_failure.dart';
 import '../../../core/network/host_transport.dart';
+import '../../annotations/domain/stroke.dart';
 import '../../connection/application/connection_controller.dart';
 import '../data/session_codec.dart';
 import '../domain/session_reducer.dart';
@@ -57,7 +58,12 @@ class SessionController extends Notifier<SessionView> {
       send(blackout ? PresenterAction.blackout : PresenterAction.resume);
 
   /// Sends one command. Completes with true only when the host confirmed the result.
-  Future<bool> send(PresenterAction action, {String? slideId, int? minutes}) {
+  Future<bool> send(
+    PresenterAction action, {
+    String? slideId,
+    int? minutes,
+    Stroke? stroke,
+  }) {
     final session = state.state;
     final allowed = switch (action) {
       PresenterAction.next => state.canGoNext,
@@ -69,6 +75,9 @@ class SessionController extends Notifier<SessionView> {
       PresenterAction.timerPause ||
       PresenterAction.timerResume ||
       PresenterAction.timerReset => state.canChangeTimer,
+      PresenterAction.draw => state.canDraw && stroke != null,
+      PresenterAction.undoDrawing ||
+      PresenterAction.clearDrawings => state.canDraw,
     };
     final socket = _socket;
     if (!allowed || session == null || socket == null) {
@@ -84,6 +93,7 @@ class SessionController extends Notifier<SessionView> {
         action: action,
         slideId: slideId,
         minutes: minutes,
+        stroke: stroke,
       ),
     );
     _commandTimer = Timer(commandTimeout, socket.close);
