@@ -11,6 +11,7 @@ Start with the [technical PDF](DeckRelay_Technical_and_Engineering_Specification
 - [Branching and release strategy](development/BRANCHING_STRATEGY.md).
 - [Documentation-first workflow](development/DOCUMENTATION_WORKFLOW.md).
 - [Testing and release policy](development/TESTING_AND_RELEASE.md) and the [manual acceptance plan](development/MANUAL_ACCEPTANCE.md).
+- [Draft release notes for V1.1.0](releases/v1.1.0.md).
 
 ## Defects and contributions
 - [Bug register and solutions](bugs/README.md), [troubleshooting](troubleshooting.md).
