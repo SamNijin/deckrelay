@@ -98,6 +98,23 @@ void main() {
       expect(decodeSessionState(old).capabilities.blackout, isFalse);
     });
 
+    test('pointer encodes exactly', () {
+      expect(
+        jsonDecode(
+          encodePointer(
+            sessionId: 's-42',
+            slideId: 'slide-6',
+            place: (x: 0.25, y: 0.5),
+          ),
+        ),
+        fixture('pointerMove'),
+      );
+      expect(
+        jsonDecode(encodePointer(sessionId: 's-42', slideId: 'slide-6')),
+        fixture('pointerStop'),
+      );
+    });
+
     test('shared timer decodes and is optional', () {
       final before =
           (decodeHostMessage(jsonEncode(fixture('afterNavigationStateEvent')))!

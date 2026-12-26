@@ -208,6 +208,23 @@ void main() {
     expect(view().isLive, isTrue);
   });
 
+  test('TC-F-014-02 pointer reaches the real host and leaves again', () async {
+    await host.run('show 3');
+    await pair();
+    await onSlide('slide-3');
+    final session = phone.read(sessionProvider.notifier)
+      ..movePointer(slideId: 'slide-3', x: 0.25, y: 0.5);
+    // The same connection answers in order, so the move was handled by then.
+    expect(await session.setBlackout(blackout: false), isTrue);
+    expect(
+      (await host.run('status'))['pointer'],
+      allOf(containsPair('x', 0.25), containsPair('y', 0.5)),
+    );
+    session.stopPointer();
+    expect(await session.setBlackout(blackout: false), isTrue);
+    expect((await host.run('status'))['pointer'], isNull);
+  });
+
   test('TC-F-011-02 reconnects to the current slide', () async {
     await host.run('show');
     await pair();

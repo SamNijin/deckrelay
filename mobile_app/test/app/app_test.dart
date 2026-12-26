@@ -336,6 +336,58 @@ void main() {
     expect(host.slide, 1);
   });
 
+  testWidgets('TC-F-014-02 pointer follows the finger and ends on changes', (
+    tester,
+  ) async {
+    final host = FakeHost()..canPoint = true;
+    await open(tester, host: host);
+    // Image decoding needs real time.
+    await tester.runAsync(
+      () => precacheImage(
+        MemoryImage(tinyPng),
+        tester.element(find.byType(Scaffold).first),
+      ),
+    );
+    await choose(tester, 'Pointer…');
+    await settle(tester);
+    final surface = find.byType(FittedBox);
+    // The square test image is centered in the taller surface.
+    final area = tester.getRect(surface);
+    final side = area.shortestSide;
+    Offset at(double x, double y) =>
+        area.center + Offset((x - 0.5) * side, (y - 0.5) * side);
+
+    await tester.tapAt(at(0.5, -0.1));
+    expect(host.pointer, isEmpty);
+
+    final finger = await tester.startGesture(at(0.25, 0.5));
+    await tester.pump();
+    expect(host.pointer.single['x'], closeTo(0.25, 0.01));
+    expect(find.text('The audience sees the pointer.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1100));
+    expect(host.pointer, hasLength(3));
+
+    host.change(() => host.slide = 2);
+    await settle(tester);
+    expect(host.pointer.last['active'], isFalse);
+    final sent = host.pointer.length;
+    await finger.moveTo(at(0.75, 0.5));
+    await tester.pump(const Duration(seconds: 1));
+    expect(host.pointer, hasLength(sent));
+    await finger.up();
+
+    final again = await tester.startGesture(at(0.5, 0.5));
+    await tester.pump();
+    expect(host.pointer.last['slideId'], 'slide-2');
+    await again.up();
+    await tester.pump();
+    expect(host.pointer.last['active'], isFalse);
+    host.change(() => host.viewer = true);
+    await settle(tester);
+    expect(find.text('The pointer is not available now.'), findsOneWidget);
+    expect(host.commands, isEmpty);
+  });
+
   testWidgets('TC-F-009-02 labels a show that was already running', (
     tester,
   ) async {
