@@ -94,6 +94,22 @@ public sealed class MainViewModelTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Another_code_can_be_shown_while_a_device_is_paired()
+    {
+        await _viewModel.Start.ExecuteAsync();
+        _host.Coordinator.Access.Add("a", "Phone A");
+        Assert.Null(_viewModel.PairingCode);
+        Assert.Equal("Presenter: Phone A. Viewers: 0.", _viewModel.Connection);
+
+        await _viewModel.NewCode.ExecuteAsync();
+        Assert.NotNull(_viewModel.PairingCode);
+        _host.Coordinator.Access.Add("b", "Phone B");
+        Assert.Equal("Presenter: Phone A. Viewers: 1.", _viewModel.Connection);
+        _host.Coordinator.Access.Remove("a");
+        Assert.Equal("Presenter: none. Viewers: 1.", _viewModel.Connection);
+    }
+
+    [Fact]
     public async Task Log_never_contains_the_code_or_slide_text()
     {
         await _viewModel.Start.ExecuteAsync();
