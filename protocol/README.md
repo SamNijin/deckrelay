@@ -43,6 +43,12 @@ A viewer's command fails with `forbidden`, and its notes requests return `disabl
 
 `state.deviceNumber` is the device's number in the companion window. A viewer can send `{"type":"control_request","requestId":"…"}`. It gets a `command_ack`, and `state.controlRequested` stays `true` until the operator answers. The request itself grants nothing. See [ADR-0011](../docs/architecture/adr/ADR-0011-roles-and-control.md).
 
+## Shared timer (since V1.1)
+
+`state.sharedTimer` is null when no show runs. `elapsedMs` is the time at `serverTime`; while `running` is true, clients add their own monotonic time since they received the state. `minutes` is the planned length or null. `wasReset` tells that the time no longer counts from `timerAnchor`.
+
+The presenter's commands are `timer_set` with `minutes` from 1 to 600, or without `minutes` to clear it, `timer_pause`, `timer_resume` and `timer_reset`. They need `capabilities.sharedTimer`. See [ADR-0012](../docs/architecture/adr/ADR-0012-shared-timer.md).
+
 ## Synthetic content
 
 The protocol has no mock flag. Synthetic hosts and decks carry a `[MOCK]` prefix in `hostName` and `presentationName`.

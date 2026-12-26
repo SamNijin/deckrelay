@@ -309,7 +309,7 @@
       "id": "F-019",
       "title": "Shared presentation timing",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "implemented",
       "path": "F-019-shared-timer.md",
       "tests": [
         "TC-F-019-01",
