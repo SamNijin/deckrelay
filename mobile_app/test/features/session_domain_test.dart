@@ -104,6 +104,11 @@ void main() {
                   as StateMessage)
               .state;
       expect(state.isViewer, isTrue);
+      expect((state.deviceNumber, state.controlRequested), (2, true));
+      expect(
+        jsonDecode(encodeControlRequest('example-request-005')),
+        fixture('controlRequest'),
+      );
       final view = run([StateReceived(state, Duration.zero, opensLink: true)]);
       expect((view.canNavigate, view.canSetBlackout), (false, false));
 

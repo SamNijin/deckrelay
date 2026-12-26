@@ -26,6 +26,7 @@ class FakeHost implements HostTransport {
   bool blackout = false;
   bool canBlackout = true;
   bool viewer = false;
+  bool controlRequested = false;
   String? reason;
   String timerAnchor = 'show_begin';
   Duration elapsed = const Duration(minutes: 5);
@@ -40,6 +41,7 @@ class FakeHost implements HostTransport {
 
   final List<Map<String, Object?>> commands = [];
   final List<String> requests = [];
+  int controlRequests = 0;
   FakeSocket? socket;
   int connections = 0;
   bool closed = false;
@@ -76,6 +78,8 @@ class FakeHost implements HostTransport {
       'speakerNotesEnabled': presenting && notesShared,
       'blackedOut': presenting && blackout,
       'role': viewer ? 'viewer' : 'presenter',
+      'deviceNumber': 2,
+      'controlRequested': controlRequested,
     };
   }
 
@@ -98,6 +102,10 @@ class FakeHost implements HostTransport {
 
   void _onCommand(String text) {
     final command = jsonDecode(text) as Map<String, Object?>;
+    if (command['type'] == 'control_request') {
+      controlRequests++;
+      return;
+    }
     commands.add(command);
     if (autoAnswer) {
       apply(command);
