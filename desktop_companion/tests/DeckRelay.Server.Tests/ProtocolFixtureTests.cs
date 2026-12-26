@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using DeckRelay.Core;
 using DeckRelay.Core.Adapters;
+using DeckRelay.Core.Annotations;
 using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Notes;
@@ -79,6 +80,9 @@ public class ProtocolFixtureTests
         Assert.True(CommandParser.TryParseControlRequest(
             Encoding.UTF8.GetBytes(Fixtures["controlRequest"]!.ToJsonString()), out var controlRequest));
         Assert.Equal("example-request-005", controlRequest);
+        Assert.True(CommandParser.TryParse(Encoding.UTF8.GetBytes(Fixtures["drawCommand"]!.ToJsonString()), out _, out command));
+        Assert.Equal((PresenterAction.Draw, StrokeColor.Red, StrokeWidth.Thin), (command!.Action, command.Stroke!.Color, command.Stroke.Width));
+        Assert.Equal([new SlidePoint(0.1, 0.2), new SlidePoint(0.3, 0.4)], command.Stroke.Points);
         Assert.True(PointerMessage.TryParse(Encoding.UTF8.GetBytes(Fixtures["pointerMove"]!.ToJsonString()), out var pointing));
         Assert.Equal(new PointerMessage("s-42", "slide-6", new SlidePoint(0.25, 0.5)), pointing);
         Assert.True(PointerMessage.TryParse(Encoding.UTF8.GetBytes(Fixtures["pointerStop"]!.ToJsonString()), out pointing));
@@ -116,6 +120,28 @@ public class ProtocolFixtureTests
         Assert.Null(command);
     }
 
+    [Theory]
+    [InlineData("red", "thin", "[0.1]")]
+    [InlineData("red", "thin", "[]")]
+    [InlineData("red", "thin", "[0.1,1.2]")]
+    [InlineData("red", "thin", "[0.1,\"0.2\"]")]
+    [InlineData("red", "thin", "{}")]
+    [InlineData("pink", "thin", "[0.1,0.2]")]
+    [InlineData("red", "huge", "[0.1,0.2]")]
+    public void TC_F_015_01_Malformed_strokes_never_become_drawings(string color, string width, string points) =>
+        AssertRefused(color, width, points);
+
+    [Fact]
+    public void TC_F_015_01_Strokes_have_a_maximum_length() =>
+        AssertRefused("red", "thin", $"[{string.Join(',', Enumerable.Repeat("0.5", 2 * (Stroke.MaxPoints + 1)))}]");
+
+    private static void AssertRefused(string color, string width, string points)
+    {
+        var text = $$"""{"type":"command","requestId":"r","sessionId":"s","expectedRevision":1,"action":"draw","color":"{{color}}","width":"{{width}}","points":{{points}}}""";
+        Assert.True(CommandParser.TryParse(Encoding.UTF8.GetBytes(text), out _, out var command));
+        Assert.Null(command);
+    }
+
     private static void AssertMatches(string fixture, object message)
     {
         var actual = JsonSerializer.SerializeToNode(message, message.GetType(), Protocol.Json)!;
@@ -142,7 +168,7 @@ public class ProtocolFixtureTests
             Current = slides.Find($"slide-{deckIndex}"),
             SharedTimer = SharedTimer.StartAt(At("2026-12-25T10:00:00Z")),
             Timer = new TimerAnchor(At("2026-12-25T10:00:00Z"), TimerAnchorKind.ShowBegin),
-            Capabilities = new AdapterCapabilities(true, true, true, true, true),
+            Capabilities = new AdapterCapabilities(true, true, true, true, true, true),
             SpeakerNotesEnabled = true,
         };
     }

@@ -8,7 +8,7 @@ namespace DeckRelay.PowerPoint.Session;
 /// Finds the running slideshow. Every member runs on the dispatcher thread. A reference to
 /// PowerPoint is held only while a show runs, so closing PowerPoint is never blocked.
 /// </summary>
-internal sealed class PowerPointSession(Action changed, TimeProvider time, bool laserPointer)
+internal sealed class PowerPointSession(Action changed, TimeProvider time, bool laserPointer, bool drawing)
 {
     private const string ProgId = "PowerPoint.Application";
     private const int True = -1;
@@ -17,7 +17,7 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time, bool 
     private static readonly TimeSpan DeckRefreshInterval = TimeSpan.FromSeconds(5);
 
     private readonly AdapterCapabilities _capabilities =
-        new(Navigate: true, Preview: true, SpeakerNotes: true, Blackout: true, LaserPointer: laserPointer);
+        new(Navigate: true, Preview: true, SpeakerNotes: true, Blackout: true, LaserPointer: laserPointer, Drawing: drawing);
 
     private object? _application;
     private ApplicationEvents? _events;
@@ -109,7 +109,7 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time, bool 
         var slide = scope.Use(view.Slide);
         var currentId = SlideIds.Format((int)slide.SlideID);
         RefreshDeck(scope, presentation, showKey, currentId);
-        ScreenArea? area = _capabilities.LaserPointer ? ReadArea(scope, window, presentation) : null;
+        ScreenArea? area = _capabilities.LaserPointer || _capabilities.Drawing ? ReadArea(scope, window, presentation) : null;
         return new AdapterReading
         {
             Status = AdapterStatus.Presenting,
@@ -119,7 +119,11 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time, bool 
             CurrentSlideId = currentId,
             IsBlackedOut = facts.ViewState == ShowRules.StateBlackScreen,
             SlideArea = area,
-            Capabilities = _capabilities with { LaserPointer = area is not null },
+            Capabilities = _capabilities with
+            {
+                LaserPointer = _capabilities.LaserPointer && area is not null,
+                Drawing = _capabilities.Drawing && area is not null,
+            },
         };
     }
 

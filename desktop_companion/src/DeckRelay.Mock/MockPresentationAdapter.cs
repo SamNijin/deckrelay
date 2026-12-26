@@ -18,6 +18,7 @@ public sealed class MockPresentationAdapter : IPresentationAdapter
     private bool _notesSupported = true;
     private bool _blackoutSupported = true;
     private bool _pointerSupported = true;
+    private bool _drawingSupported = true;
     private bool _blackedOut;
 
     public event Action? Changed;
@@ -70,7 +71,7 @@ public sealed class MockPresentationAdapter : IPresentationAdapter
                 CurrentSlideId = _deck.Slides[_currentIndex].SlideId,
                 IsBlackedOut = _blackedOut,
                 ContentStamp = _contentVersion.ToString(CultureInfo.InvariantCulture),
-                Capabilities = new AdapterCapabilities(true, true, _notesSupported, _blackoutSupported, _pointerSupported),
+                Capabilities = new AdapterCapabilities(true, true, _notesSupported, _blackoutSupported, _pointerSupported, _drawingSupported),
             });
         }
     }
@@ -182,6 +183,8 @@ public sealed class MockPresentationAdapter : IPresentationAdapter
 
     /// <summary>Changes the screen as the B key on the PC would.</summary>
     public void SetBlackoutExternally(bool blackout) => Mutate(() => _blackedOut = blackout);
+
+    public void SetDrawingSupported(bool supported) => Mutate(() => _drawingSupported = supported);
 
     public void SetPointerSupported(bool supported) => Mutate(() => _pointerSupported = supported);
 

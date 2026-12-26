@@ -1,5 +1,6 @@
 using System.Threading.Channels;
 using DeckRelay.Core.Adapters;
+using DeckRelay.Core.Annotations;
 using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Timer;
@@ -37,6 +38,7 @@ public sealed class SessionCoordinator : IAsyncDisposable
         _options = options ?? new CoordinatorOptions();
         _history = new CommandHistory(_options.CommandHistoryCapacity);
         _adapter.Changed += OnHint;
+        Access.Changed += OnAccessChanged;
     }
 
     /// <summary>
@@ -119,7 +121,7 @@ public sealed class SessionCoordinator : IAsyncDisposable
                 if (result is null)
                 {
                     var error = Access.Find(clientId) is { CanControl: true }
-                        ? await RunCommandAsync(command, token)
+                        ? await RunCommandAsync(clientId, command, token)
                         : new DomainError(ErrorCode.Forbidden, "Another device controls the slideshow.");
                     result = new CommandResult(command.RequestId, _snapshot.Revision, error);
                     _history.Remember(clientId, command, result);
@@ -159,6 +161,7 @@ public sealed class SessionCoordinator : IAsyncDisposable
         }
 
         _adapter.Changed -= OnHint;
+        Access.Changed -= OnAccessChanged;
         await _stopping.CancelAsync();
         if (_loop is not null)
         {
@@ -223,7 +226,8 @@ public sealed class SessionCoordinator : IAsyncDisposable
         }
     }
 
-    private async Task<DomainError?> RunCommandAsync(PresenterCommand command, CancellationToken cancellationToken)
+    private async Task<DomainError?> RunCommandAsync(
+        string clientId, PresenterCommand command, CancellationToken cancellationToken)
     {
         var snapshot = _snapshot;
         if (ValidateSession(snapshot, command) is { } invalid)
@@ -238,6 +242,8 @@ public sealed class SessionCoordinator : IAsyncDisposable
             case PresenterAction.TimerSet or PresenterAction.TimerPause or PresenterAction.TimerResume or PresenterAction.TimerReset:
                 ChangeTimer(command);
                 return null;
+            case PresenterAction.Draw or PresenterAction.UndoDrawing or PresenterAction.ClearDrawings:
+                return ChangeDrawings(snapshot, clientId, command);
             default:
                 return await NavigateAsync(snapshot, command, cancellationToken);
         }
@@ -258,6 +264,83 @@ public sealed class SessionCoordinator : IAsyncDisposable
         _session = _session with { SharedTimer = timer };
         Publish(_snapshot with { SharedTimer = timer });
     }
+
+    private DomainError? ChangeDrawings(SessionSnapshot snapshot, string clientId, PresenterCommand command)
+    {
+        if (!snapshot.Capabilities.Drawing)
+        {
+            return new DomainError(ErrorCode.UnsupportedSession, "Drawing is not available for this slideshow.");
+        }
+
+        var strokes = snapshot.Drawings?.Strokes ?? [];
+        if (command.Action == PresenterAction.Draw)
+        {
+            if (command.Stroke is not { IsValid: true } stroke)
+            {
+                return new DomainError(ErrorCode.InvalidPayload, "The drawing is not valid.");
+            }
+
+            if (snapshot.IsBlackedOut)
+            {
+                return new DomainError(ErrorCode.BlackedOut, "Show the slide again before drawing.");
+            }
+
+            if (strokes.Count >= SlideDrawings.MaxStrokes)
+            {
+                return new DomainError(ErrorCode.LimitReached, "Remove a drawing before adding another.");
+            }
+
+            strokes = [.. strokes, stroke];
+        }
+        else if (strokes.Count > 0)
+        {
+            strokes = command.Action == PresenterAction.UndoDrawing ? [.. strokes.SkipLast(1)] : [];
+        }
+
+        PublishDrawings(strokes.Count == 0 ? null : new SlideDrawings(snapshot.Current!.SlideId, clientId, strokes));
+        return null;
+    }
+
+    private void PublishDrawings(SlideDrawings? drawings)
+    {
+        _session = _session! with { Drawings = drawings };
+        Publish(_snapshot with { Drawings = drawings });
+    }
+
+    /// <summary>Removes drawings whose author lost control or the connection.</summary>
+    private void OnAccessChanged()
+    {
+        if (IsOrphaned(_snapshot.Drawings))
+        {
+            // Not awaited: a transfer raises this while it holds the gate.
+            _ = RemoveOrphanedDrawingsAsync();
+        }
+    }
+
+    private async Task RemoveOrphanedDrawingsAsync()
+    {
+        try
+        {
+            await LockedAsync(
+                _ =>
+                {
+                    if (IsOrphaned(_snapshot.Drawings))
+                    {
+                        PublishDrawings(null);
+                    }
+
+                    return Task.CompletedTask;
+                },
+                CancellationToken.None);
+        }
+        catch (OperationCanceledException)
+        {
+            // Stopping; nothing is shown any more.
+        }
+    }
+
+    private bool IsOrphaned(SlideDrawings? drawings) =>
+        drawings is not null && Access.Find(drawings.ClientId) is not { CanControl: true, IsConnected: true };
 
     private async Task<DomainError?> NavigateAsync(
         SessionSnapshot snapshot, PresenterCommand command, CancellationToken cancellationToken)
@@ -457,6 +540,11 @@ public sealed class SessionCoordinator : IAsyncDisposable
             ? existing.WithDeck(reading)
             : ActiveSession.Begin(reading, CreateAnchor());
 
+        if (_session.Drawings is { } drawings && drawings.SlideId != reading.CurrentSlideId)
+        {
+            _session = _session with { Drawings = null };
+        }
+
         var current = _session.Slides.Find(reading.CurrentSlideId);
         if (current is null)
         {
@@ -475,6 +563,7 @@ public sealed class SessionCoordinator : IAsyncDisposable
             Current = current,
             IsBlackedOut = reading.IsBlackedOut,
             SlideArea = reading.SlideArea,
+            Drawings = _session.Drawings,
             Timer = _session.Timer,
             SharedTimer = _session.SharedTimer,
             Capabilities = reading.Capabilities,

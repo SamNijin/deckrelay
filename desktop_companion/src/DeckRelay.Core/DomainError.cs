@@ -15,6 +15,9 @@ public enum ErrorCode
 
     /// <summary>The slide cannot be changed while the screen is black.</summary>
     BlackedOut,
+
+    /// <summary>No more of this can be added until something is removed.</summary>
+    LimitReached,
     Busy,
     CommandFailed,
     PreviewUnavailable,
