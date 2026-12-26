@@ -8,9 +8,10 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 - Added the synthetic adapter and an adapter contract test suite (F-012).
 - Added the HTTPS/WSS host: per-run pinned certificate, single-use pairing, one revocable controller, REST and WebSocket protocol v1, bounded preview store (F-001, F-003, F-004, F-005, F-008).
 - Added the PowerPoint adapter on a dedicated STA thread and the WPF companion window. Neither has been run against PowerPoint yet (F-001, F-002, F-005, F-006, F-008).
+- Added the Flutter session core: pinned transport, pairing input checks, confirmed-state reducer, reconnect, memory-only previews and notes, host-anchored timer (F-003, F-004, F-005, F-008, F-009, F-011).
 - Added a portable development host with synthetic slides (F-012).
 - Documented error and close codes in `protocol/README.md`.
-- Added the `deckrelay-windows-mock` CI workflow. It has not run on GitHub yet.
+- Added the `deckrelay-windows-mock` and `deckrelay-flutter` CI workflows. Neither has run on GitHub yet.
 
 ## Handoff revision 3.0 (2026-12-26)
 

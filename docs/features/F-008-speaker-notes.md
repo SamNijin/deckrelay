@@ -33,12 +33,12 @@ Results record actual runs only; anything not executed stays **Not run**.
 
 | Test ID | Level | Acceptance criterion | Result |
 |---|---|---|---|
-| TC-F-008-01 | unit | Notes reducer drops late response after sharing disabled or slide revision changes. | Not run |
+| TC-F-008-01 | unit | Notes reducer drops late response after sharing disabled or slide revision changes. | Passed |
 | TC-F-008-02 | integration | Authenticated opt-in gate and no-store responses; no note content in lists/WS. | Passed |
 | TC-F-008-03 | manual | Real deck with notes, blank notes and hidden slide; verify correct text/privacy. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Notes`, `desktop_companion/src/DeckRelay.Server/Endpoints`; mobile notes pending.
-- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `ContentServiceTests` and `ContentEndpointTests`: passed with synthetic notes. TC-F-008-01 also covers the mobile reducer and stays open.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Notes`, `desktop_companion/src/DeckRelay.PowerPoint/Notes`, `mobile_app/lib/features/notes`; PR pending.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET `ContentServiceTests`, `ContentEndpointTests` and Flutter 3.44.6 `test/features/session_controller_test.dart`: passed with synthetic notes. TC-F-008-03 needs PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

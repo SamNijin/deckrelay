@@ -1,0 +1,15 @@
+name: Set up Flutter
+description: Installs the pinned Flutter release from the official repository and restores packages.
+runs:
+  using: composite
+  steps:
+    - name: Install Flutter 3.44.6
+      shell: bash
+      run: |
+        git clone --quiet --depth 1 --branch 3.44.6 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+        test "$(git -C "$RUNNER_TEMP/flutter" rev-parse HEAD)" = "ee80f08bbf97172ec030b8751ceab557177a34a6"
+        echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+    - name: Restore locked packages
+      shell: bash
+      working-directory: mobile_app
+      run: flutter pub get --enforce-lockfile

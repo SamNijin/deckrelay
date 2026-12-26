@@ -1,0 +1,72 @@
+enum SessionStatus { waiting, presenting, unsupported, unavailable }
+
+enum TimerAnchor { showBegin, attachedToExistingShow }
+
+class Capabilities {
+  const Capabilities({
+    this.navigate = false,
+    this.preview = false,
+    this.speakerNotes = false,
+  });
+
+  final bool navigate;
+  final bool preview;
+  final bool speakerNotes;
+}
+
+/// State confirmed by the host. The app never edits or predicts it.
+class SessionState {
+  const SessionState({
+    required this.revision,
+    required this.status,
+    required this.serverTime,
+    this.sessionId,
+    this.deckRevision = 0,
+    this.presentationName,
+    this.totalVisibleSlides = 0,
+    this.currentSlideId,
+    this.currentDeckIndex,
+    this.currentOrder,
+    this.previousSlideId,
+    this.nextSlideId,
+    this.startedAt,
+    this.timerAnchor,
+    this.capabilities = const Capabilities(),
+    this.speakerNotesEnabled = false,
+    this.reason,
+  });
+
+  final int revision;
+  final SessionStatus status;
+  final DateTime serverTime;
+  final String? sessionId;
+  final int deckRevision;
+  final String? presentationName;
+  final int totalVisibleSlides;
+  final String? currentSlideId;
+  final int? currentDeckIndex;
+  final int? currentOrder;
+  final String? previousSlideId;
+  final String? nextSlideId;
+  final DateTime? startedAt;
+  final TimerAnchor? timerAnchor;
+  final Capabilities capabilities;
+  final bool speakerNotesEnabled;
+  final String? reason;
+
+  bool get isPresenting => status == SessionStatus.presenting;
+}
+
+class CommandAck {
+  const CommandAck({
+    required this.requestId,
+    required this.stateRevision,
+    this.errorCode,
+  });
+
+  final String requestId;
+  final int stateRevision;
+
+  /// Null when the host confirmed the command.
+  final String? errorCode;
+}
