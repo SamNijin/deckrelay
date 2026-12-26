@@ -1,19 +1,73 @@
-# Windows desktop companion
+# DeckRelay desktop companion
 
-One application folder in the single DeckRelay monorepo. Initialize DeckRelay.sln and WPF/.NET supporting projects **inside this folder**, not the root. Do not create a nested Git repository.
+A Windows app that reads and controls the slideshow already running in desktop PowerPoint, and serves it to one paired phone over the local network.
 
-Read the [root README](../README.md), [specification](../docs/technical-spec.md) sections 03–10, and [protocol fixtures](../protocol/v1-examples.json).
+**Status:** V1.0 in progress. The server, session logic and view model are tested with synthetic slides. The PowerPoint adapter and the window compile but **have not been run against PowerPoint**. See the [manual acceptance plan](../docs/development/MANUAL_ACCEPTANCE.md).
 
-## V1.0 scope
+## Requirements
 
-- WPF user-started host, real PowerPoint COM adapter on STA, session coordinator, eligible-slide navigation, static preview export, external change sync, timer anchor and opt-in notes extraction.
-- IPresentationAdapter capability interface with mock implementation; no Office types in core/server.
-- Authenticated pinned HTTPS/WSS, QR certificate fingerprint and one-time secret, bearer token/revoke, REST, WebSocket messages and errors, deduplicate commands, bounded preview cache and per-session notes-sharing privacy.
-- Core, Desktop, PowerPoint and Server projects; unit/contract/API integration tests with fake adapter.
-- Verify real interactive COM on Windows with installed PowerPoint. No Office in CI; record actual hardware run separately.
+- .NET SDK 10.0.4xx, pinned in `global.json`
+- Windows 10 or 11 to run the app; desktop PowerPoint for real slideshows
+- Linux and macOS can build everything and run all tests except those marked `WindowsFact`
 
-Future adapters and advanced controls remain here, not in new top-level repos/services. Replace this README with verified solution paths, .NET versions, restore/build/test/run/packaging, mock usage, firewall/QR pairing, release artifact and real Windows test status. Root build script expects DeckRelay.sln. This handoff contains no generated .NET source yet.
+## Build and test
 
-## Engineering requirements
+```sh
+cd desktop_companion
+dotnet restore DeckRelay.sln --locked-mode
+dotnet build DeckRelay.sln -c Release --no-restore
+dotnet test DeckRelay.sln -c Release --no-build
+dotnet format DeckRelay.sln --verify-no-changes
+```
 
-Use the [modular architecture](../docs/architecture/MODULAR_ARCHITECTURE.md), [feature register](../docs/features/README.md), [branching](../docs/development/BRANCHING_STRATEGY.md) and [documentation workflow](../docs/development/DOCUMENTATION_WORKFLOW.md). Tests map to TC-F-NNN-NN; update actual evidence in feature docs and log accepted public defects/verified solutions in [bug register](../docs/bugs/README.md). Run the root docs checker and service tests before PR.
+After changing a package, run `dotnet restore DeckRelay.sln --force-evaluate` and commit the lock files.
+
+## Run on Windows
+
+```powershell
+dotnet run --project src/DeckRelay.Desktop            # PowerPoint
+dotnet run --project src/DeckRelay.Desktop -- --mock  # synthetic slides, no Office
+```
+
+1. Choose the network that the phone also uses and select **Start connection**. If Windows asks, allow private networks only.
+2. Scan the QR code with the phone. The code works once and expires after 120 seconds.
+3. Start the slideshow in PowerPoint with F5.
+4. To show speaker notes on the phone, turn on sharing. It is off again for every new slideshow.
+
+**Stop connection** and **Revoke phone** end the phone's access at once. Every Start creates a new certificate, so pair again afterwards. Run DeckRelay with the same privileges as PowerPoint: an elevated process cannot see a normal one.
+
+## Run the synthetic host anywhere
+
+```sh
+dotnet run --project src/DeckRelay.DevHost                          # this computer only
+dotnet run --project src/DeckRelay.DevHost -- --address 192.168.1.5 # real phone, same network
+```
+
+It prints the pairing payload as JSON and reads commands such as `show 5`, `goto 9`, `notes on` and `end`. Use `--help` for the list.
+
+## Package
+
+```sh
+dotnet publish src/DeckRelay.Desktop -c Release -r win-x64 --self-contained -o artifacts/desktop
+```
+
+The result includes .NET and is about 200 MB. It is **not signed**, so Windows SmartScreen will warn.
+
+## Projects
+
+| Project | Responsibility |
+|---|---|
+| `src/DeckRelay.Core` | Adapter boundary, session and revisions, navigation, preview and notes policy |
+| `src/DeckRelay.PowerPoint` | PowerPoint automation on one STA thread |
+| `src/DeckRelay.Mock` | Synthetic adapter |
+| `src/DeckRelay.Server` | TLS, pairing, REST, WebSocket, host lifecycle |
+| `src/DeckRelay.Desktop` | WPF window and composition |
+| `src/DeckRelay.DevHost` | Console host for development; not released |
+
+Core has no WPF, ASP.NET or Office dependency. Decisions are recorded in the [ADR index](../docs/architecture/adr/README.md).
+
+## Known limits
+
+- One standard linear slideshow at a time. Custom shows, slide ranges and kiosk mode are refused.
+- Navigation is per slide, not per animation step. Previews are static images.
+- After editing slide content during a show, select **Reload slide images**.

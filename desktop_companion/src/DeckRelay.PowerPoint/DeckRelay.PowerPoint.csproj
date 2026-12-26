@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Required by source-generated P/Invoke; no hand-written unsafe code. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DeckRelay.Core/DeckRelay.Core.csproj" />
+    <InternalsVisibleTo Include="DeckRelay.PowerPoint.Tests" />
+  </ItemGroup>
+</Project>

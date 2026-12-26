@@ -36,7 +36,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-002-03 | manual | On Windows, start mid-deck, navigate with keyboard, close/switch deck; verify actual state. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/{Adapters,Session,Navigation}`; the PowerPoint adapter is pending.
-- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `dotnet test tests/DeckRelay.Core.Tests` (`SessionTests`): passed with the synthetic adapter. TC-F-002-03 needs Windows with PowerPoint.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/{Adapters,Session,Navigation}`, `desktop_companion/src/DeckRelay.PowerPoint/{Com,Session}`; PR pending.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `SessionTests` and `RuleTests`: passed. The COM code compiles but has not been run. TC-F-002-03 needs Windows with PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.
