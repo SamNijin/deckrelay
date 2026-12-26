@@ -186,6 +186,20 @@ void main() {
     );
     await onSlide('slide-5');
 
+    // The new presenter's timer reaches the former one.
+    expect(
+      await other
+          .read(sessionProvider.notifier)
+          .send(PresenterAction.timerSet, minutes: 20),
+      isTrue,
+    );
+    await until(
+      () => view().state!.sharedTimer?.minutes == 20,
+      'shared countdown',
+    );
+    expect(await first.send(PresenterAction.timerPause), isFalse);
+    expect(view().state!.currentSlideId, 'slide-5');
+
     await host.run('revoke 2');
     await until(
       () => other.read(connectionProvider).value!.credential == null,

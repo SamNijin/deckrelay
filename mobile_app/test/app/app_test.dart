@@ -270,7 +270,7 @@ void main() {
   ) async {
     final harness = await open(tester);
     expect(find.text('Elapsed 5:00'), findsOneWidget);
-    await choose(tester, 'Countdown…');
+    await choose(tester, 'Countdown on this phone…');
     await tester.enterText(find.byType(TextField), '0');
     await tester.tap(find.text('Set'));
     await settle(tester);
@@ -285,6 +285,55 @@ void main() {
     await tester.pump();
     expect(find.text('Overtime 1:30'), findsOneWidget);
     expect(harness.host.commands, isEmpty);
+  });
+
+  testWidgets('TC-F-019-01 presenter controls the timer of all devices', (
+    tester,
+  ) async {
+    final host = FakeHost()
+      ..timerAnchor = 'attached_to_existing_show'
+      ..sharedTimer = {
+        'running': true,
+        'elapsedMs': 300000,
+        'minutes': null,
+        'wasReset': false,
+      };
+    final harness = await open(
+      tester,
+      host: host,
+      settings: const Settings(countdownMinutes: 10),
+    );
+    expect(find.text('Since attachment 5:00'), findsOneWidget);
+    expect(find.text('Left 5:00'), findsOneWidget);
+
+    await choose(tester, 'Countdown on all devices…');
+    await tester.enterText(find.byType(TextField), '20');
+    await tester.tap(find.text('Set'));
+    await settle(tester);
+    expect(find.text('Left 15:00'), findsOneWidget);
+
+    await choose(tester, 'Pause timer');
+    harness.clock.value = const Duration(minutes: 3);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
+    expect(find.text('Since attachment 5:00, paused'), findsOneWidget);
+
+    await choose(tester, 'Reset timer…');
+    await tester.tap(find.text('Cancel'));
+    await settle(tester);
+    expect(host.commands.last['action'], 'timer_pause');
+    await choose(tester, 'Reset timer…');
+    await tester.tap(find.text('Reset'));
+    await settle(tester);
+    expect(find.text('Elapsed 0:00, paused'), findsOneWidget);
+
+    host.change(() => host.viewer = true);
+    await settle(tester);
+    expect(find.text('Left 20:00'), findsOneWidget);
+    await tester.tap(find.byTooltip('Modes and options'));
+    await settle(tester);
+    expect(find.text('Resume timer'), findsNothing);
+    expect(host.slide, 1);
   });
 
   testWidgets('TC-F-009-02 labels a show that was already running', (
