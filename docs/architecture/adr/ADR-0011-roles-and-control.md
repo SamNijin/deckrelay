@@ -17,7 +17,8 @@ For commands that arrive around a transfer: compare a controller epoch in each c
 ## Decision
 - The host keeps the roles in one register in the Core. Tokens only identify the client. Every command and notes request checks the current role, and revoking a device removes it from the register.
 - At most one client is the presenter. A new device becomes the presenter only when there is none; otherwise it is a viewer. When the presenter is revoked or expires, no viewer inherits control.
-- Only the computer can transfer control. No network request can do it.
+- Only the computer can transfer control. A viewer may ask for it, which only shows the request to the operator.
+- Devices get a number that is never reused while the companion runs, because phones often have the same name. The operator's activity list uses numbers and no names.
 - A transfer waits its turn behind the running command. Commands check the role when their turn comes. After a transfer, no command of the former presenter can reach the presentation, so the protocol needs no epoch.
 - Notes follow control: the presenter can read them while they are shared for the session. A viewer also needs its own permission, which is off by default. The former presenter loses them with the transfer.
 - Each client receives its own state, with `role` and with only the capabilities it may use. V1.0 apps ignore `role` but turn their controls off because of the capabilities.
@@ -29,4 +30,4 @@ For commands that arrive around a transfer: compare a controller epoch in each c
 - `already_paired` is no longer sent. Apps still understand it from V1.0 hosts.
 
 ## Validation
-`AuthorizationTests`, `RoleTests`, the shared fixtures, the app tests and an end-to-end test with two app instances cover it with synthetic slides. Two physical phones are open (TC-F-017-03).
+`AuthorizationTests`, `RoleTests`, `DevicesViewModelTests`, the shared fixtures, the app tests and an end-to-end test with two app instances cover it with synthetic slides. Two physical phones are open (TC-F-017-03).

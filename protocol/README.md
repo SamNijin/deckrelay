@@ -39,7 +39,9 @@ The commands `blackout` and `resume` hide and show the audience's slide. They ta
 
 Each device receives its own state. `state.role` is `presenter` or `viewer`. `capabilities.navigate`, `capabilities.blackout` and `speakerNotesEnabled` already take the role into account, so apps that ignore `role` still switch the right controls off. Clients treat a missing role as `presenter` and an unknown one as `viewer`.
 
-A viewer's command fails with `forbidden`, and its notes requests return `disabled` unless the operator allows them. A role change arrives as a `session_state` with an unchanged `revision`. Only the computer can change roles. See [ADR-0011](../docs/architecture/adr/ADR-0011-roles-and-control.md).
+A viewer's command fails with `forbidden`, and its notes requests return `disabled` unless the operator allows them. A role change arrives as a `session_state` with an unchanged `revision`. Only the computer can change roles.
+
+`state.deviceNumber` is the device's number in the companion window. A viewer can send `{"type":"control_request","requestId":"…"}`. It gets a `command_ack`, and `state.controlRequested` stays `true` until the operator answers. The request itself grants nothing. See [ADR-0011](../docs/architecture/adr/ADR-0011-roles-and-control.md).
 
 ## Synthetic content
 
