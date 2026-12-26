@@ -135,6 +135,55 @@ public class RoleTests
         Assert.Equal(0, fixture.Adapter.NavigationCount);
     }
 
+    [Fact]
+    public async Task TC_F_014_02_Pointer_belongs_to_the_presenter_and_ends_with_control_or_connection()
+    {
+        await using var fixture = await HostFixture.StartPresentingAsync(3);
+        var pointer = fixture.Host.LaserPointer;
+        var token = await fixture.PairAnotherAsync();
+        using var presenter = await fixture.ConnectAsync();
+        using var viewer = await fixture.ConnectAsync(token);
+        await presenter.WaitForSlideAsync("slide-3");
+        await viewer.WaitForSlideAsync("slide-3");
+        string Move(double x) => new JsonObject
+        {
+            ["type"] = "pointer",
+            ["sessionId"] = fixture.Snapshot.SessionId,
+            ["slideId"] = "slide-3",
+            ["x"] = x,
+            ["y"] = 0.5,
+        }.ToJsonString();
+
+        // The acknowledged request after it proves that the viewer's move was handled.
+        await viewer.SendTextAsync(Move(0.1));
+        await viewer.SendTextAsync("{\"type\":\"control_request\",\"requestId\":\"after\"}");
+        await viewer.WaitForAckAsync("after");
+        Assert.Null(pointer.Current);
+
+        await presenter.SendTextAsync("{\"type\":\"pointer\",\"x\":9}");
+        await presenter.SendTextAsync(Move(0.2));
+        await UntilAsync(() => pointer.Current?.X == 0.2);
+        var access = fixture.Host.Coordinator.Access;
+        await fixture.Host.Coordinator.TransferControlAsync(access.Clients[1].ClientId, default);
+        Assert.Null(pointer.Current);
+
+        await viewer.SendTextAsync(Move(0.3));
+        await UntilAsync(() => pointer.Current?.X == 0.3);
+        viewer.Dispose();
+        await UntilAsync(() => pointer.Current is null);
+        Assert.False(access.Clients[1].IsConnected);
+    }
+
+    private static async Task UntilAsync(Func<bool> condition)
+    {
+        // Far below the two seconds after which a silent pointer disappears anyway.
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(1.5));
+        while (!condition())
+        {
+            await Task.Delay(5, limit.Token);
+        }
+    }
+
     private static string? Role(JsonNode? state) => (string?)state?["role"];
 
     private static bool Can(JsonNode state, string capability) => (bool)state["capabilities"]![capability]!;
