@@ -9,6 +9,7 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 - Added a device list to the companion window: give control, allow notes, revoke one or all devices, and answer requests for control from viewers (F-018). The window has not been run yet.
 - Added a timer shared by all devices, which the presenter can set, pause, resume and reset (F-019, ADR-0012).
 - Added a laser pointer in an overlay window (F-014, ADR-0013). With PowerPoint it is off unless the companion starts with `--pointer`, because it has not been tested with a real slideshow.
+- Added temporary drawings above the slide with undo and clear (F-015, ADR-0014). With PowerPoint they are off unless the companion starts with `--drawing`, for the same reason.
 
 ## Unreleased — V1.0 implementation in progress
 

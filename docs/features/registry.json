@@ -243,7 +243,7 @@
       "id": "F-015",
       "title": "Reversible slide annotations",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "in_progress",
       "path": "F-015-annotations.md",
       "tests": [
         "TC-F-015-01",
@@ -276,7 +276,7 @@
       "id": "F-017",
       "title": "Multiple devices and presenter/viewer roles",
       "release": "V1.1",
-      "status": "in_progress",
+      "status": "implemented",
       "path": "F-017-multi-device-roles.md",
       "tests": [
         "TC-F-017-01",
