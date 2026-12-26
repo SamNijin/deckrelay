@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -9,13 +10,13 @@ using DeckRelay.Server.Serialization;
 
 namespace DeckRelay.Server.WebSockets;
 
-/// <summary>Streams confirmed state to the controller and runs its commands, one socket at a time.</summary>
+/// <summary>Streams confirmed state to each client and runs the presenter's commands, one socket per client.</summary>
 internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeProvider time, CancellationToken hostStopping)
 {
     /// <summary>Application close code: the credential is no longer valid, so pair again.</summary>
     public const int RevokedCloseCode = 4401;
 
-    /// <summary>Application close code: a newer connection from the same controller took over.</summary>
+    /// <summary>Application close code: a newer connection from the same client took over.</summary>
     public const int ReplacedCloseCode = 4409;
 
     private const int MaxMessageBytes = 4096;
@@ -23,12 +24,17 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
     private const int MaxQueuedMessages = 128;
     private static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds(2);
 
-    private CancellationTokenSource? _active;
+    private readonly ConcurrentDictionary<string, CancellationTokenSource> _active = new();
 
-    public async Task RunAsync(WebSocket socket, ControllerGrant grant, CancellationToken aborted)
+    public async Task RunAsync(WebSocket socket, ClientGrant grant, CancellationToken aborted)
     {
         using var replaced = new CancellationTokenSource();
-        var previous = Interlocked.Exchange(ref _active, replaced);
+        CancellationTokenSource? previous = null;
+        _active.AddOrUpdate(grant.ClientId, replaced, (_, current) =>
+        {
+            previous = current;
+            return replaced;
+        });
         try
         {
             if (previous is not null)
@@ -54,16 +60,31 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
             }
         }
 
-        void OnSnapshot(SessionSnapshot snapshot) => Send(SessionStateEvent.From(snapshot, time.GetUtcNow()));
+        var stateOrder = new Lock();
+        void SendState()
+        {
+            // Snapshot and role change independently. Reading both inside the lock keeps the last
+            // message sent the newest one. A client without access is about to be closed.
+            lock (stateOrder)
+            {
+                if (coordinator.Access.Find(grant.ClientId) is { } access)
+                {
+                    Send(SessionStateEvent.From(coordinator.Snapshot, access, time.GetUtcNow()));
+                }
+            }
+        }
+
+        void OnSnapshot(SessionSnapshot snapshot) => SendState();
 
         coordinator.SnapshotChanged += OnSnapshot;
+        coordinator.Access.Changed += SendState;
 
         // Cancelling a receive aborts the socket and would lose the close code, so the receive loop
         // is not tied to the ending token. It finishes on the peer's close, or on Abort below.
         var receive = ReceiveAsync(socket, commands.Writer, Send);
         try
         {
-            OnSnapshot(coordinator.Snapshot);
+            SendState();
             var send = SendAsync(socket, outbox.Reader, ending.Token);
             var execute = ExecuteAsync(grant, commands.Reader, Send, ending.Token);
             await Task.WhenAny(receive, send, execute, Task.Delay(Timeout.Infinite, ending.Token));
@@ -73,7 +94,8 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
         finally
         {
             coordinator.SnapshotChanged -= OnSnapshot;
-            Interlocked.CompareExchange(ref _active, null, replaced);
+            coordinator.Access.Changed -= SendState;
+            _active.TryRemove(KeyValuePair.Create(grant.ClientId, replaced));
         }
 
         var protocolError = receive.IsCompletedSuccessfully ? await receive : null;
@@ -136,7 +158,7 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
     }
 
     private async Task ExecuteAsync(
-        ControllerGrant grant, ChannelReader<PresenterCommand> commands, Action<object> send, CancellationToken cancellationToken)
+        ClientGrant grant, ChannelReader<PresenterCommand> commands, Action<object> send, CancellationToken cancellationToken)
     {
         await foreach (var command in commands.ReadAllAsync(cancellationToken))
         {

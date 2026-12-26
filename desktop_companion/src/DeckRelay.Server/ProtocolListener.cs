@@ -20,7 +20,11 @@ namespace DeckRelay.Server;
 internal sealed class ProtocolListener : IAsyncDisposable
 {
     private const int MaxRequestBytes = 8 * 1024;
-    private const int MaxConnections = 32;
+    private const int MaxConnections = 64;
+
+    /// <summary>Two sockets per client, because a new one overlaps the one it replaces.</summary>
+    private const int MaxSockets = 2 * PairingService.MaxClients;
+
     private static readonly TimeSpan KeepAlive = TimeSpan.FromSeconds(10);
 
     private readonly WebApplication _app;
@@ -62,7 +66,7 @@ internal sealed class ProtocolListener : IAsyncDisposable
             kestrel.Limits.MaxRequestBodySize = MaxRequestBytes;
             kestrel.Limits.MaxRequestHeadersTotalSize = MaxRequestBytes;
             kestrel.Limits.MaxConcurrentConnections = MaxConnections;
-            kestrel.Limits.MaxConcurrentUpgradedConnections = 4;
+            kestrel.Limits.MaxConcurrentUpgradedConnections = MaxSockets;
             kestrel.Limits.RequestHeadersTimeout = TimeSpan.FromSeconds(10);
             kestrel.Listen(options.Address, options.Port, listen =>
             {

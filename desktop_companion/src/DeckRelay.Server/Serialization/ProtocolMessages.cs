@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using DeckRelay.Core;
+using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Notes;
 using DeckRelay.Core.Session;
@@ -58,9 +59,14 @@ public sealed record SessionStateDto(
     string? TimerAnchor,
     CapabilitiesDto Capabilities,
     bool SpeakerNotesEnabled,
-    bool BlackedOut)
+    bool BlackedOut,
+    string Role)
 {
-    public static SessionStateDto From(SessionSnapshot snapshot, DateTimeOffset serverTime) => new(
+    /// <summary>
+    /// State as one client may use it. Capabilities exclude what its role forbids, so apps that do
+    /// not know roles also switch those controls off.
+    /// </summary>
+    public static SessionStateDto From(SessionSnapshot snapshot, ClientAccess access, DateTimeOffset serverTime) => new(
         Protocol.Version,
         snapshot.SessionId,
         snapshot.Revision,
@@ -78,18 +84,19 @@ public sealed record SessionStateDto(
         serverTime.UtcDateTime,
         snapshot.Timer is { } timer ? Protocol.Wire(timer.Kind) : null,
         new CapabilitiesDto(
-            snapshot.Capabilities.Navigate,
+            snapshot.Capabilities.Navigate && access.CanControl,
             snapshot.Capabilities.Preview,
             snapshot.Capabilities.SpeakerNotes,
-            snapshot.Capabilities.Blackout),
-        snapshot.SpeakerNotesEnabled,
-        snapshot.IsBlackedOut);
+            snapshot.Capabilities.Blackout && access.CanControl),
+        snapshot.SpeakerNotesEnabled && access.CanReadNotes,
+        snapshot.IsBlackedOut,
+        Protocol.Wire(access.Role));
 }
 
 public sealed record SessionStateEvent(string Type, SessionStateDto State)
 {
-    public static SessionStateEvent From(SessionSnapshot snapshot, DateTimeOffset serverTime) =>
-        new("session_state", SessionStateDto.From(snapshot, serverTime));
+    public static SessionStateEvent From(SessionSnapshot snapshot, ClientAccess access, DateTimeOffset serverTime) =>
+        new("session_state", SessionStateDto.From(snapshot, access, serverTime));
 }
 
 public sealed record SlideSummaryDto(string SlideId, int DeckIndex, int Order, string? Title, string ImagePath);

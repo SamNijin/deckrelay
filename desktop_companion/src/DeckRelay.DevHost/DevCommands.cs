@@ -2,6 +2,7 @@ using System.Globalization;
 using DeckRelay.Core.Adapters;
 using DeckRelay.Mock;
 using DeckRelay.Server;
+using DeckRelay.Server.Serialization;
 
 namespace DeckRelay.DevHost;
 
@@ -22,7 +23,10 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
           busy on|off             simulate a busy presentation app
           edit                    change slide content (new deck revision)
           pair                    print a new pairing payload
-          revoke                  revoke the paired controller
+          devices                 list paired devices, numbered from 1
+          control N               give control to device N
+          grant N on|off          let viewer N read shared speaker notes
+          revoke [N]              revoke device N, or all devices
           status                  print revision and slide
           quit
         """;
@@ -59,8 +63,24 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
                 break;
             case "pair":
                 return new { ok = true, qrPayload = host.CreatePairingPayload() };
+            case "devices":
+                return new
+                {
+                    ok = true,
+                    devices = host.Coordinator.Access.Clients.Select(
+                        client => new { client.Name, role = Protocol.Wire(client.Role), client.NotesGranted }),
+                };
+            case "control":
+                await host.Coordinator.TransferControlAsync(Device(argument), CancellationToken.None);
+                break;
+            case "grant":
+                host.Coordinator.Access.SetNotesGranted(Device(argument), words.ElementAtOrDefault(2) == "on");
+                break;
+            case "revoke" when argument is not null:
+                host.Pairing.Revoke(Device(argument));
+                break;
             case "revoke":
-                host.Pairing.Revoke();
+                host.Pairing.RevokeAll();
                 break;
             case "status":
                 break;
@@ -72,6 +92,8 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
         var snapshot = host.Coordinator.Snapshot;
         return new { ok = true, revision = snapshot.Revision, status = snapshot.Status.ToString(), slideId = snapshot.Current?.SlideId, blackedOut = snapshot.IsBlackedOut };
     }
+
+    private string Device(string? number) => host.Coordinator.Access.Clients[Index(number) - 1].ClientId;
 
     private static int Index(string? value) => int.Parse(value ?? "", CultureInfo.InvariantCulture);
 }

@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using DeckRelay.Core;
 using DeckRelay.Core.Adapters;
+using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Notes;
 using DeckRelay.Core.Session;
@@ -16,6 +17,8 @@ public class ProtocolFixtureTests
 {
     private static readonly JsonNode Fixtures =
         JsonNode.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "protocol", "v1-examples.json")))!;
+
+    private static readonly ClientAccess Presenter = new("c-1", "Demo Android", ClientRole.Presenter, NotesGranted: false);
 
     [Fact]
     public void Pairing_messages_match()
@@ -37,11 +40,13 @@ public class ProtocolFixtureTests
     public void Session_states_match()
     {
         AssertMatches("waitingState", SessionStateDto.From(
-            new SessionSnapshot { Revision = 10, Status = SessionStatus.Waiting }, At("2026-12-25T09:59:50Z")));
-        AssertMatches("sessionStateEvent", SessionStateEvent.From(Presenting(5, 11), At("2026-12-25T10:12:35Z")));
-        AssertMatches("afterNavigationStateEvent", SessionStateEvent.From(Presenting(6, 12), At("2026-12-25T10:12:36Z")));
+            new SessionSnapshot { Revision = 10, Status = SessionStatus.Waiting }, Presenter, At("2026-12-25T09:59:50Z")));
+        AssertMatches("sessionStateEvent", SessionStateEvent.From(Presenting(5, 11), Presenter, At("2026-12-25T10:12:35Z")));
+        AssertMatches("afterNavigationStateEvent", SessionStateEvent.From(Presenting(6, 12), Presenter, At("2026-12-25T10:12:36Z")));
+        AssertMatches("viewerStateEvent", SessionStateEvent.From(
+            Presenting(6, 12), Presenter with { Role = ClientRole.Viewer }, At("2026-12-25T10:12:36Z")));
         AssertMatches("blackedOutStateEvent", SessionStateEvent.From(
-            Presenting(6, 13) with { IsBlackedOut = true }, At("2026-12-25T10:12:40Z")));
+            Presenting(6, 13) with { IsBlackedOut = true }, Presenter, At("2026-12-25T10:12:40Z")));
     }
 
     [Fact]
@@ -68,6 +73,8 @@ public class ProtocolFixtureTests
         AssertMatches("commandAck", CommandAck.From(new CommandResult("example-request-001", 12, null)));
         AssertMatches("staleCommandAck", CommandAck.From(new CommandResult(
             "example-request-002", 12, new DomainError(ErrorCode.StaleRevision, "Refresh state before navigating."))));
+        AssertMatches("forbiddenCommandAck", CommandAck.From(new CommandResult(
+            "example-request-004", 12, new DomainError(ErrorCode.Forbidden, "Another device controls the slideshow."))));
     }
 
     [Fact]

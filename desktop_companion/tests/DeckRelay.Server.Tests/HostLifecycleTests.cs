@@ -41,7 +41,7 @@ public class HostLifecycleTests
         var stop = fixture.Host.StopAsync();
         await socket.WaitForCloseAsync();
         await stop.WaitAsync(TimeSpan.FromSeconds(5));
-        Assert.Null(fixture.Host.Pairing.Controller);
+        Assert.Empty(fixture.Host.Coordinator.Access.Clients);
         await Assert.ThrowsAsync<HttpRequestException>(() => fixture.Http.GetAsync("/api/v1/session"));
     }
 

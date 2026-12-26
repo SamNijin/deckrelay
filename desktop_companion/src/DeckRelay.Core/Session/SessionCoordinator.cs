@@ -1,5 +1,6 @@
 using System.Threading.Channels;
 using DeckRelay.Core.Adapters;
+using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Timer;
 
@@ -46,6 +47,8 @@ public sealed class SessionCoordinator : IAsyncDisposable
 
     public SessionSnapshot Snapshot => _snapshot;
 
+    public AccessRegister Access { get; } = new();
+
     /// <summary>Reads once, then keeps the snapshot current until disposed.</summary>
     public async Task StartAsync(CancellationToken cancellationToken)
     {
@@ -87,6 +90,25 @@ public sealed class SessionCoordinator : IAsyncDisposable
         },
         cancellationToken);
 
+    /// <summary>
+    /// Gives control to one client and takes it from any other. Waits for a running command, so once
+    /// this returns no command of the former presenter can reach the engine. Returns false when the
+    /// client is no longer paired.
+    /// </summary>
+    public async Task<bool> TransferControlAsync(string clientId, CancellationToken cancellationToken)
+    {
+        var transferred = false;
+        await LockedAsync(
+            _ =>
+            {
+                transferred = Access.TransferControl(clientId);
+                return Task.CompletedTask;
+            },
+            cancellationToken);
+        return transferred;
+    }
+
+    /// <summary>Runs a command of the presenter. The role is checked when its turn comes, not when it arrived.</summary>
     public async Task<CommandResult> ExecuteAsync(string clientId, PresenterCommand command, CancellationToken cancellationToken)
     {
         CommandResult? result = null;
@@ -96,7 +118,9 @@ public sealed class SessionCoordinator : IAsyncDisposable
                 result = _history.Find(clientId, command);
                 if (result is null)
                 {
-                    var error = await RunCommandAsync(command, token);
+                    var error = Access.Find(clientId) is { CanControl: true }
+                        ? await RunCommandAsync(command, token)
+                        : new DomainError(ErrorCode.Forbidden, "Another device controls the slideshow.");
                     result = new CommandResult(command.RequestId, _snapshot.Revision, error);
                     _history.Remember(clientId, command, result);
                 }

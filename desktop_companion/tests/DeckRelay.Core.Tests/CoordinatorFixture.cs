@@ -15,6 +15,7 @@ internal sealed class CoordinatorFixture : IAsyncDisposable
             ConfirmationInterval = TimeSpan.FromMilliseconds(5),
         });
         Coordinator.SnapshotChanged += Published.Add;
+        Coordinator.Access.Add("client", "Presenter phone");
     }
 
     public MockPresentationAdapter Adapter { get; } = new();
