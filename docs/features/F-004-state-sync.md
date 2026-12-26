@@ -1,7 +1,7 @@
 # F-004 — Authoritative state and real-time synchronization
 
 - Release: V1.0
-- Status: planned
+- Status: implemented
 - Depends on: [F-002](F-002-powerpoint-session.md), [F-003](F-003-secure-pairing.md)
 - Issue / PR: not assigned (create on GitHub before implementation)
 - Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
@@ -28,16 +28,16 @@ Keep phone and PowerPoint aligned, including navigation initiated from the PC.
 - No unsafe automatic commands; serialized owner handles changes and rates.
 
 ## Acceptance and test plan
-Every check starts as **not run**; implement tests and link actual evidence before changing status.
+Results record actual runs only; anything not executed stays **Not run**.
 
 | Test ID | Level | Acceptance criterion | Result |
 |---|---|---|---|
-| TC-F-004-01 | unit | Reducer accepts newest revision and both ack/state arrival orders without false confirmation. | Not run |
-| TC-F-004-02 | integration | WS broadcasts actual fake-host changed state, denies stale commands and duplicate IDs. | Not run |
+| TC-F-004-01 | unit | Reducer accepts newest revision and both ack/state arrival orders without false confirmation. | Passed |
+| TC-F-004-02 | integration | WS broadcasts actual fake-host changed state, denies stale commands and duplicate IDs. | Passed |
 | TC-F-004-03 | manual | PC keyboard/clicker changes appear on phone within target on real PowerPoint. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: pending.
-- Actual test command, date, environment, result and evidence: not run.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Session`, `desktop_companion/src/DeckRelay.Server/WebSockets`, `mobile_app/lib/features/session`; PR [#2](https://github.com/SamNijin/deckrelay/pull/2), [#3](https://github.com/SamNijin/deckrelay/pull/3), [#5](https://github.com/SamNijin/deckrelay/pull/5).
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET `SessionSocketTests` and Flutter 3.44.6 `test/features/session_domain_test.dart`: passed. TC-F-004-03 needs PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

@@ -1,0 +1,26 @@
+name: deckrelay
+description: Local-first remote control for a running PowerPoint slideshow.
+publish_to: none
+version: 1.0.0-dev+1
+
+environment:
+  sdk: ^3.12.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: 3.5.0
+  camera: 0.12.2
+  zxing2: 0.2.4
+  flutter_secure_storage: 11.2.0
+  shared_preferences: 2.5.6
+  wakelock_plus: 1.8.2
+  crypto: 3.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

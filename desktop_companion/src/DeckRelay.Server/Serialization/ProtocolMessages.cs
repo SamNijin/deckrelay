@@ -1,0 +1,174 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.Json.Serialization;
+using DeckRelay.Core;
+using DeckRelay.Core.Navigation;
+using DeckRelay.Core.Notes;
+using DeckRelay.Core.Session;
+
+namespace DeckRelay.Server.Serialization;
+
+/// <summary>Protocol v1 wire shapes. Mapping happens here so domain types can change independently.</summary>
+public static class Protocol
+{
+    public const int Version = 1;
+
+    public static JsonSerializerOptions Json { get; } = new(JsonSerializerDefaults.Web)
+    {
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Skip,
+    };
+
+    /// <summary>Enum names are the wire values in snake_case, e.g. StaleRevision is stale_revision.</summary>
+    public static string Wire<T>(T value)
+        where T : struct, Enum => JsonNamingPolicy.SnakeCaseLower.ConvertName(value.ToString());
+}
+
+public sealed record QrPayload(
+    int ProtocolVersion, string BaseUrl, string HostName, string CertSha256, string PairingSecret, DateTime ExpiresAt);
+
+public sealed record PairRequest(int? ProtocolVersion, string? PairingSecret, string? ClientName);
+
+public sealed record PairResponse(int ProtocolVersion, string AccessToken, DateTime ExpiresAt, string HostName);
+
+public sealed record ErrorDto(string Code, string Message)
+{
+    public static ErrorDto From(DomainError error) => new(Protocol.Wire(error.Code), error.Message);
+}
+
+public sealed record ErrorResponse(ErrorDto Error);
+
+public sealed record CapabilitiesDto(bool Navigate, bool Preview, bool SpeakerNotes);
+
+public sealed record SessionStateDto(
+    int ProtocolVersion,
+    string? SessionId,
+    long Revision,
+    int DeckRevision,
+    string Status,
+    string? PresentationName,
+    int TotalVisibleSlides,
+    string? CurrentSlideId,
+    int? CurrentDeckIndex,
+    int? CurrentOrder,
+    string? PreviousSlideId,
+    string? NextSlideId,
+    DateTime? StartedAt,
+    string? Reason,
+    DateTime ServerTime,
+    string? TimerAnchor,
+    CapabilitiesDto Capabilities,
+    bool SpeakerNotesEnabled)
+{
+    public static SessionStateDto From(SessionSnapshot snapshot, DateTimeOffset serverTime) => new(
+        Protocol.Version,
+        snapshot.SessionId,
+        snapshot.Revision,
+        snapshot.DeckRevision,
+        Protocol.Wire(snapshot.Status),
+        snapshot.PresentationName,
+        snapshot.Slides.Slides.Count,
+        snapshot.Current?.SlideId,
+        snapshot.Current?.DeckIndex,
+        snapshot.Current?.Order,
+        snapshot.Previous?.SlideId,
+        snapshot.Next?.SlideId,
+        snapshot.Timer?.StartedAt.UtcDateTime,
+        snapshot.Reason,
+        serverTime.UtcDateTime,
+        snapshot.Timer is { } timer ? Protocol.Wire(timer.Kind) : null,
+        new CapabilitiesDto(snapshot.Capabilities.Navigate, snapshot.Capabilities.Preview, snapshot.Capabilities.SpeakerNotes),
+        snapshot.SpeakerNotesEnabled);
+}
+
+public sealed record SessionStateEvent(string Type, SessionStateDto State)
+{
+    public static SessionStateEvent From(SessionSnapshot snapshot, DateTimeOffset serverTime) =>
+        new("session_state", SessionStateDto.From(snapshot, serverTime));
+}
+
+public sealed record SlideSummaryDto(string SlideId, int DeckIndex, int Order, string? Title, string ImagePath);
+
+public sealed record SlideListResponse(string SessionId, int DeckRevision, IReadOnlyList<SlideSummaryDto> Slides)
+{
+    public static SlideListResponse From(SessionSnapshot snapshot) => new(
+        snapshot.SessionId!,
+        snapshot.DeckRevision,
+        snapshot.Slides.Slides.Select(slide => new SlideSummaryDto(
+            slide.SlideId,
+            slide.DeckIndex,
+            slide.Order,
+            slide.Title,
+            $"/api/v1/sessions/{snapshot.SessionId}/slides/{slide.SlideId}/image?rev={snapshot.DeckRevision}")).ToArray());
+}
+
+public sealed record NotesResponse(string SessionId, int DeckRevision, string SlideId, string NotesStatus, string? NotesText)
+{
+    public static NotesResponse From(string sessionId, int deckRevision, string slideId, NotesResult result) =>
+        new(sessionId, deckRevision, slideId, Protocol.Wire(result.Status), result.Text);
+}
+
+public sealed record CommandAck(string Type, string RequestId, bool Ok, long StateRevision, ErrorDto? Error)
+{
+    public static CommandAck From(CommandResult result) => new(
+        "command_ack",
+        result.RequestId,
+        result.Ok,
+        result.StateRevision,
+        result.Error is null ? null : ErrorDto.From(result.Error));
+}
+
+/// <summary>Validates an incoming WebSocket command field by field.</summary>
+public static class CommandParser
+{
+    private const int MaxIdLength = 128;
+
+    /// <summary>
+    /// Returns false when the message cannot be answered at all. A null command with a request ID
+    /// means it can be answered with invalid_payload.
+    /// </summary>
+    public static bool TryParse(ReadOnlySpan<byte> message, out string requestId, out NavigationCommand? command)
+    {
+        requestId = "";
+        command = null;
+        JsonObject? body;
+        try
+        {
+            body = JsonNode.Parse(message) as JsonObject;
+            if (body is null || Text(body, "requestId") is not { } id)
+            {
+                return false;
+            }
+
+            requestId = id;
+            NavigationAction? action = Text(body, "action") switch
+            {
+                "next" => NavigationAction.Next,
+                "previous" => NavigationAction.Previous,
+                "goto_slide" => NavigationAction.GotoSlide,
+                _ => null,
+            };
+            var slideId = Text(body, "slideId");
+            if (Text(body, "type") == "command"
+                && Text(body, "sessionId") is { } sessionId
+                && body["expectedRevision"] is JsonValue number
+                && number.TryGetValue<long>(out var revision)
+                && action is { } known
+                && (known != NavigationAction.GotoSlide || slideId is not null))
+            {
+                command = new NavigationCommand(requestId, sessionId, revision, known, slideId);
+            }
+
+            return true;
+        }
+        catch (Exception exception) when (exception is JsonException or ArgumentException)
+        {
+            // ArgumentException covers duplicate property names.
+            return false;
+        }
+    }
+
+    private static string? Text(JsonObject body, string name) =>
+        body[name] is JsonValue value && value.TryGetValue<string>(out var text) && text.Length is > 0 and <= MaxIdLength
+            ? text
+            : null;
+}

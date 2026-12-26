@@ -2,7 +2,21 @@
 
 This records actual changes, not planned features. See ROADMAP.md for future releases.
 
-## Unreleased — implementation handoff revision 3.0 (2026-12-26)
+## Unreleased — V1.0 implementation in progress
+
+- Added the engine-neutral .NET core: session identity and revisions, hidden-slide mapping, confirmed navigation, preview and notes policy, timer anchor (F-002, F-004, F-005, F-006, F-008, F-009).
+- Added the synthetic adapter and an adapter contract test suite (F-012).
+- Added the HTTPS/WSS host: per-run pinned certificate, single-use pairing, one revocable controller, REST and WebSocket protocol v1, bounded preview store (F-001, F-003, F-004, F-005, F-008).
+- Added the PowerPoint adapter on a dedicated STA thread and the WPF companion window. Neither has been run against PowerPoint yet (F-001, F-002, F-005, F-006, F-008).
+- Added the Flutter session core: pinned transport, pairing input checks, confirmed-state reducer, reconnect, memory-only previews and notes, host-anchored timer (F-003, F-004, F-005, F-008, F-009, F-011).
+- Added a portable development host with synthetic slides (F-012).
+- Added the Android interface: pairing by camera or manual entry, presenter, clicker and teleprompter modes, slide picker, countdown (F-003, F-007, F-009, F-010, F-013).
+- Replaced the ML Kit based scanner with an open-source one, because ML Kit reports usage data to Google (F-003, ADR-0008).
+- Added end-to-end tests of the app's networking against the real .NET server (F-012).
+- Documented error and close codes in `protocol/README.md`.
+- Added the `deckrelay-windows-mock`, `deckrelay-flutter` and `deckrelay-end-to-end` CI checks.
+
+## Handoff revision 3.0 (2026-12-26)
 
 - Adopted DeckRelay as working project name and the deckrelay monorepo/DeckRelay solution naming (availability unverified).
 - Added 30 feature documents and 90 target acceptance cases, registry/index, documentation-first PR gates, modular architecture and baseline ADRs.

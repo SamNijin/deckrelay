@@ -1,0 +1,28 @@
+namespace DeckRelay.Core;
+
+public enum ErrorCode
+{
+    InvalidPayload,
+    NoActiveSession,
+    UnsupportedSession,
+    StaleSession,
+    StaleRevision,
+    InvalidSlide,
+    AtBoundary,
+    Busy,
+    CommandFailed,
+    PreviewUnavailable,
+}
+
+/// <summary>A failure that is safe to show to a client: no content, paths or stack traces.</summary>
+public sealed record DomainError(ErrorCode Code, string Message);
+
+public sealed class DomainException(DomainError error) : Exception(error.Message)
+{
+    public DomainException(ErrorCode code, string message)
+        : this(new DomainError(code, message))
+    {
+    }
+
+    public DomainError Error { get; } = error;
+}

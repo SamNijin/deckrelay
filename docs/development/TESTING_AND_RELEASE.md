@@ -1,6 +1,6 @@
 # Testing, verification and release policy
 
-No application builds or tests are claimed yet. Every feature doc has target acceptance cases with stable test IDs and status Not run. V1.0 requirements and real-platform gates are in [technical specification](../technical-spec.md) sections 09–10 and [feature index](../features/README.md).
+Automated tests cover both applications with synthetic slides. Each feature document records which of its checks have been run. No check on real hardware has been run yet; see the [manual acceptance plan](MANUAL_ACCEPTANCE.md). V1.0 requirements and real-platform gates are in [technical specification](../technical-spec.md) sections 09–10 and [feature index](../features/README.md).
 
 ## Test pyramid and ownership
 
@@ -18,9 +18,8 @@ Mark test mapping in source or test report with TC-F-NNN-NN and BUG-NNNN. Record
 
 ## CI plan in single repository
 
-- Included docs-check workflow runs locally reproducible docs checker on PR/push. It must be tested when repo is published; no remote CI run has been executed here.
-- Agent creates Flutter and Windows mock test workflows once real projects exist. Pin approved SDK/action versions, unique check names deckrelay-flutter, deckrelay-windows-mock, protected main requirements, least privilege, no secrets for fork PR code. Flutter analyze/tests + Android build, .NET restore/build/test with fake adapter. Do not fake successful results or skip failures silently.
-- Root scripts/build-all.ps1 independently validates and builds both projects on Windows after scaffold. Record installed SDKs. Real COM/hardware manual suite blocks public release, not ordinary mock PR testing. Fix failures, track accepted defects in bug register; document valid blocked checks rather than inventing green status.
+- Four checks run on every pull request: `deckrelay-docs`, `deckrelay-flutter`, `deckrelay-end-to-end` and `deckrelay-windows-mock`. The [CI guide](../../.github/workflows/README.md) describes them and how to test a pull request. On 2026-12-26 all four passed for pull request [#7](https://github.com/SamNijin/deckrelay/pull/7). On Windows, all 130 .NET tests passed, including the two that Linux skips ([desktop](https://github.com/SamNijin/deckrelay/actions/runs/51934796209)). On Linux, the 72 app tests, the 5 end-to-end tests and the APK check passed ([mobile and end-to-end](https://github.com/SamNijin/deckrelay/actions/runs/51934796074)).
+- Root scripts/build-all.ps1 checks and packages both projects on Windows and writes SHA-256 checksums. It has not been run on Windows yet. Real COM/hardware manual suite blocks public release, not ordinary mock PR testing. Fix failures, track accepted defects in bug register; document valid blocked checks rather than inventing green status.
 - Release job (maintainer approved tags): versioned APK + Windows package, checksums and signing status, reproducible build info, known defects, changelog and verification evidence. Keep release signing keys out of code and untrusted PR.
 
 ## Release checklist (all incomplete today)

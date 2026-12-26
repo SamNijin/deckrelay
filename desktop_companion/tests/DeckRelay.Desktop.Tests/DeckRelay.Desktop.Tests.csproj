@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <Using Include="Xunit" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Compiled without WPF on purpose: this keeps view models free of UI types. -->
+    <Compile Include="../../src/DeckRelay.Desktop/ViewModels/*.cs" LinkBase="ViewModels" />
+    <ProjectReference Include="../../src/DeckRelay.Mock/DeckRelay.Mock.csproj" />
+    <ProjectReference Include="../../src/DeckRelay.Server/DeckRelay.Server.csproj" />
+  </ItemGroup>
+</Project>

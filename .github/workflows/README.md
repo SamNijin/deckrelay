@@ -1,12 +1,26 @@
 # CI workflows
 
-The docs-check.yml workflow is included: read-only PR/main push checks, pinned checkout v7.0.1 ([release](https://github.com/actions/checkout/releases/tag/v7.0.1)), python3 scripts/check-docs.py. It has not been run by GitHub because this is a local handoff. Run the same checker locally. After publishing, verify CI and configure main protection using the actual deckrelay-docs check.
+Every pull request and every push to `main` runs these checks. All four first passed together on 2026-12-26 for pull request [#7](https://github.com/SamNijin/deckrelay/pull/7): [desktop](https://github.com/SamNijin/deckrelay/actions/runs/51934796209), [mobile and end-to-end](https://github.com/SamNijin/deckrelay/actions/runs/51934796074).
 
-Generate real application workflows after creating actual projects and selecting/pinning compatible SDKs/actions. Do not create fake workflows that silently skip all tests.
+| Check name | Workflow | What it does | Artifact |
+|---|---|---|---|
+| `deckrelay-docs` | `docs-check.yml` | Checks documentation structure and links | |
+| `deckrelay-flutter` | `mobile.yml` | Format, analyze, test, build APK, check permissions | `deckrelay-android-debug-signed` |
+| `deckrelay-end-to-end` | `mobile.yml` | Runs the app's networking against the real .NET server | |
+| `deckrelay-windows-mock` | `desktop.yml` | Locked restore, format, build, test, package on Windows | `deckrelay-windows-unsigned` |
 
-- On PR/push: unique deckrelay-flutter and deckrelay-windows-mock jobs for formatting/analyze/tests/appropriate builds, validate v1 fixtures with both languages; .NET tests use mock on Windows.
-- All workflows located here at one Git root. Explicit working directories: mobile_app and desktop_companion; no nested repos.
-- Least-privilege permissions, no secrets on untrusted PRs, pin trusted action SHAs and update with reviewed dependency changes. Real COM and cross-device Android remain manual release gates.
-- On approved tag/release: APK + Windows package, checksums, actual signing status and tested platforms. Only publish with owner approval.
+Make all four required checks on `main`.
 
-See [branching](../../docs/development/BRANCHING_STRATEGY.md) and [release checklist](../../docs/development/TESTING_AND_RELEASE.md).
+## Test a pull request
+
+1. Open the workflow run from the pull request and download both artifacts.
+2. Start the companion with `DeckRelay.exe --mock`, or without the option to use PowerPoint.
+3. Install the APK and pair the phone.
+
+The artifacts are for testing only. The Windows package is unsigned, the APK uses a throwaway debug key, and both are deleted after a few days. To install an APK from another run, uninstall the previous one first, because each run may use a different key.
+
+## Rules
+
+- Permissions are read-only and no secrets are used. Actions are pinned to commit SHAs.
+- Tests use synthetic slides. Passing CI does not prove that PowerPoint or a real phone works; see the [manual acceptance plan](../../docs/development/MANUAL_ACCEPTANCE.md).
+- There is no release workflow. Publishing needs the owner's approval and the [release checklist](../../docs/development/TESTING_AND_RELEASE.md).
