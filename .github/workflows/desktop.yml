@@ -1,0 +1,33 @@
+name: DeckRelay desktop companion
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # Uses the synthetic adapter. A pass here is not evidence that PowerPoint COM works.
+  deckrelay-windows-mock:
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: desktop_companion
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: desktop_companion/global.json
+      - name: Restore with locked dependencies
+        run: dotnet restore DeckRelay.sln --locked-mode
+      - name: Check formatting
+        run: dotnet format DeckRelay.sln --verify-no-changes --no-restore
+      - name: Build
+        run: dotnet build DeckRelay.sln -c Release --no-restore
+      - name: Test
+        run: dotnet test DeckRelay.sln -c Release --no-build
