@@ -1,0 +1,43 @@
+# F-004 — Authoritative state and real-time synchronization
+
+- Release: V1.0
+- Status: planned
+- Depends on: [F-002](F-002-powerpoint-session.md), [F-003](F-003-secure-pairing.md)
+- Issue / PR: not assigned (create on GitHub before implementation)
+- Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
+
+## Purpose
+Keep phone and PowerPoint aligned, including navigation initiated from the PC.
+
+## User flow and requirements
+- Read session via authenticated REST; connect WebSocket and receive a complete snapshot.
+- Reduce session_state by revision; refresh confirmed state after host changes.
+- Wait for applicable confirmed state and correlated command acknowledgement; never predict next slide.
+
+## Modules and responsibilities
+- `mobile_app/lib/features/session/{domain,data,presentation}`
+- `desktop_companion/src/DeckRelay.Core/Session`
+- `desktop_companion/src/DeckRelay.Server/WebSockets`
+
+## Contract and state
+- GET /api/v1/session, /api/v1/ws; SessionState v1 includes sessionId, revision, deckRevision, capabilities, timerAnchor/serverTime and notes flag.
+- requestId identifies command; expectedRevision rejects conflicting state; ack and state may arrive in either order.
+
+## Failure handling and privacy
+- Ignore stale/out-of-order events within one connection, reject old IDs, invalidate session on replacement.
+- No unsafe automatic commands; serialized owner handles changes and rates.
+
+## Acceptance and test plan
+Every check starts as **not run**; implement tests and link actual evidence before changing status.
+
+| Test ID | Level | Acceptance criterion | Result |
+|---|---|---|---|
+| TC-F-004-01 | unit | Reducer accepts newest revision and both ack/state arrival orders without false confirmation. | Not run |
+| TC-F-004-02 | integration | WS broadcasts actual fake-host changed state, denies stale commands and duplicate IDs. | Not run |
+| TC-F-004-03 | manual | PC keyboard/clicker changes appear on phone within target on real PowerPoint. | Not run |
+
+## Implementation and test evidence
+- Implementation paths / PR: pending.
+- Actual test command, date, environment, result and evidence: not run.
+- Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
+- Update this file and the feature register in the same PR as code and tests.

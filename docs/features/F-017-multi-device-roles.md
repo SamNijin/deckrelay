@@ -1,0 +1,46 @@
+# F-017 — Multiple devices and presenter/viewer roles
+
+- Release: V1.1
+- Status: deferred
+- Depends on: [F-003](F-003-secure-pairing.md), [F-004](F-004-state-sync.md)
+- Issue / PR: not assigned (create on GitHub before implementation)
+- Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
+
+## Purpose
+Let observers follow authorized presentation state while a single active presenter controls it.
+
+## User flow and requirements
+- Pair distinct clients; assign server-enforced viewer/presenter permissions.
+- Transfer active controller explicitly; revoke individual or all clients; viewers are read-only.
+- Notes access defaults to least privilege and can be delegated separately.
+
+## Modules and responsibilities
+- `mobile_app/lib/features/connection and session`
+- `desktop_companion/src/DeckRelay.Core/Authorization`
+- `desktop_companion/src/DeckRelay.Server/Security`
+
+## Contract and state
+- Future token per client, role/scope, controller epoch and capability negotiation; define protocol extension with ADR.
+- Require role check on every REST/WS/notes/overlay command and revoke sockets.
+
+## Failure handling and privacy
+- Concurrent transfers and requests must not leak write access; never rely on UI hiding alone.
+- Minimize identity/log data and explicit notes scope.
+
+## Acceptance and test plan
+Every check starts as **not run**; implement tests and link actual evidence before changing status.
+
+| Test ID | Level | Acceptance criterion | Result |
+|---|---|---|---|
+| TC-F-017-01 | contract | Viewer cannot navigate, draw, pointer or fetch forbidden notes. | Not run |
+| TC-F-017-02 | integration | Controller transfer invalidates stale authorization atomically. | Not run |
+| TC-F-017-03 | manual | Two phones, handoff and revoke with network loss. | Not run |
+
+## Implementation and test evidence
+- Implementation paths / PR: pending.
+- Actual test command, date, environment, result and evidence: not run.
+- Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
+- Update this file and the feature register in the same PR as code and tests.
+
+## Release gate
+This is a roadmap proposal, not an instruction to implement it in V1.0. Obtain owner approval for the milestone, validate platform feasibility/security, add ADR and protocol tests if needed, then promote to planned.

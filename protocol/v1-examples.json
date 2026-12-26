@@ -1,0 +1,166 @@
+{
+  "description": "Representative protocol v1 fixtures; synthetic values, not real credentials. Includes V1.0 speaker notes, capabilities and timer anchor. See docs/technical-spec.md sections 05-07 and 10. All IDs are opaque strings.",
+  "qrPayload": {
+    "protocolVersion": 1,
+    "baseUrl": "https://192.168.1.10:8765",
+    "hostName": "Presenter-PC",
+    "certSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+    "pairingSecret": "example-pairing-secret-not-real",
+    "expiresAt": "2026-12-25T10:02:00Z"
+  },
+  "pairRequest": {
+    "protocolVersion": 1,
+    "pairingSecret": "example-pairing-secret-not-real",
+    "clientName": "Demo Android"
+  },
+  "pairResponse": {
+    "protocolVersion": 1,
+    "accessToken": "example-token-not-real",
+    "expiresAt": "2026-12-25T18:00:00Z",
+    "hostName": "Presenter-PC"
+  },
+  "waitingState": {
+    "protocolVersion": 1,
+    "sessionId": null,
+    "revision": 10,
+    "deckRevision": 0,
+    "status": "waiting",
+    "presentationName": null,
+    "totalVisibleSlides": 0,
+    "currentSlideId": null,
+    "currentDeckIndex": null,
+    "currentOrder": null,
+    "previousSlideId": null,
+    "nextSlideId": null,
+    "startedAt": null,
+    "reason": null,
+    "serverTime": "2026-12-25T09:59:50Z",
+    "timerAnchor": null,
+    "capabilities": {
+      "navigate": false,
+      "preview": false,
+      "speakerNotes": false
+    },
+    "speakerNotesEnabled": false
+  },
+  "sessionStateEvent": {
+    "type": "session_state",
+    "state": {
+      "protocolVersion": 1,
+      "sessionId": "s-42",
+      "revision": 11,
+      "deckRevision": 1,
+      "status": "presenting",
+      "presentationName": "Demo.pptx",
+      "totalVisibleSlides": 18,
+      "currentSlideId": "slide-5",
+      "currentDeckIndex": 5,
+      "currentOrder": 4,
+      "previousSlideId": "slide-3",
+      "nextSlideId": "slide-6",
+      "startedAt": "2026-12-25T10:00:00Z",
+      "reason": null,
+      "serverTime": "2026-12-25T10:12:35Z",
+      "timerAnchor": "show_begin",
+      "capabilities": {
+        "navigate": true,
+        "preview": true,
+        "speakerNotes": true
+      },
+      "speakerNotesEnabled": true
+    }
+  },
+  "slideListExcerpt": {
+    "sessionId": "s-42",
+    "deckRevision": 1,
+    "slides": [
+      {
+        "slideId": "slide-3",
+        "deckIndex": 3,
+        "order": 3,
+        "title": "Objectives",
+        "imagePath": "/api/v1/sessions/s-42/slides/slide-3/image?rev=1"
+      },
+      {
+        "slideId": "slide-5",
+        "deckIndex": 5,
+        "order": 4,
+        "title": "Project overview",
+        "imagePath": "/api/v1/sessions/s-42/slides/slide-5/image?rev=1"
+      },
+      {
+        "slideId": "slide-6",
+        "deckIndex": 6,
+        "order": 5,
+        "title": "Implementation",
+        "imagePath": "/api/v1/sessions/s-42/slides/slide-6/image?rev=1"
+      }
+    ]
+  },
+  "gotoCommand": {
+    "type": "command",
+    "requestId": "example-request-001",
+    "sessionId": "s-42",
+    "expectedRevision": 11,
+    "action": "goto_slide",
+    "slideId": "slide-6"
+  },
+  "commandAck": {
+    "type": "command_ack",
+    "requestId": "example-request-001",
+    "ok": true,
+    "stateRevision": 12,
+    "error": null
+  },
+  "afterNavigationStateEvent": {
+    "type": "session_state",
+    "state": {
+      "protocolVersion": 1,
+      "sessionId": "s-42",
+      "revision": 12,
+      "deckRevision": 1,
+      "status": "presenting",
+      "presentationName": "Demo.pptx",
+      "totalVisibleSlides": 18,
+      "currentSlideId": "slide-6",
+      "currentDeckIndex": 6,
+      "currentOrder": 5,
+      "previousSlideId": "slide-5",
+      "nextSlideId": "slide-7",
+      "startedAt": "2026-12-25T10:00:00Z",
+      "reason": null,
+      "serverTime": "2026-12-25T10:12:36Z",
+      "timerAnchor": "show_begin",
+      "capabilities": {
+        "navigate": true,
+        "preview": true,
+        "speakerNotes": true
+      },
+      "speakerNotesEnabled": true
+    }
+  },
+  "staleCommandAck": {
+    "type": "command_ack",
+    "requestId": "example-request-002",
+    "ok": false,
+    "stateRevision": 12,
+    "error": {
+      "code": "stale_revision",
+      "message": "Refresh state before navigating."
+    }
+  },
+  "notesResponse": {
+    "sessionId": "s-42",
+    "deckRevision": 1,
+    "slideId": "slide-5",
+    "notesStatus": "available",
+    "notesText": "Explain the project goals.\nPause for questions."
+  },
+  "notesDisabledResponse": {
+    "sessionId": "s-42",
+    "deckRevision": 1,
+    "slideId": "slide-5",
+    "notesStatus": "disabled",
+    "notesText": null
+  }
+}

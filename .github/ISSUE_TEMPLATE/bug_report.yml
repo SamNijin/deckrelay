@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a reproducible public issue using non-confidential information
+title: "[Bug]: "
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Affected feature ID (F-NNN), if known
+      description: See docs/features/README.md.
+    validations:
+      required: false
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual vs expected behavior and impact
+      description: Do not include private slides, notes, tokens or secrets. Report vulnerabilities privately per SECURITY.md.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Exact reproduction steps using synthetic content
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: App version, Windows/Android, PowerPoint and network details
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted evidence, logs or synthetic screenshots
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Known workaround (if any; do not speculate on cause)
+  - type: markdown
+    attributes:
+      value: "Maintainers: assign BUG-NNNN on acceptance; create a versioned record in docs/bugs and update registry. Close as fixed only after verified solution and regression evidence."

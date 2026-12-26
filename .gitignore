@@ -1,0 +1,36 @@
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+android/.gradle/
+# .NET / Visual Studio
+[Bb]in/
+[Oo]bj/
+.vs/
+*.user
+*.suo
+TestResults/
+# Local secrets, certificates, diagnostics
+.env
+.env.*
+!.env.example
+*.pfx
+*.p12
+*.key
+*.log
+# Operating systems / temporary
+.DS_Store
+Thumbs.db
+# Generated distribution and coverage
+coverage/
+dist/
+artifacts/
+*.apk
+*.msi
+*.exe
+*.zip
+*.keystore
+*.jks
+local.properties

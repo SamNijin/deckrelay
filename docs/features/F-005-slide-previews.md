@@ -1,0 +1,44 @@
+# F-005 — Current, previous and upcoming slide previews
+
+- Release: V1.0
+- Status: planned
+- Depends on: [F-002](F-002-powerpoint-session.md), [F-003](F-003-secure-pairing.md), [F-004](F-004-state-sync.md)
+- Issue / PR: not assigned (create on GitHub before implementation)
+- Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
+
+## Purpose
+Display legible static slide images and adjacent thumbnails with original aspect ratio.
+
+## User flow and requirements
+- Load eligible slide list, prioritize current then neighbors, lazy-load picker thumbnails.
+- Use placeholders/retry independently; labels and navigation work even when images fail.
+- Invalidate by sessionId + deckRevision + slideId, purge on session/disconnect.
+
+## Modules and responsibilities
+- `mobile_app/lib/features/preview/{domain,data,presentation}`
+- `desktop_companion/src/DeckRelay.Core/Preview`
+- `desktop_companion/src/DeckRelay.PowerPoint/Preview`
+- `desktop_companion/src/DeckRelay.Server/Endpoints`
+
+## Contract and state
+- GET /api/v1/sessions/{sessionId}/slides and /slides/{slideId}/image?rev=N; ETag/304 and image/png or JPEG.
+- Slide.Export through STA with bounded work; preserve ratio (max long edge target 1280), prioritize control commands.
+
+## Failure handling and privacy
+- Do not expose paths, arbitrary file access or preview content in logs; authenticate each fetch.
+- 404 unknown, 409 stale, 503 unavailable; no cross-session cache leaks. Static previews are not animation/video.
+
+## Acceptance and test plan
+Every check starts as **not run**; implement tests and link actual evidence before changing status.
+
+| Test ID | Level | Acceptance criterion | Result |
+|---|---|---|---|
+| TC-F-005-01 | unit | Cache key includes revision and IDs; orphan images evicted on close. | Not run |
+| TC-F-005-02 | integration | ETag, stale revision, unauthorized and invalid ID checks. | Not run |
+| TC-F-005-03 | manual | 16:9/4:3/large deck preview fidelity; interrupted load does not block navigation. | Not run |
+
+## Implementation and test evidence
+- Implementation paths / PR: pending.
+- Actual test command, date, environment, result and evidence: not run.
+- Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
+- Update this file and the feature register in the same PR as code and tests.

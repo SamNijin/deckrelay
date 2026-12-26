@@ -1,0 +1,517 @@
+{
+  "schemaVersion": 1,
+  "features": [
+    {
+      "id": "F-001",
+      "title": "Desktop host lifecycle",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-001-desktop-host.md",
+      "tests": [
+        "TC-F-001-01",
+        "TC-F-001-02",
+        "TC-F-001-03"
+      ],
+      "depends": [],
+      "evidence": []
+    },
+    {
+      "id": "F-002",
+      "title": "Active PowerPoint session detection",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-002-powerpoint-session.md",
+      "tests": [
+        "TC-F-002-01",
+        "TC-F-002-02",
+        "TC-F-002-03"
+      ],
+      "depends": [
+        "F-001"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-003",
+      "title": "Secure QR pairing and revocation",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-003-secure-pairing.md",
+      "tests": [
+        "TC-F-003-01",
+        "TC-F-003-02",
+        "TC-F-003-03"
+      ],
+      "depends": [
+        "F-001"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-004",
+      "title": "Authoritative state and real-time synchronization",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-004-state-sync.md",
+      "tests": [
+        "TC-F-004-01",
+        "TC-F-004-02",
+        "TC-F-004-03"
+      ],
+      "depends": [
+        "F-002",
+        "F-003"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-005",
+      "title": "Current, previous and upcoming slide previews",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-005-slide-previews.md",
+      "tests": [
+        "TC-F-005-01",
+        "TC-F-005-02",
+        "TC-F-005-03"
+      ],
+      "depends": [
+        "F-002",
+        "F-003",
+        "F-004"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-006",
+      "title": "Previous and Next navigation",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-006-slide-navigation.md",
+      "tests": [
+        "TC-F-006-01",
+        "TC-F-006-02",
+        "TC-F-006-03"
+      ],
+      "depends": [
+        "F-002",
+        "F-004"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-007",
+      "title": "Change Slide and thumbnail picker",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-007-slide-picker.md",
+      "tests": [
+        "TC-F-007-01",
+        "TC-F-007-02",
+        "TC-F-007-03"
+      ],
+      "depends": [
+        "F-005",
+        "F-006"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-008",
+      "title": "Speaker notes and privacy",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-008-speaker-notes.md",
+      "tests": [
+        "TC-F-008-01",
+        "TC-F-008-02",
+        "TC-F-008-03"
+      ],
+      "depends": [
+        "F-002",
+        "F-003",
+        "F-004"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-009",
+      "title": "Presentation elapsed timer and countdown",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-009-presentation-timer.md",
+      "tests": [
+        "TC-F-009-01",
+        "TC-F-009-02",
+        "TC-F-009-03"
+      ],
+      "depends": [
+        "F-004"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-010",
+      "title": "Presenter, clicker and teleprompter modes",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-010-presenter-modes.md",
+      "tests": [
+        "TC-F-010-01",
+        "TC-F-010-02",
+        "TC-F-010-03"
+      ],
+      "depends": [
+        "F-005",
+        "F-006",
+        "F-007",
+        "F-008",
+        "F-009"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-011",
+      "title": "Reconnect, offline and error recovery",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-011-reconnect-recovery.md",
+      "tests": [
+        "TC-F-011-01",
+        "TC-F-011-02",
+        "TC-F-011-03"
+      ],
+      "depends": [
+        "F-003",
+        "F-004",
+        "F-005",
+        "F-008"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-012",
+      "title": "Mock adapter and development validation",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-012-mock-adapter.md",
+      "tests": [
+        "TC-F-012-01",
+        "TC-F-012-02",
+        "TC-F-012-03"
+      ],
+      "depends": [
+        "F-002",
+        "F-004"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-013",
+      "title": "Accessibility and responsive layouts",
+      "release": "V1.0",
+      "status": "planned",
+      "path": "F-013-accessibility.md",
+      "tests": [
+        "TC-F-013-01",
+        "TC-F-013-02",
+        "TC-F-013-03"
+      ],
+      "depends": [
+        "F-010"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-014",
+      "title": "Virtual laser pointer",
+      "release": "V1.1",
+      "status": "deferred",
+      "path": "F-014-laser-pointer.md",
+      "tests": [
+        "TC-F-014-01",
+        "TC-F-014-02",
+        "TC-F-014-03"
+      ],
+      "depends": [
+        "F-002",
+        "F-004"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-015",
+      "title": "Reversible slide annotations",
+      "release": "V1.1",
+      "status": "deferred",
+      "path": "F-015-annotations.md",
+      "tests": [
+        "TC-F-015-01",
+        "TC-F-015-02",
+        "TC-F-015-03"
+      ],
+      "depends": [
+        "F-014"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-016",
+      "title": "Blackout and resume",
+      "release": "V1.1",
+      "status": "deferred",
+      "path": "F-016-blackout-resume.md",
+      "tests": [
+        "TC-F-016-01",
+        "TC-F-016-02",
+        "TC-F-016-03"
+      ],
+      "depends": [
+        "F-004",
+        "F-006"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-017",
+      "title": "Multiple devices and presenter/viewer roles",
+      "release": "V1.1",
+      "status": "deferred",
+      "path": "F-017-multi-device-roles.md",
+      "tests": [
+        "TC-F-017-01",
+        "TC-F-017-02",
+        "TC-F-017-03"
+      ],
+      "depends": [
+        "F-003",
+        "F-004"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-018",
+      "title": "Desktop operator management",
+      "release": "V1.1",
+      "status": "deferred",
+      "path": "F-018-operator-mode.md",
+      "tests": [
+        "TC-F-018-01",
+        "TC-F-018-02",
+        "TC-F-018-03"
+      ],
+      "depends": [
+        "F-017"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-019",
+      "title": "Shared presentation timing",
+      "release": "V1.1",
+      "status": "deferred",
+      "path": "F-019-shared-timer.md",
+      "tests": [
+        "TC-F-019-01",
+        "TC-F-019-02",
+        "TC-F-019-03"
+      ],
+      "depends": [
+        "F-009",
+        "F-017"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-020",
+      "title": "Custom presenter layouts",
+      "release": "V1.2",
+      "status": "deferred",
+      "path": "F-020-custom-layouts.md",
+      "tests": [
+        "TC-F-020-01",
+        "TC-F-020-02",
+        "TC-F-020-03"
+      ],
+      "depends": [
+        "F-010",
+        "F-013"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-021",
+      "title": "Gesture navigation",
+      "release": "V1.2",
+      "status": "deferred",
+      "path": "F-021-gesture-navigation.md",
+      "tests": [
+        "TC-F-021-01",
+        "TC-F-021-02",
+        "TC-F-021-03"
+      ],
+      "depends": [
+        "F-006",
+        "F-013"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-022",
+      "title": "Optional touchpad and mouse controls",
+      "release": "V1.2",
+      "status": "deferred",
+      "path": "F-022-touchpad.md",
+      "tests": [
+        "TC-F-022-01",
+        "TC-F-022-02",
+        "TC-F-022-03"
+      ],
+      "depends": [
+        "F-017"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-023",
+      "title": "Volume and media playback controls",
+      "release": "V1.2",
+      "status": "deferred",
+      "path": "F-023-media-controls.md",
+      "tests": [
+        "TC-F-023-01",
+        "TC-F-023-02",
+        "TC-F-023-03"
+      ],
+      "depends": [
+        "F-017"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-024",
+      "title": "iOS and tablet client support",
+      "release": "V1.2",
+      "status": "deferred",
+      "path": "F-024-ios-tablet.md",
+      "tests": [
+        "TC-F-024-01",
+        "TC-F-024-02",
+        "TC-F-024-03"
+      ],
+      "depends": [
+        "F-003",
+        "F-010",
+        "F-013"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-025",
+      "title": "Optional browser remote",
+      "release": "V1.2",
+      "status": "deferred",
+      "path": "F-025-browser-remote.md",
+      "tests": [
+        "TC-F-025-01",
+        "TC-F-025-02",
+        "TC-F-025-03"
+      ],
+      "depends": [
+        "F-003",
+        "F-004",
+        "F-017"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-026",
+      "title": "LibreOffice Impress adapter",
+      "release": "V2.0",
+      "status": "deferred",
+      "path": "F-026-libreoffice-adapter.md",
+      "tests": [
+        "TC-F-026-01",
+        "TC-F-026-02",
+        "TC-F-026-03"
+      ],
+      "depends": [
+        "F-002",
+        "F-004",
+        "F-012"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-027",
+      "title": "Keynote adapter",
+      "release": "V2.0",
+      "status": "deferred",
+      "path": "F-027-keynote-adapter.md",
+      "tests": [
+        "TC-F-027-01",
+        "TC-F-027-02",
+        "TC-F-027-03"
+      ],
+      "depends": [
+        "F-002",
+        "F-004",
+        "F-012"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-028",
+      "title": "Google Slides adapter",
+      "release": "V2.0",
+      "status": "deferred",
+      "path": "F-028-google-slides-adapter.md",
+      "tests": [
+        "TC-F-028-01",
+        "TC-F-028-02",
+        "TC-F-028-03"
+      ],
+      "depends": [
+        "F-002",
+        "F-004",
+        "F-012"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-029",
+      "title": "Optional live animation/video preview",
+      "release": "V2.0",
+      "status": "deferred",
+      "path": "F-029-live-preview.md",
+      "tests": [
+        "TC-F-029-01",
+        "TC-F-029-02",
+        "TC-F-029-03"
+      ],
+      "depends": [
+        "F-005",
+        "F-017"
+      ],
+      "evidence": []
+    },
+    {
+      "id": "F-030",
+      "title": "Optional voice navigation",
+      "release": "V2.0",
+      "status": "deferred",
+      "path": "F-030-voice-navigation.md",
+      "tests": [
+        "TC-F-030-01",
+        "TC-F-030-02",
+        "TC-F-030-03"
+      ],
+      "depends": [
+        "F-006",
+        "F-013",
+        "F-017"
+      ],
+      "evidence": []
+    }
+  ]
+}

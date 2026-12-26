@@ -1,0 +1,22 @@
+# Security policy
+
+## Status and supported releases
+
+No public software release exists yet; this repository is an implementation handoff. Maintainers must populate supported versions and security patch policy after V1.0 is released.
+
+## Reporting vulnerabilities
+
+When the public repository is created, enable GitHub private vulnerability reporting and add a verified maintainer contact here. Report vulnerabilities privately rather than opening a public issue with exploit details, credentials, private slides or personal information. Include affected version, environment, reproduction steps using synthetic data, impact and suggested mitigation if available.
+
+Do not disclose or exploit another user's live presentation. Coordinate disclosure with maintainers; do not promise a response time until a responsible maintainer has agreed to it.
+
+## Security design
+
+- Local network only; user-started private listener, no public port forwarding, no telemetry or accounts.
+- Single-use expiring QR pairing secret, exact host certificate pinning for HTTPS and WSS, authenticated API/images/notes; revoke/expiry, rate limits and payload validation.
+- PowerPoint session and deck revisions, idempotent command IDs, one controller in V1.0, no arbitrary commands/paths, no silent retry.
+- Explicit per-session notes opt-in, memory-only notes, no content in logs, bounded preview cache and purge.
+- Mock uses synthetic content and opt-in isolated local development; production never permits trust-all TLS or plaintext.
+- CI uses least-privilege tokens and does not expose signing secrets to untrusted PRs. Third-party dependencies and license provenance must be reviewed.
+
+Before release, test authorization, stale sessions, certificate mismatch, revoke, privacy, malformed input and denial-of-service limits using a fake adapter and actual Windows/Android acceptance criteria. Future roles and browser clients require separate security review.

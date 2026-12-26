@@ -1,0 +1,36 @@
+name: Feature proposal
+description: Suggest an improvement aligned with the roadmap
+title: "[Feature]: "
+body:
+  - type: input
+    id: feature
+    attributes:
+      label: Existing feature ID (F-NNN) or new proposal
+      description: Consult docs/features/README.md before filing.
+  - type: textarea
+    id: use_case
+    attributes:
+      label: User problem and proposed behavior
+    validations:
+      required: true
+  - type: dropdown
+    id: milestone
+    attributes:
+      label: Suggested milestone
+      options:
+        - V1.0
+        - V1.1
+        - V1.2
+        - V2.0
+        - Unclear
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance tests, platform, module and privacy considerations
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: "Maintainers: before implementation, link or create F-NNN feature spec, registry/index and acceptance tests; approve scope and ADR if affecting architecture/contract/security."
