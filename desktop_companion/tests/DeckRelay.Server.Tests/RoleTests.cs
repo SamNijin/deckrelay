@@ -18,7 +18,7 @@ public class RoleTests
             ("viewer", false, false, false, true),
             (Role(state), Can(state, "navigate"), Can(state, "blackout"), (bool)state["speakerNotesEnabled"]!, Can(state, "preview")));
 
-        foreach (var (action, slideId) in new[] { ("next", null), ("previous", null), ("goto_slide", "slide-6"), ("blackout", null), ("resume", null) })
+        foreach (var (action, slideId) in new[] { ("next", null), ("previous", null), ("goto_slide", "slide-6"), ("blackout", null), ("resume", null), ("timer_set", null), ("timer_pause", null), ("timer_resume", null), ("timer_reset", null) })
         {
             await viewer.SendCommandAsync(action, fixture.Snapshot, action, slideId);
             Assert.Equal("forbidden", (string?)(await viewer.WaitForAckAsync(action))["error"]!["code"]);
@@ -110,6 +110,29 @@ public class RoleTests
 
         await viewer.SendCommandAsync("try", fixture.Snapshot, "next");
         Assert.Equal("forbidden", (string?)(await viewer.WaitForAckAsync("try"))["error"]!["code"]);
+    }
+
+    [Fact]
+    public async Task TC_F_019_02_All_devices_show_the_same_timer_and_only_the_presenter_changes_it()
+    {
+        await using var fixture = await HostFixture.StartPresentingAsync(3);
+        var token = await fixture.PairAnotherAsync();
+        using var presenter = await fixture.ConnectAsync();
+        using var viewer = await fixture.ConnectAsync(token);
+        await presenter.WaitForSlideAsync("slide-3");
+        var before = (await viewer.WaitForSlideAsync("slide-3"))["state"]!;
+        Assert.False(Can(before, "sharedTimer"));
+        Assert.True((bool)before["sharedTimer"]!["running"]!);
+
+        await viewer.SendCommandAsync("no", fixture.Snapshot, "timer_pause");
+        Assert.Equal("forbidden", (string?)(await viewer.WaitForAckAsync("no"))["error"]!["code"]);
+        await presenter.SendCommandAsync("yes", fixture.Snapshot, "timer_pause");
+        static bool Paused(JsonNode message) => (bool?)message["state"]?["sharedTimer"]?["running"] == false;
+        var first = (await presenter.WaitForAsync(Paused))["state"]!;
+        var second = (await viewer.WaitForAsync(Paused))["state"]!;
+        Assert.Equal(first["sharedTimer"]!.ToJsonString(), second["sharedTimer"]!.ToJsonString());
+        Assert.Equal("slide-3", (string?)second["currentSlideId"]);
+        Assert.Equal(0, fixture.Adapter.NavigationCount);
     }
 
     private static string? Role(JsonNode? state) => (string?)state?["role"];
