@@ -36,7 +36,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-014-03 | manual | Actual PowerPoint projector test: alignment at different ratios. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Pointer`, `desktop_companion/src/DeckRelay.Desktop/Overlay`, `desktop_companion/src/DeckRelay.PowerPoint/Session`, `desktop_companion/src/DeckRelay.Server`, `mobile_app/lib/features/pointer`; PR pending.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Pointer`, `desktop_companion/src/DeckRelay.Desktop/Overlay`, `desktop_companion/src/DeckRelay.PowerPoint/Session`, `desktop_companion/src/DeckRelay.Server`, `mobile_app/lib/features/pointer`; [#20](https://github.com/SamNijin/deckrelay/pull/20).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET SDK 10.0.405 `PointerTests`, `RoleTests`, `RuleTests`; Flutter 3.44.6 app, domain and end-to-end tests: passed with synthetic slides. The overlay window compiles but has not been run.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.
