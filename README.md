@@ -2,13 +2,14 @@
 
 **Open-source, local-first presentation controller** for Microsoft PowerPoint, built with Flutter and a Windows C#/.NET companion.
 
-> Project status: implementation handoff, not a released product. The folders below are intentionally clean application scaffolds. The coding agent must implement and test the code. Document revision 3.0 defines the V1.0 target.
+> **Status: V1.0 in progress, nothing released.** Both applications are implemented and pass their automated tests with synthetic slides. Nothing has been tested with real PowerPoint or on a physical phone yet. The [feature index](docs/features/README.md) shows the state of each feature.
 
-## Start here (Claude Code / Opus)
+## Start here
 
-Read the full [technical specification PDF](docs/DeckRelay_Technical_and_Engineering_Specification_v3.pdf) before writing code. The same normative specification is available in [machine-readable Markdown](docs/technical-spec.md). Read [CLAUDE.md](CLAUDE.md), the [roadmap](ROADMAP.md), and [protocol fixtures](protocol/v1-examples.json). Read the [documentation hub](docs/README.md), [feature index](docs/features/README.md), [branching policy](docs/development/BRANCHING_STRATEGY.md), [modular architecture](docs/architecture/MODULAR_ARCHITECTURE.md), [bug register](docs/bugs/README.md), and [documentation workflow](docs/development/DOCUMENTATION_WORKFLOW.md). Do not rely on this summary alone.
-
-**Your task: implement BOTH applications end to end in this single public monorepo, following the V1.0 specification.** Do not stop after planning. Do not implement V1.1+ until V1.0 passes its acceptance gates and the owner explicitly requests the next milestone.
+- **Try it:** [desktop companion](desktop_companion/README.md) and [mobile app](mobile_app/README.md). Both run without PowerPoint by using synthetic slides.
+- **Contribute:** [contribution guidelines](CONTRIBUTING.md), [architecture](docs/architecture/MODULAR_ARCHITECTURE.md) and [documentation hub](docs/README.md).
+- **Specification:** [Markdown](docs/technical-spec.md), [PDF](docs/DeckRelay_Technical_and_Engineering_Specification_v3.pdf), and the [protocol](protocol/README.md).
+- **Coding agents:** follow [CLAUDE.md](CLAUDE.md). V1.1 and later need the owner's approval after V1.0 passes acceptance.
 
 ## One repository, two application directories
 
@@ -38,6 +39,7 @@ deckrelay/                  # ONE public Git repository root
 │   ├── development/         # workflow, branch, tests/release
 │   └── templates/           # feature, bug and decision templates
 ├── protocol/
+│   ├── README.md            # error and close codes
 │   └── v1-examples.json
 ├── scripts/
 │   ├── build-all.ps1
@@ -55,7 +57,6 @@ deckrelay/                  # ONE public Git repository root
 - Each application has its own dependency configuration, tests, outputs and per-service README. Shared protocol, license, issues, versioning, release notes and CI live at the root.
 - Both services must be independently buildable and have one root build entry point that runs both on Windows. Build outputs stay in their respective folders and are ignored by Git.
 - Future adapters remain within desktop_companion. Optional browser client assets stay in that project; no third mandatory service.
-- The ZIP is a handoff and contains no Git history, SDKs, external project source, or prebuilt apps. The scaffolds are initialized by the agent, not faked with nonworking source.
 
 ## Product and release scope
 
@@ -85,19 +86,8 @@ The desktop app provides a mock adapter for development without Office; mock sta
 - Before coding: open/claim an issue, read the relevant F-NNN feature doc, approve scope and tests, create a short-lived branch from protected main (e.g., feat/F-003-qr-pairing). No permanent develop branch or nested Git.
 - While coding: keep feature domain/data/application/presentation boundaries in Flutter; keep Core independent and COM/WPF/server in separate .NET projects. See [modular architecture](docs/architecture/MODULAR_ARCHITECTURE.md). Use ADRs for contract or architectural changes.
 - Every feature and fix updates the corresponding docs, registry/index, test evidence and changelog in the same PR. Use test IDs TC-F-NNN-NN and document actual result, environment and PR. A bug must have accepted issue, BUG-NNNN document, reproduce, confirmed cause, verified solution, regression and fix/release evidence; private vulnerabilities stay private.
-- Run python3 scripts/check-docs.py before opening PR; docs-check CI is included. Actual Flutter/Windows code CI is configured after app creation. Require PR review and passing check(s); squash merge, delete feature branch. Tag verified releases only with maintainer approval.
-- All 30 feature docs and 90 target acceptance tests are initially planned/deferred/not run. The bug index is intentionally empty because no runtime defects have been observed.
-
-## Implementation order
-
-1. Inspect toolchains and environment. Read full spec/roadmap and V1.0 feature docs. Create feature-linked issues/branches following branching policy; do not push directly to main. Initialize Flutter Android INSIDE mobile_app and the WPF solution INSIDE desktop_companion; keep existing documentation. Set pinned compatible SDK/dependency versions and test projects.
-2. Implement protocol v1 models, capabilities, session/revision state, timer and notes policy in both languages. Add schema/fixture tests. Document any mismatch before resolving it.
-3. Implement PowerPoint COM adapter on an STA/message loop, attach active show, stable eligible slide IDs, current state, explicit navigation, export, external events/polling, notes extraction. Create an isolated in-memory mock adapter and test domain.
-4. Implement secure user-started host: pinned HTTPS/WSS, one-time QR pairing, authenticated REST/WS, token lifecycle/revoke, deduplication, session coordinator, bounded preview caching and per-session notes opt-in.
-5. Build Flutter: connection, waiting, presenter, clicker, teleprompter, slide picker, timer/countdown, confirmed state, notes and caching/reconnect/error UI. Test accessible layout, Android permissions, secure storage and pin validation.
-6. Run documentation checks and checks in both services. Update feature doc/registry status and actual test evidence. Record real defects/fixes in bug register. Use the fake adapter for CI and test real PowerPoint + Android over LAN separately. Follow spec sections 09 and 10; record blocked validation honestly.
-7. Complete public repository: configure real application GitHub Actions workflows against project paths/SDKs alongside the included docs-check, update service README setup/run/test commands, generate realistic screenshots from working app, record license provenance, configure security reporting, build APK and Windows release artifacts. Do not publish without passing release gates and owner confirmation.
-8. Deliver concise implementation report: exact commands, test evidence, unresolved limitations, release readiness. Only then propose V1.1.
+- Run python3 scripts/check-docs.py before opening PR; The [CI workflows](.github/workflows/README.md) run it together with the mobile, desktop and end-to-end tests. Require PR review and passing check(s); squash merge, delete feature branch. Tag verified releases only with maintainer approval.
+- Feature documents record only checks that were actually run. The [manual acceptance plan](docs/development/MANUAL_ACCEPTANCE.md) lists what still needs real hardware.
 
 ## Expected user flow (V1.0)
 
@@ -108,48 +98,19 @@ The desktop app provides a mock adapter for development without Office; mock sta
 5. Review elapsed/countdown. If Wi-Fi drops, controls disable and app re-syncs before enabling them.
 6. Closing/replacing the show returns phone to waiting/new session. Revoke on desktop to invalidate access.
 
-## Build and run (scaffold status)
+## Build and run
 
-Run the portable documentation checker from the root before any PR: python3 scripts/check-docs.py.
-
-Initial checks, from repository root:
-
-```powershell
-flutter --version
-flutter doctor
-dotnet --info
-# Initialize Flutter ONLY here, after preserving the scaffold README
-Push-Location mobile_app
-flutter create --platforms=android --project-name deckrelay .
-Pop-Location
-# Initialize WPF/.NET solution + libraries under desktop_companion
-# using a compatible installed Windows .NET SDK.
-```
-
-After both applications have been implemented, run the root build:
+On Windows, with Flutter 3.44.6, the Android SDK, JDK 17 and .NET SDK 10.0.4xx installed, one script checks and packages both applications:
 
 ```powershell
 .\scripts\build-all.ps1
 ```
 
-The script expects mobile_app/pubspec.yaml and desktop_companion/DeckRelay.sln and runs restore, analyze/test and Release builds. It intentionally fails with a helpful message until the actual projects exist. The agent must update and verify it against the created projects.
+On Linux or macOS, use the commands in the [mobile](mobile_app/README.md) and [desktop](desktop_companion/README.md) READMEs. Everything builds there, but the companion window and PowerPoint need Windows.
 
-Individual commands after implementation (confirm exact versions and paths in service READMEs):
+Check the documentation from any platform with `python3 scripts/check-docs.py`.
 
-```powershell
-Push-Location mobile_app
-flutter pub get
-flutter analyze
-flutter test
-flutter build apk
-Pop-Location
-
-dotnet restore desktop_companion/DeckRelay.sln
-dotnet build desktop_companion/DeckRelay.sln -c Release
-dotnet test desktop_companion/DeckRelay.sln -c Release
-```
-
-The real desktop requires PowerPoint on an interactive Windows session; CI uses a fake adapter. The user must explicitly start LAN hosting and approve private-network firewall access. Do not expose to the public internet.
+The user must start the connection explicitly and allow private networks only in Windows Firewall. Do not expose the companion to the internet.
 
 ## Core guardrails
 
@@ -166,7 +127,7 @@ The real desktop requires PowerPoint on an interactive Windows session; CI uses 
 
 [Contribution guidelines](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security policy](SECURITY.md) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-**License plan:** [MIT template](LICENSE). The maintainer must confirm the copyright holder and license compatibility before publishing. No third-party source is bundled in this handoff.
+**License plan:** [MIT template](LICENSE). The maintainer must confirm the copyright holder and license compatibility before publishing. No third-party source is included in this repository.
 
 ## V1.0 public-release checklist
 

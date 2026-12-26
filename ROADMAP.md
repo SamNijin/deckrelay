@@ -1,6 +1,6 @@
 # DeckRelay roadmap
 
-Status: planned (not implemented). The authoritative technical requirements and acceptance gates are in [the specification](docs/DeckRelay_Technical_and_Engineering_Specification_v3.pdf), sections 09–13. One repository, two projects, independent builds and a shared protocol. The [feature index](docs/features/README.md) lists every item with a stable ID, required tests and current status. [Documentation and bug workflow](docs/development/DOCUMENTATION_WORKFLOW.md) and [branching](docs/development/BRANCHING_STRATEGY.md) apply to all milestones.
+Status: V1.0 is implemented and tested with synthetic slides. Its boxes stay open until the [manual acceptance plan](docs/development/MANUAL_ACCEPTANCE.md) passes on real hardware. Later milestones are not started. The authoritative technical requirements and acceptance gates are in [the specification](docs/DeckRelay_Technical_and_Engineering_Specification_v3.pdf), sections 09–13. One repository, two projects, independent builds and a shared protocol. The [feature index](docs/features/README.md) lists every item with a stable ID, required tests and current status. [Documentation and bug workflow](docs/development/DOCUMENTATION_WORKFLOW.md) and [branching](docs/development/BRANCHING_STRATEGY.md) apply to all milestones.
 
 ## V1.0 — Core public release (implement first)
 
