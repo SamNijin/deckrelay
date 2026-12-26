@@ -202,6 +202,7 @@ void main() {
       await settle(tester);
       expect(find.text('Viewing only').hitTestable(), findsOneWidget);
       expect(find.text('Next'), findsNothing);
+      expect(find.text('Ask for control').hitTestable(), findsOneWidget);
       expect(find.byTooltip('Make screen black'), findsNothing);
       await tester.tap(find.byTooltip('Change slide'));
       await settle(tester);
@@ -216,6 +217,29 @@ void main() {
       expect(enabled(tester, 'Next'), isTrue);
     });
   }
+
+  testWidgets('a viewer asks for control once and waits for the computer', (
+    tester,
+  ) async {
+    final harness = await open(tester, host: FakeHost()..viewer = true);
+    expect(find.textContaining('This is device 2.'), findsOneWidget);
+    await tester.tap(find.text('Ask for control'));
+    await settle(tester);
+    expect(harness.host.controlRequests, 1);
+    // Nothing changes until the computer confirms that the request arrived.
+    expect(find.text('Ask for control'), findsOneWidget);
+
+    harness.host.change(() => harness.host.controlRequested = true);
+    await settle(tester);
+    expect(enabled(tester, 'Asked for control'), isFalse);
+    harness.host.change(() {
+      harness.host
+        ..viewer = false
+        ..controlRequested = false;
+    });
+    await settle(tester);
+    expect(enabled(tester, 'Next'), isTrue);
+  });
 
   testWidgets('TC-F-007-01 picker marks the slide and cancel sends nothing', (
     tester,

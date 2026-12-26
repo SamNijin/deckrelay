@@ -21,7 +21,7 @@ Every product capability has an ID, module boundary, behavior/contract, failure 
 | F-015 | [Reversible slide annotations](F-015-annotations.md) | V1.1 | deferred |
 | F-016 | [Blackout and resume](F-016-blackout-resume.md) | V1.1 | implemented |
 | F-017 | [Multiple devices and presenter/viewer roles](F-017-multi-device-roles.md) | V1.1 | in_progress |
-| F-018 | [Desktop operator management](F-018-operator-mode.md) | V1.1 | deferred |
+| F-018 | [Desktop operator management](F-018-operator-mode.md) | V1.1 | implemented |
 | F-019 | [Shared presentation timing](F-019-shared-timer.md) | V1.1 | deferred |
 | F-020 | [Custom presenter layouts](F-020-custom-layouts.md) | V1.2 | deferred |
 | F-021 | [Gesture navigation](F-021-gesture-navigation.md) | V1.2 | deferred |

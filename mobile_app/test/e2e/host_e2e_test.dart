@@ -170,6 +170,9 @@ void main() {
     await until(() => second().state?.currentSlideId == 'slide-3', 'second');
     expect((view().state!.isViewer, second().state!.isViewer), (false, true));
 
+    other.read(sessionProvider.notifier).askForControl();
+    await until(() => second().state!.controlRequested, 'request arrived');
+    expect(second().state!.isViewer, isTrue);
     await host.run('control 2');
     await until(
       () => view().state!.isViewer && !second().state!.isViewer,

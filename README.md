@@ -18,7 +18,7 @@ Control a PowerPoint slideshow from your Android phone over your own Wi-Fi. No a
 - **Choose a layout:** presenter, clicker with large buttons, or teleprompter.
 - **Recover from Wi-Fi loss:** the phone reconnects and shows the actual slide before the buttons work again.
 
-Animations and video are not shown on the phone. V1.0 supports one phone at a time. The development version can pair more phones that only watch, but it cannot hand over control from the companion window yet.
+Animations and video are not shown on the phone. V1.0 supports one phone at a time. The development version can pair more phones that only watch, and you choose on the computer which one has control.
 
 ## How it works
 

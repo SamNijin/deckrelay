@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Net.WebSockets;
 using System.Text.Json;
 using System.Threading.Channels;
@@ -24,17 +23,20 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
     private const int MaxQueuedMessages = 128;
     private static readonly TimeSpan CloseTimeout = TimeSpan.FromSeconds(2);
 
-    private readonly ConcurrentDictionary<string, CancellationTokenSource> _active = new();
+    private readonly Lock _activeLock = new();
+    private readonly Dictionary<string, CancellationTokenSource> _active = [];
 
     public async Task RunAsync(WebSocket socket, ClientGrant grant, CancellationToken aborted)
     {
         using var replaced = new CancellationTokenSource();
-        CancellationTokenSource? previous = null;
-        _active.AddOrUpdate(grant.ClientId, replaced, (_, current) =>
+        CancellationTokenSource? previous;
+        lock (_activeLock)
         {
-            previous = current;
-            return replaced;
-        });
+            _active.TryGetValue(grant.ClientId, out previous);
+            _active[grant.ClientId] = replaced;
+            coordinator.Access.SetConnected(grant.ClientId, true);
+        }
+
         try
         {
             if (previous is not null)
@@ -81,7 +83,7 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
 
         // Cancelling a receive aborts the socket and would lose the close code, so the receive loop
         // is not tied to the ending token. It finishes on the peer's close, or on Abort below.
-        var receive = ReceiveAsync(socket, commands.Writer, Send);
+        var receive = ReceiveAsync(socket, grant, commands.Writer, Send);
         try
         {
             SendState();
@@ -95,7 +97,15 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
         {
             coordinator.SnapshotChanged -= OnSnapshot;
             coordinator.Access.Changed -= SendState;
-            _active.TryRemove(KeyValuePair.Create(grant.ClientId, replaced));
+            lock (_activeLock)
+            {
+                // A newer socket of the same client keeps it connected.
+                if (_active.GetValueOrDefault(grant.ClientId) == replaced)
+                {
+                    _active.Remove(grant.ClientId);
+                    coordinator.Access.SetConnected(grant.ClientId, false);
+                }
+            }
         }
 
         var protocolError = receive.IsCompletedSuccessfully ? await receive : null;
@@ -117,7 +127,7 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
 
     /// <summary>Returns a close status when the client broke the protocol, or null when it closed.</summary>
     private async Task<WebSocketCloseStatus?> ReceiveAsync(
-        WebSocket socket, ChannelWriter<PresenterCommand> commands, Action<object> send)
+        WebSocket socket, ClientGrant grant, ChannelWriter<PresenterCommand> commands, Action<object> send)
     {
         var buffer = new byte[MaxMessageBytes];
         while (true)
@@ -139,6 +149,14 @@ internal sealed class SessionSocketHandler(SessionCoordinator coordinator, TimeP
             if (received.MessageType == WebSocketMessageType.Close)
             {
                 return null;
+            }
+
+            if (received.MessageType == WebSocketMessageType.Text
+                && CommandParser.TryParseControlRequest(buffer.AsSpan(0, length), out var controlRequestId))
+            {
+                coordinator.Access.RequestControl(grant.ClientId);
+                send(CommandAck.From(new CommandResult(controlRequestId, coordinator.Snapshot.Revision, null)));
+                continue;
             }
 
             if (received.MessageType != WebSocketMessageType.Text

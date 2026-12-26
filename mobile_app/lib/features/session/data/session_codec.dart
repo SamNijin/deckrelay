@@ -90,6 +90,8 @@ SessionState decodeSessionState(Map<String, Object?> json) {
       // An unknown role gets the fewest controls.
       _ => ClientRole.viewer,
     },
+    deviceNumber: _optional<int>(json, 'deviceNumber'),
+    controlRequested: _optional<bool>(json, 'controlRequested') ?? false,
     reason: _optional<String>(json, 'reason'),
   );
   if (state.isPresenting &&
@@ -118,6 +120,9 @@ String encodeCommand({
   },
   'slideId': ?slideId,
 });
+
+String encodeControlRequest(String requestId) =>
+    jsonEncode({'type': 'control_request', 'requestId': requestId});
 
 /// Missing or unknown capabilities count as unavailable.
 Capabilities _capabilities(Object? json) => json is Map<String, Object?>

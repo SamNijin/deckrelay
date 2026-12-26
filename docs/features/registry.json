@@ -293,7 +293,7 @@
       "id": "F-018",
       "title": "Desktop operator management",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "implemented",
       "path": "F-018-operator-mode.md",
       "tests": [
         "TC-F-018-01",

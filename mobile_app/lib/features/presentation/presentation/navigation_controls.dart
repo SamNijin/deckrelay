@@ -102,42 +102,62 @@ class NavigationControls extends ConsumerWidget {
   }
 }
 
-/// Takes the place of the buttons, so a viewer does not wonder why they are off. Its height is
-/// limited, because enlarged text must not push the slide or the notes away.
-class _ViewerHint extends StatelessWidget {
+/// Takes the place of the buttons, so a viewer does not wonder why they are off. The text has a
+/// limited height, because enlarged text must not push the slide or the notes away.
+class _ViewerHint extends ConsumerWidget {
   const _ViewerHint();
 
-  static const _maxHeight = 112.0;
+  static const _maxTextHeight = 88.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = ref.watch(sessionProvider);
     final theme = Theme.of(context).textTheme;
-    return Center(
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxHeight: _maxHeight),
-        child: SingleChildScrollView(
-          child: Semantics(
-            liveRegion: true,
-            child: Column(
-              children: [
-                Text(
-                  'Viewing only',
-                  textAlign: TextAlign.center,
-                  style: theme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+    final number = view.state?.deviceNumber;
+    final asked = view.state?.controlRequested ?? false;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: _maxTextHeight),
+          child: SingleChildScrollView(
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                children: [
+                  Text(
+                    'Viewing only',
+                    textAlign: TextAlign.center,
+                    style: theme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
-                ),
-                Text(
-                  'Another device controls the slideshow.',
-                  textAlign: TextAlign.center,
-                  style: theme.bodyMedium,
-                ),
-              ],
+                  Text(
+                    '${number == null ? '' : 'This is device $number. '}'
+                    'Another device controls the slideshow.',
+                    textAlign: TextAlign.center,
+                    style: theme.bodyMedium,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
-      ),
+        const SizedBox(height: 4),
+        SizedBox(
+          height: minTouchTarget,
+          child: OutlinedButton(
+            onPressed: view.canAskForControl
+                ? ref.read(sessionProvider.notifier).askForControl
+                : null,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(asked ? 'Asked for control' : 'Ask for control'),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

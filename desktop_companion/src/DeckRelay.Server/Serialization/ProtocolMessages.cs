@@ -60,7 +60,9 @@ public sealed record SessionStateDto(
     CapabilitiesDto Capabilities,
     bool SpeakerNotesEnabled,
     bool BlackedOut,
-    string Role)
+    string Role,
+    int DeviceNumber,
+    bool ControlRequested)
 {
     /// <summary>
     /// State as one client may use it. Capabilities exclude what its role forbids, so apps that do
@@ -90,7 +92,9 @@ public sealed record SessionStateDto(
             snapshot.Capabilities.Blackout && access.CanControl),
         snapshot.SpeakerNotesEnabled && access.CanReadNotes,
         snapshot.IsBlackedOut,
-        Protocol.Wire(access.Role));
+        Protocol.Wire(access.Role),
+        access.Number,
+        access.ControlRequested);
 }
 
 public sealed record SessionStateEvent(string Type, SessionStateDto State)
@@ -180,6 +184,28 @@ public static class CommandParser
             // ArgumentException covers duplicate property names.
             return false;
         }
+    }
+
+    /// <summary>Recognizes a viewer's request for control, which needs no session or revision.</summary>
+    public static bool TryParseControlRequest(ReadOnlySpan<byte> message, out string requestId)
+    {
+        requestId = "";
+        try
+        {
+            if (JsonNode.Parse(message) is JsonObject body
+                && Text(body, "type") == "control_request"
+                && Text(body, "requestId") is { } id)
+            {
+                requestId = id;
+                return true;
+            }
+        }
+        catch (Exception exception) when (exception is JsonException or ArgumentException)
+        {
+            // Not a request; the command parser decides how to answer.
+        }
+
+        return false;
     }
 
     private static string? Text(JsonObject body, string name) =>

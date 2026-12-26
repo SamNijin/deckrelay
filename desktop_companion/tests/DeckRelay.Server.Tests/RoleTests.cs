@@ -64,22 +64,52 @@ public class RoleTests
     }
 
     [Fact]
-    public async Task Revoking_one_device_leaves_the_other_connected()
+    public async Task TC_F_018_02_Operator_revokes_one_device_and_every_request_of_it_fails()
     {
         await using var fixture = await HostFixture.StartPresentingAsync();
         var token = await fixture.PairAnotherAsync();
         using var first = await fixture.ConnectAsync();
         using var second = await fixture.ConnectAsync(token);
         await second.WaitForSlideAsync("slide-1");
+        await first.WaitForSlideAsync("slide-1");
+        var access = fixture.Host.Coordinator.Access;
+        Assert.All(access.Clients, client => Assert.True(client.IsConnected));
 
-        fixture.Host.Pairing.Revoke(fixture.Host.Coordinator.Access.Clients[1].ClientId);
+        fixture.Host.Pairing.Revoke(access.Clients[1].ClientId);
         await second.WaitForCloseAsync();
         Assert.Equal(4401, second.CloseCode);
-        using var refused = await fixture.GetAsync("/api/v1/session", token);
-        Assert.Equal(HttpStatusCode.Unauthorized, refused.StatusCode);
+        foreach (var path in new[]
+        {
+            "/api/v1/session",
+            $"{fixture.SessionPath}/slides",
+            $"{fixture.SessionPath}/slides/slide-1/image?rev=1",
+            $"{fixture.SessionPath}/slides/slide-1/notes?rev=1",
+        })
+        {
+            using var refused = await fixture.GetAsync(path, token);
+            Assert.Equal((path, HttpStatusCode.Unauthorized), (path, refused.StatusCode));
+        }
 
+        await Assert.ThrowsAsync<UpgradeRefusedException>(() => fixture.ConnectAsync(token));
         await first.SendCommandAsync("go", fixture.Snapshot, "next");
         Assert.True((bool)(await first.WaitForAckAsync("go"))["ok"]!);
+    }
+
+    [Fact]
+    public async Task A_request_for_control_reaches_the_operator_and_grants_nothing()
+    {
+        await using var fixture = await HostFixture.StartPresentingAsync();
+        var token = await fixture.PairAnotherAsync();
+        using var viewer = await fixture.ConnectAsync(token);
+        await viewer.WaitForSlideAsync("slide-1");
+        await viewer.SendTextAsync("{\"type\":\"control_request\",\"requestId\":\"ask\"}");
+        var asked = await viewer.WaitForAsync(message => (bool?)message["state"]?["controlRequested"] == true);
+        Assert.Equal(("viewer", 2), (Role(asked["state"]), (int)asked["state"]!["deviceNumber"]!));
+        Assert.True((bool)(await viewer.WaitForAckAsync("ask"))["ok"]!);
+        Assert.True(fixture.Host.Coordinator.Access.Clients[1].ControlRequested);
+
+        await viewer.SendCommandAsync("try", fixture.Snapshot, "next");
+        Assert.Equal("forbidden", (string?)(await viewer.WaitForAckAsync("try"))["error"]!["code"]);
     }
 
     private static string? Role(JsonNode? state) => (string?)state?["role"];

@@ -5,6 +5,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Session;
+using DeckRelay.Desktop.Devices;
 using DeckRelay.Server;
 using DeckRelay.Server.Serialization;
 
@@ -12,7 +13,7 @@ namespace DeckRelay.Desktop.ViewModels;
 
 /// <summary>
 /// Operator window state. Free of WPF types so it can be tested anywhere; host events arrive on
-/// other threads and are forwarded through <c>post</c>.
+/// other threads and are forwarded through <c>post</c>. <c>confirm</c> asks the operator a question.
 /// </summary>
 public sealed class MainViewModel : INotifyPropertyChanged
 {
@@ -23,16 +24,17 @@ public sealed class MainViewModel : INotifyPropertyChanged
     private readonly TimeProvider _time;
     private readonly Func<IReadOnlyList<LanAddress>> _discover;
     private QrPayload? _offer;
-    private int _clientCount;
 
     public MainViewModel(
         CompanionHost host,
         Action<Action> post,
+        Func<string, bool> confirm,
         TimeProvider? time = null,
         Func<IReadOnlyList<LanAddress>>? discover = null)
     {
         _host = host;
         _post = post;
+        Devices = new DevicesViewModel(host, confirm, AddLog);
         _time = time ?? TimeProvider.System;
         _discover = discover ?? LanAddresses.Discover;
         Start = new RelayCommand(StartAsync, () => !IsRunning && SelectedAddress is not null);
@@ -60,6 +62,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
     public RelayCommand Rescan { get; }
 
     public RelayCommand RefreshAddresses { get; }
+
+    public DevicesViewModel Devices { get; }
 
     public ObservableCollection<LanAddress> Addresses { get; } = [];
 
@@ -101,7 +105,8 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public string Connection => !IsRunning ? "Connection is off."
         : Clients is not { Count: > 0 } clients ? "Ready to pair."
-        : $"Presenter: {clients.FirstOrDefault(client => client.CanControl)?.Name ?? "none"}. Viewers: {clients.Count(client => !client.CanControl)}.";
+        : clients.FirstOrDefault(client => client.CanControl) is { } presenter ? $"Device {presenter.Number} is the presenter."
+        : "No device has control. Give it to one of the devices below.";
 
     /// <summary>Setting this asks the host; the displayed value always comes from its confirmed state.</summary>
     public bool NotesShared
@@ -174,25 +179,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     private void RevokeEveryone()
     {
-        _offer = null;
-        _host.Pairing.RevokeAll();
+        if (Devices.ConfirmRevokeAll())
+        {
+            _offer = null;
+            _host.Pairing.RevokeAll();
+        }
     }
 
     private void OnClientsChanged()
     {
-        var count = Clients.Count;
-        if (count > _clientCount)
+        if (Devices.Refresh())
         {
             // Pairing used the code up.
             _offer = null;
-            AddLog("Device paired.");
-        }
-        else if (count < _clientCount)
-        {
-            AddLog("Device access ended.");
         }
 
-        _clientCount = count;
         NotifyAll();
     }
 

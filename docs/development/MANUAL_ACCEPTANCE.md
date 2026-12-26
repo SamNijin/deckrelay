@@ -37,7 +37,8 @@ These do not block V1.0, unless V1.0 is released from code that already contains
 | Test ID | Steps | Expected |
 |---|---|---|
 | TC-F-016-03 | Black out from the phone, then show the slide. Repeat with the B key on the PC. Change the slide with the PC keyboard while the screen is black. | The projector and the phone always agree. The slide is the same after resuming, and the phone's slide buttons are off while the screen is black. |
-| TC-F-017-03 | Pair two phones. Give control to the second one, also while one of them has no Wi-Fi. Then revoke one phone. Needs the window controls from F-018. | Only the presenter can change slides, both phones show their role after reconnecting, and the revoked phone returns to pairing while the other stays connected. |
+| TC-F-017-03 | Pair two phones. Give control to the second one, also while one of them has no Wi-Fi. Then revoke one phone. | Only the presenter can change slides, both phones show their role after reconnecting, and the revoked phone returns to pairing while the other stays connected. |
+| TC-F-018-03 | In the companion window, pair two phones. Ask for control on the viewer, dismiss it, ask again and give control. Allow and withdraw notes. Revoke one phone, then all. Use only the keyboard once, and Narrator once. | The list always matches the phones. Transfer and revoke ask first, and No changes nothing. The activity list shows device numbers and no names. |
 
 ## Also confirm
 

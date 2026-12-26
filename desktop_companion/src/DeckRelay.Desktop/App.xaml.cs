@@ -17,7 +17,7 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
         _host = new CompanionHost(e.Args.Contains("--mock") ? CreateMock() : new PowerPointAdapter());
-        var viewModel = new MainViewModel(_host, action => Dispatcher.InvokeAsync(action));
+        var viewModel = new MainViewModel(_host, action => Dispatcher.InvokeAsync(action), Confirm);
         MainWindow = new MainWindow(viewModel);
         MainWindow.Show();
         await _host.InitializeAsync(CancellationToken.None);
@@ -33,6 +33,9 @@ public partial class App : System.Windows.Application
 
         base.OnExit(e);
     }
+
+    private static bool Confirm(string question) => System.Windows.MessageBox.Show(
+        question, "DeckRelay", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) == MessageBoxResult.Yes;
 
     private static MockPresentationAdapter CreateMock()
     {
