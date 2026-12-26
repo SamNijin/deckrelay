@@ -32,12 +32,12 @@ Results record actual runs only; anything not executed stays **Not run**.
 
 | Test ID | Level | Acceptance criterion | Result |
 |---|---|---|---|
-| TC-F-003-01 | unit | QR parser rejects malformed, expired, wrong scheme/host and certificate mismatch. | Not run |
+| TC-F-003-01 | unit | QR parser rejects malformed, expired, wrong scheme/host and certificate mismatch. | Passed |
 | TC-F-003-02 | integration | Unauthorized REST/image/notes/WS calls fail; expiry/reuse/revoke invalidates sockets. | Passed |
 | TC-F-003-03 | manual | Real Android securely pairs on trusted LAN; wrong pin fails closed. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Server/Security`; mobile pairing pending.
-- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `dotnet test tests/DeckRelay.Server.Tests` (`PairingTests`): passed over real loopback TLS.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Server/Security`, `mobile_app/lib/core/{security,network}`, `mobile_app/lib/features/connection`; PR pending.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET SDK 10.0.405 `PairingTests` over loopback TLS, and Flutter 3.44.6 `flutter test test/core`: passed. TC-F-003-03 needs a real phone on a LAN.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

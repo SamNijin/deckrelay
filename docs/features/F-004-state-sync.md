@@ -32,12 +32,12 @@ Results record actual runs only; anything not executed stays **Not run**.
 
 | Test ID | Level | Acceptance criterion | Result |
 |---|---|---|---|
-| TC-F-004-01 | unit | Reducer accepts newest revision and both ack/state arrival orders without false confirmation. | Not run |
+| TC-F-004-01 | unit | Reducer accepts newest revision and both ack/state arrival orders without false confirmation. | Passed |
 | TC-F-004-02 | integration | WS broadcasts actual fake-host changed state, denies stale commands and duplicate IDs. | Passed |
 | TC-F-004-03 | manual | PC keyboard/clicker changes appear on phone within target on real PowerPoint. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Session`, `desktop_companion/src/DeckRelay.Server/WebSockets`; mobile reducer pending.
-- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `dotnet test tests/DeckRelay.Server.Tests` (`SessionSocketTests`): passed with the synthetic adapter.
+- Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Session`, `desktop_companion/src/DeckRelay.Server/WebSockets`, `mobile_app/lib/features/session`; PR pending.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET `SessionSocketTests` and Flutter 3.44.6 `test/features/session_domain_test.dart`: passed. TC-F-004-03 needs PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

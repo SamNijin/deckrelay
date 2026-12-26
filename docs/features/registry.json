@@ -138,7 +138,7 @@
       "id": "F-009",
       "title": "Presentation elapsed timer and countdown",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-009-presentation-timer.md",
       "tests": [
         "TC-F-009-01",
@@ -174,7 +174,7 @@
       "id": "F-011",
       "title": "Reconnect, offline and error recovery",
       "release": "V1.0",
-      "status": "planned",
+      "status": "in_progress",
       "path": "F-011-reconnect-recovery.md",
       "tests": [
         "TC-F-011-01",
