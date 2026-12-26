@@ -83,10 +83,10 @@ The desktop app provides a mock adapter for development without Office; mock sta
 
 ## Engineering workflow (required for all contributors and coding agents)
 
-- Before coding: open/claim an issue, read the relevant F-NNN feature doc, approve scope and tests, create a short-lived branch from protected main (e.g., feat/F-003-qr-pairing). No permanent develop branch or nested Git.
+- Before coding: open/claim an issue, read the relevant F-NNN feature doc, approve scope and tests, create a short-lived branch from `develop` (e.g., feat/F-003-qr-pairing). No nested Git. See the [branching strategy](docs/development/BRANCHING_STRATEGY.md).
 - While coding: keep feature domain/data/application/presentation boundaries in Flutter; keep Core independent and COM/WPF/server in separate .NET projects. See [modular architecture](docs/architecture/MODULAR_ARCHITECTURE.md). Use ADRs for contract or architectural changes.
 - Every feature and fix updates the corresponding docs, registry/index, test evidence and changelog in the same PR. Use test IDs TC-F-NNN-NN and document actual result, environment and PR. A bug must have accepted issue, BUG-NNNN document, reproduce, confirmed cause, verified solution, regression and fix/release evidence; private vulnerabilities stay private.
-- Run python3 scripts/check-docs.py before opening PR; The [CI workflows](.github/workflows/README.md) run it together with the mobile, desktop and end-to-end tests. Require PR review and passing check(s); squash merge, delete feature branch. Tag verified releases only with maintainer approval.
+- Run python3 scripts/check-docs.py before opening PR; The [CI workflows](.github/workflows/README.md) run it together with the mobile, desktop and end-to-end tests. Require PR review and passing check(s); merge into `develop` with a merge commit. The owner merges `develop` into `main`. Tag verified releases only with maintainer approval.
 - Feature documents record only checks that were actually run. The [manual acceptance plan](docs/development/MANUAL_ACCEPTANCE.md) lists what still needs real hardware.
 
 ## Expected user flow (V1.0)
