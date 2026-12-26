@@ -1,0 +1,181 @@
+@Tags(['e2e'])
+library;
+
+import 'dart:convert';
+
+import 'package:deckrelay/app/composition/ports.dart';
+import 'package:deckrelay/features/connection/application/connection_controller.dart';
+import 'package:deckrelay/features/notes/application/notes_controller.dart';
+import 'package:deckrelay/features/notes/domain/notes_view.dart';
+import 'package:deckrelay/features/preview/application/preview_providers.dart';
+import 'package:deckrelay/features/session/application/session_controller.dart';
+import 'package:deckrelay/features/session/domain/session_state.dart';
+import 'package:deckrelay/features/session/domain/session_view.dart';
+import 'package:deckrelay/features/timer/application/timer_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../support/harness.dart';
+import 'dev_host.dart';
+
+/// The app's real networking and state against the real .NET server over TLS. Only the slides, the
+/// secure storage and the camera are replaced.
+void main() {
+  if (devHostPath == null) {
+    test('needs $devHostVariable', () {}, skip: 'Set $devHostVariable.');
+    return;
+  }
+
+  late DevHost host;
+  late MemoryCredentialStore credentials;
+  late ProviderContainer phone;
+
+  setUp(() async {
+    host = await DevHost.start();
+    credentials = MemoryCredentialStore();
+    phone = ProviderContainer(
+      overrides: [
+        credentialStoreProvider.overrideWithValue(credentials),
+        settingsStoreProvider.overrideWithValue(MemorySettingsStore()),
+        allowLoopbackHostProvider.overrideWithValue(true),
+      ],
+    );
+    phone
+      ..listen(sessionProvider, (_, _) {})
+      ..listen(notesProvider, (_, _) {})
+      ..listen(previewCacheProvider, (_, _) {});
+    await phone.read(connectionProvider.future);
+  });
+
+  tearDown(() async {
+    phone.dispose();
+    await host.stop();
+  });
+
+  Future<void> until(bool Function() condition, String description) async {
+    final limit = DateTime.now().add(const Duration(seconds: 10));
+    while (!condition()) {
+      if (DateTime.now().isAfter(limit)) {
+        fail('Timed out: $description');
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+  }
+
+  SessionView view() => phone.read(sessionProvider);
+  Future<void> onSlide(String id) =>
+      until(() => view().isLive && view().state?.currentSlideId == id, id);
+  Future<void> pair() =>
+      phone.read(connectionProvider.notifier).pairWithQr(host.qrText);
+
+  test('TC-F-012-02 pairing, state, navigation, previews and notes', () async {
+    await pair();
+    await until(() => view().isLive, 'live');
+    expect(view().state!.status, SessionStatus.waiting);
+
+    await host.run('show 3');
+    await onSlide('slide-3');
+    expect(view().state!.presentationName, startsWith('[MOCK]'));
+    expect(phone.read(timerProvider)!.sinceAttachment, isFalse);
+
+    // Slide 4 is hidden.
+    final session = phone.read(sessionProvider.notifier);
+    expect(await session.navigate(NavigationAction.next), isTrue);
+    expect(view().state!.currentDeckIndex, 5);
+    expect(
+      await session.navigate(NavigationAction.gotoSlide, slideId: 'slide-12'),
+      isTrue,
+    );
+    expect(view().state!.currentDeckIndex, 12);
+
+    final slides = await phone.read(slideListProvider.future);
+    expect(slides, hasLength(18));
+    final image = await phone.read(
+      previewProvider((
+        sessionId: view().state!.sessionId!,
+        deckRevision: view().state!.deckRevision,
+        slideId: 'slide-12',
+      )).future,
+    );
+    expect(image.sublist(1, 4), utf8.encode('PNG'));
+
+    expect(phone.read(notesProvider).status, NotesStatus.disabled);
+    await host.run('notes on');
+    await until(
+      () => phone.read(notesProvider).text.contains('slide 12'),
+      'notes',
+    );
+    await host.run('notes off');
+    await until(
+      () => phone.read(notesProvider).status == NotesStatus.disabled,
+      'notes cleared',
+    );
+  });
+
+  test('TC-F-004-02 changes on the computer reach the phone', () async {
+    await host.run('show');
+    await pair();
+    await onSlide('slide-1');
+    final watch = Stopwatch()..start();
+    await host.run('goto 9');
+    await onSlide('slide-9');
+    expect(watch.elapsed, lessThan(const Duration(seconds: 1)));
+
+    await host.run('goto 11');
+    await until(
+      () => view().state!.status == SessionStatus.unsupported,
+      'hidden slide',
+    );
+    expect(view().state!.reason, 'current_slide_hidden');
+    await host.run('end');
+    await until(
+      () => view().state!.status == SessionStatus.waiting,
+      'show ended',
+    );
+  });
+
+  test('TC-F-011-02 reconnects to the current slide', () async {
+    await host.run('show');
+    await pair();
+    await onSlide('slide-1');
+    // A second connection with the same credential replaces the first one.
+    final transport = phone.read(transportFactoryProvider)(credentials.value!);
+    final other = await transport.connect();
+    await other.messages.first;
+    await until(() => view().link == LinkStatus.replaced, 'replaced');
+    await host.run('goto 7');
+    phone.read(sessionProvider.notifier).reconnect();
+    await onSlide('slide-7');
+    transport.close();
+  });
+
+  test('TC-F-003-02 revocation ends access at once', () async {
+    await pair();
+    await until(() => view().isLive, 'live');
+    await host.run('revoke');
+    await until(
+      () => phone.read(connectionProvider).value!.credential == null,
+      'credential removed',
+    );
+    expect(credentials.value, isNull);
+    await host.run('pair');
+    await pair();
+    await until(() => view().isLive, 'paired again');
+  });
+
+  test('TC-F-003-01 a wrong fingerprint never reaches the host', () async {
+    final offer = jsonDecode(host.qrText) as Map<String, Object?>;
+    final real = offer['certSha256']! as String;
+    offer['certSha256'] =
+        (real.startsWith('0') ? '1' : '0') + real.substring(1);
+    final connection = phone.read(connectionProvider.notifier);
+    await connection.pairWithQr(jsonEncode(offer));
+    expect(
+      phone.read(connectionProvider).value!.notice,
+      contains('could not prove its identity'),
+    );
+    // The single-use code is untouched, so the correct payload still works.
+    await pair();
+    await until(() => view().isLive, 'live');
+  });
+}

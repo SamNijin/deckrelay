@@ -26,3 +26,41 @@ jobs:
         run: flutter analyze
       - name: Test
         run: flutter test
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      # Signed with a throwaway debug key: for testing a pull request, not for distribution.
+      - name: Build test APK
+        run: flutter build apk --release
+      - name: Check permissions and components
+        run: python3 ../scripts/check-apk.py build/app/outputs/flutter-apk/app-release.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: deckrelay-android-debug-signed
+          path: mobile_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+
+  # The app's real networking against the real server over TLS, with synthetic slides.
+  deckrelay-end-to-end:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: desktop_companion/global.json
+      - uses: ./.github/actions/setup-flutter
+      - name: Build development host
+        working-directory: desktop_companion
+        run: dotnet build src/DeckRelay.DevHost -c Release -o "$RUNNER_TEMP/devhost"
+      - name: Run end-to-end tests
+        working-directory: mobile_app
+        env:
+          DECKRELAY_DEV_HOST: ${{ runner.temp }}/devhost/DeckRelay.DevHost.dll
+        run: |
+          test -f "$DECKRELAY_DEV_HOST"
+          flutter test test/e2e

@@ -1,7 +1,7 @@
 # F-008 — Speaker notes and privacy
 
 - Release: V1.0
-- Status: in_progress
+- Status: implemented
 - Depends on: [F-002](F-002-powerpoint-session.md), [F-003](F-003-secure-pairing.md), [F-004](F-004-state-sync.md)
 - Issue / PR: not assigned (create on GitHub before implementation)
 - Source of truth: [technical specification](../technical-spec.md), [roadmap](../../ROADMAP.md), [documentation workflow](../development/DOCUMENTATION_WORKFLOW.md).
@@ -39,6 +39,6 @@ Results record actual runs only; anything not executed stays **Not run**.
 
 ## Implementation and test evidence
 - Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/Notes`, `desktop_companion/src/DeckRelay.PowerPoint/Notes`, `mobile_app/lib/features/notes`; PR pending.
-- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET `ContentServiceTests`, `ContentEndpointTests` and Flutter 3.44.6 `test/features/session_controller_test.dart`: passed with synthetic notes. TC-F-008-03 needs PowerPoint.
+- Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. .NET SDK 10.0.405 `ContentServiceTests`, `ContentEndpointTests`; Flutter 3.44.6 `session_controller_test.dart` and the end-to-end test: passed with synthetic notes. TC-F-008-03 needs PowerPoint.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.
