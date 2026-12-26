@@ -9,5 +9,6 @@ ADRs explain significant technical decisions and alternatives. These are baselin
 | [ADR-0003](ADR-0003-local-security.md) | Local-only pinned HTTPS/WSS, notes privacy | Accepted design |
 | [ADR-0004](ADR-0004-ephemeral-host-credentials.md) | Certificates and previews live only in memory | Accepted |
 | [ADR-0005](ADR-0005-portable-dev-host.md) | Portable development host over the real server | Accepted |
+| [ADR-0006](ADR-0006-late-bound-powerpoint.md) | Late-bound PowerPoint automation | Accepted; real PowerPoint unverified |
 
 Use [ADR template](../../templates/ADR_TEMPLATE.md) for any change to contract, platform, security, roles, architecture or dependencies. Do not rewrite an obsolete accepted ADR silently; supersede it with rationale and migration.

@@ -1,0 +1,37 @@
+# Manual acceptance plan for V1.0
+
+These checks need real hardware and block the V1.0 release. **None has been run yet.** Use synthetic slides and notes only.
+
+## Setup
+
+- Windows 10 or 11 with desktop PowerPoint, signed in to an interactive session.
+- An Android phone on the same private Wi-Fi or hotspot.
+- **Deck A:** 20 slides, 16:9. Hide slides 4 and 11. Leave the notes of slide 2 blank and give every other slide two paragraphs of notes.
+- **Deck B:** 5 slides, 4:3.
+
+Record the Windows, Office, Android and device versions, the commit, the date and the result of each check in the matching feature document.
+
+## Checks
+
+| Test ID | Steps | Expected |
+|---|---|---|
+| TC-F-001-03 | Open PowerPoint. Start and stop the connection, then close DeckRelay. | PowerPoint stays open with the deck unchanged and no save prompt. |
+| TC-F-002-03 | Start Deck A from slide 7. Use the keyboard to move. End the show and start Deck B. | The companion shows each real slide and a new session for Deck B. |
+| TC-F-002-03 | Start a custom show, then a slide range, then two shows at once. Move onto a hidden slide. | Each case is explained and the phone controls are disabled. |
+| TC-F-003-03 | Pair by QR. Restart the connection and reuse the old credential. Pair manually with one changed fingerprint character. | The first pairing works. The old credential and the wrong fingerprint are refused. |
+| TC-F-004-03 | Change slides with the PC keyboard and a USB clicker. | The phone follows within one second. |
+| TC-F-005-03 | Compare previews of both decks. Turn Wi-Fi off during a load. | The aspect ratio is right, and navigation works again after the reconnect. |
+| TC-F-006-03 | Tap Next through the whole deck, then Previous back to the start. | Hidden slides are skipped, and the last slide does not end the show. |
+| TC-F-007-03 | Jump from slide 3 to slide 12. | PowerPoint shows original slide 12. |
+| TC-F-008-03 | Share notes. Visit slides 1, 2 and 5. Turn sharing off. | The right notes, then an empty state, then nothing. The deck is not marked as changed. |
+| TC-F-009-03 | Leave the phone locked for three minutes, then unlock it. Start a new show. | Elapsed time matches the computer, then restarts. |
+| TC-F-010-03 | Use all three modes on a phone and a tablet with TalkBack. | Every control is announced and usable. |
+| TC-F-011-03 | Turn Wi-Fi off, change slides on the PC, turn Wi-Fi on. | The phone shows the stale state, then the actual current slide. No command is replayed. |
+| TC-F-012-03 | Run `DeckRelay.exe --mock` on a PC without Office. | The window and the phone both show that the content is synthetic. |
+| TC-F-013-03 | Rotate the phone, set the largest font size, and use TalkBack. | No clipped controls, and state is announced without relying on color. |
+
+## Also confirm
+
+- Closing PowerPoint during a show ends its process in Task Manager while DeckRelay keeps running.
+- Opening a modal dialog in PowerPoint shows the busy state and recovers.
+- Windows asks for firewall access on the first Start. Allow private networks only.

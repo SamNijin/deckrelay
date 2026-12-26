@@ -10,7 +10,7 @@ Start with the [technical PDF](DeckRelay_Technical_and_Engineering_Specification
 - [Modular architecture](architecture/MODULAR_ARCHITECTURE.md), [architecture decisions](architecture/adr/README.md).
 - [Branching and release strategy](development/BRANCHING_STRATEGY.md).
 - [Documentation-first workflow](development/DOCUMENTATION_WORKFLOW.md).
-- [Testing and release policy](development/TESTING_AND_RELEASE.md).
+- [Testing and release policy](development/TESTING_AND_RELEASE.md) and the [manual acceptance plan](development/MANUAL_ACCEPTANCE.md).
 
 ## Defects and contributions
 - [Bug register and solutions](bugs/README.md), [troubleshooting](troubleshooting.md).
