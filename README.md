@@ -7,18 +7,21 @@ Control a PowerPoint slideshow from your Android phone over your own Wi-Fi. No a
 [![Documentation](https://github.com/SamNijin/deckrelay/actions/workflows/docs-check.yml/badge.svg?branch=main)](https://github.com/SamNijin/deckrelay/actions/workflows/docs-check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **V1.0 is in development and has not been released.** The code for all V1.0 features is written and passes its automated tests with synthetic slides. It **has not been tested with real PowerPoint or on a physical phone**, so do not rely on it for a real presentation yet.
+> **DeckRelay has not been released yet.** The first release, V1.1.0, will contain everything planned for V1.0 and V1.1. The code is written and passes its automated tests with synthetic slides. It **has not been tested with real PowerPoint or on a physical phone**, so do not rely on it for a real presentation yet.
 
 ## Features
 
 - **See your slides:** current, previous and next slide as still images.
 - **Move through the show:** Next, Previous, or jump to any visible slide. The phone always follows the real slideshow, including changes made on the computer.
 - **Read your notes:** speaker notes appear only after you allow them on the computer, separately for each slideshow.
-- **Keep time:** elapsed time and an optional countdown.
+- **Keep time:** elapsed time, an optional countdown, and a timer shared by all phones.
 - **Choose a layout:** presenter, clicker with large buttons, or teleprompter.
+- **Black out the screen** and return to the same slide.
+- **Use several phones:** up to eight can connect. One controls the show and the others watch. You choose which one on the computer.
+- **Point and draw on the slide** by touch. Drawings are temporary and never change your file. With PowerPoint both are off by default, until they are tested with a real slideshow. Turn them on with `DeckRelay.exe --pointer --drawing`.
 - **Recover from Wi-Fi loss:** the phone reconnects and shows the actual slide before the buttons work again.
 
-Animations and video are not shown on the phone. V1.0 supports one phone at a time.
+Animations and video are not shown on the phone.
 
 ## How it works
 
@@ -30,7 +33,7 @@ Android phone  <-- encrypted, local network only -->  Windows companion  <-->  P
 2. Scan its QR code with the phone. The code works once and expires after two minutes.
 3. Start your slideshow in PowerPoint and control it from the phone.
 
-The QR code tells the phone exactly which computer to trust. You can revoke the phone at any time. Notes and slide images are never saved on the phone. The [security policy](SECURITY.md) has the details.
+The QR code tells the phone exactly which computer to trust. You can revoke access at any time. Notes and slide images are never saved on the phone. The [security policy](SECURITY.md) has the details.
 
 ## Requirements
 
@@ -84,8 +87,8 @@ On Windows, `.\scripts\build-all.ps1` checks and packages both. The [desktop](de
 
 | Version | Plan | State |
 |---|---|---|
-| V1.0 | Everything listed above | Code complete; [real-device tests](docs/development/MANUAL_ACCEPTANCE.md) open |
-| V1.1 | Laser pointer, annotations, blackout, several devices with roles | Not started |
+| V1.0 | Slides, navigation, notes, timer, layouts, secure pairing | Code complete; ships as part of V1.1.0 |
+| V1.1 | Blackout, several devices with roles, shared timer, laser pointer, annotations | Code complete; [real-device tests](docs/development/MANUAL_ACCEPTANCE.md) open for both |
 | V1.2 | Custom layouts, gestures, iOS and tablets, browser remote | Not started |
 | V2.0 | LibreOffice, Keynote and Google Slides | Exploration |
 

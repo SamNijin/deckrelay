@@ -7,6 +7,7 @@ internal static class StatusText
 {
     public static string Describe(SessionSnapshot snapshot) => snapshot.Status switch
     {
+        SessionStatus.Presenting when snapshot.IsBlackedOut => "Presenting. The screen is black.",
         SessionStatus.Presenting => "Presenting",
         SessionStatus.Waiting => "Waiting for a slideshow. Start one in PowerPoint with F5.",
         SessionStatus.Unsupported => snapshot.Reason switch

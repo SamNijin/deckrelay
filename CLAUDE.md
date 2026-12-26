@@ -23,7 +23,7 @@ Implement DeckRelay V1.0 as a public, local-first, open-source PowerPoint contro
 
 Implement in the order specified in README/spec section 13: contract and capability models, genuine native PowerPoint COM adapter on Windows (STA/message loop), mock adapter, secure HTTPS/WSS host, Flutter UI and state, tests/integration, packaging and community documentation. The V1.0 app includes current/previous/upcoming static previews, Next/Previous/jump, physical-PC synchronization, notes opt-in, elapsed/countdown timer, presenter/clicker/teleprompter modes, secure pairing, reconnect and error handling. Use server-confirmed state, never optimistic navigation.
 
-Do not implement V1.1+ (laser, annotations, blackout, roles/multiple clients, iOS/browser, alternate engines, streaming/voice) until V1.0 passes acceptance and owner authorizes next milestone. Keep a capability-oriented IPresentationAdapter boundary now; avoid speculative platform code.
+The owner authorized V1.1 (blackout, roles/multiple clients, operator mode, shared timer, laser, annotations) on 2026-12-26, before V1.0 acceptance. On the same day the owner decided to release V1.0 and V1.1 together as V1.1.0, only after the acceptance checks of both. Do not implement V1.2+ (iOS/browser, alternate engines, streaming/voice) until the owner authorizes it. Keep a capability-oriented IPresentationAdapter boundary now; avoid speculative platform code.
 
 ## Safety and test requirements
 

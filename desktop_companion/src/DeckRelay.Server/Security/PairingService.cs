@@ -2,6 +2,7 @@ using System.Buffers.Text;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using DeckRelay.Core.Authorization;
 
 namespace DeckRelay.Server.Security;
 
@@ -10,41 +11,29 @@ public sealed record PairingOffer(string Secret, DateTimeOffset ExpiresAt);
 internal enum PairingFailure
 {
     InvalidSecret,
-    AlreadyPaired,
+    DeviceLimit,
     Throttled,
 }
 
-internal sealed record PairingOutcome(string? AccessToken, ControllerGrant? Grant, PairingFailure? Failure);
+internal sealed record PairingOutcome(string? AccessToken, ClientGrant? Grant, PairingFailure? Failure);
 
-/// <summary>Single-use pairing secrets and the one controller credential they buy.</summary>
-public sealed class PairingService(TimeProvider time)
+/// <summary>Single-use pairing secrets and the client credentials they buy.</summary>
+public sealed class PairingService(TimeProvider time, AccessRegister access)
 {
     public static readonly TimeSpan OfferLifetime = TimeSpan.FromSeconds(120);
     public static readonly TimeSpan GrantLifetime = TimeSpan.FromHours(8);
+
+    public const int MaxClients = 8;
 
     private const int MaxFailures = 5;
     private const int MaxTrackedAddresses = 256;
     private static readonly TimeSpan FailureWindow = TimeSpan.FromMinutes(1);
 
     private readonly Lock _lock = new();
+    private readonly List<ClientGrant> _grants = [];
     private readonly Dictionary<IPAddress, Queue<DateTimeOffset>> _failures = [];
     private byte[]? _offerHash;
     private DateTimeOffset _offerExpiresAt;
-    private ControllerGrant? _grant;
-
-    /// <summary>Raised after a controller pairs or is revoked.</summary>
-    public event Action? ControllerChanged;
-
-    public ControllerGrant? Controller
-    {
-        get
-        {
-            lock (_lock)
-            {
-                return Live(_grant);
-            }
-        }
-    }
 
     /// <summary>Replaces any earlier offer. Only the hash is retained.</summary>
     public PairingOffer CreateOffer()
@@ -58,27 +47,42 @@ public sealed class PairingService(TimeProvider time)
         }
     }
 
-    public void Revoke()
+    /// <summary>Ends one client's access at once. Does nothing when it has already ended.</summary>
+    public void Revoke(string clientId)
     {
-        ControllerGrant? ended;
+        ClientGrant? grant;
+        lock (_lock)
+        {
+            grant = _grants.Find(candidate => candidate.ClientId == clientId);
+        }
+
+        if (grant is not null)
+        {
+            End(grant);
+        }
+    }
+
+    /// <summary>Ends all access and withdraws the current offer.</summary>
+    public void RevokeAll()
+    {
+        ClientGrant[] grants;
         lock (_lock)
         {
             _offerHash = null;
-            ended = _grant;
-            _grant = null;
+            grants = [.. _grants];
         }
 
-        if (ended is not null)
+        foreach (var grant in grants)
         {
-            ended.End();
-            ControllerChanged?.Invoke();
+            End(grant);
         }
     }
 
     internal PairingOutcome Redeem(string secret, string clientName, IPAddress remote)
     {
+        EndExpired();
         string token;
-        ControllerGrant grant;
+        ClientGrant grant;
         lock (_lock)
         {
             var now = time.GetUtcNow();
@@ -93,23 +97,26 @@ public sealed class PairingService(TimeProvider time)
                 return new PairingOutcome(null, null, PairingFailure.InvalidSecret);
             }
 
-            if (Live(_grant) is not null)
+            if (_grants.Count >= MaxClients)
             {
-                return new PairingOutcome(null, null, PairingFailure.AlreadyPaired);
+                return new PairingOutcome(null, null, PairingFailure.DeviceLimit);
             }
 
             _offerHash = null;
             _failures.Remove(remote);
             token = RandomToken();
-            grant = new ControllerGrant(Hash(token), clientName, now + GrantLifetime, GrantLifetime, time);
-            _grant = grant;
+            grant = new ClientGrant(Hash(token), now + GrantLifetime, GrantLifetime, time);
+            _grants.Add(grant);
         }
 
-        ControllerChanged?.Invoke();
+        access.Add(grant.ClientId, clientName);
+
+        // Also covers a revocation that ran before the client was added: it then ends right here.
+        grant.Ended.Register(() => End(grant));
         return new PairingOutcome(token, grant, null);
     }
 
-    internal ControllerGrant? Authenticate(string? authorization)
+    internal ClientGrant? Authenticate(string? authorization)
     {
         const string Scheme = "Bearer ";
         if (authorization is null || !authorization.StartsWith(Scheme, StringComparison.OrdinalIgnoreCase))
@@ -117,15 +124,40 @@ public sealed class PairingService(TimeProvider time)
             return null;
         }
 
+        var candidate = Hash(authorization[Scheme.Length..]);
         lock (_lock)
         {
-            var grant = Live(_grant);
-            return grant is not null && Matches(grant.TokenHash, authorization[Scheme.Length..]) ? grant : null;
+            return _grants.Find(grant => IsLive(grant) && CryptographicOperations.FixedTimeEquals(grant.TokenHash, candidate));
         }
     }
 
-    private ControllerGrant? Live(ControllerGrant? grant) =>
-        grant is not null && !grant.Ended.IsCancellationRequested && time.GetUtcNow() < grant.ExpiresAt ? grant : null;
+    private bool IsLive(ClientGrant grant) => !grant.Ended.IsCancellationRequested && time.GetUtcNow() < grant.ExpiresAt;
+
+    private void EndExpired()
+    {
+        ClientGrant[] expired;
+        lock (_lock)
+        {
+            expired = [.. _grants.Where(grant => !IsLive(grant))];
+        }
+
+        foreach (var grant in expired)
+        {
+            End(grant);
+        }
+    }
+
+    /// <summary>Safe to repeat, and to run again from the grant's own cancellation.</summary>
+    private void End(ClientGrant grant)
+    {
+        lock (_lock)
+        {
+            _grants.Remove(grant);
+        }
+
+        grant.End();
+        access.Remove(grant.ClientId);
+    }
 
     private bool IsThrottled(IPAddress remote, DateTimeOffset now)
     {

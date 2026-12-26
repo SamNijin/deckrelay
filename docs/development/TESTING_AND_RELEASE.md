@@ -24,7 +24,7 @@ Mark test mapping in source or test report with TC-F-NNN-NN and BUG-NNNN. Record
 
 ## Release checklist (all incomplete today)
 
-- [ ] Every V1.0 feature doc matches actual code and required tests marked with evidence.
+- [ ] Every V1.0 and V1.1 feature doc matches actual code and required tests marked with evidence.
 - [ ] Applicable docs/Flutter/.NET/contract/mock checks on main pass.
 - [ ] Real Windows PowerPoint and Android LAN tests completed; tested platform matrix and known limitations documented.
 - [ ] No high severity unresolved issue without a documented mitigation and explicit maintainer release decision; do not ship security-critical flaws.

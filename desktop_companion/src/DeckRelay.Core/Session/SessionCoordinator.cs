@@ -1,5 +1,7 @@
 using System.Threading.Channels;
 using DeckRelay.Core.Adapters;
+using DeckRelay.Core.Annotations;
+using DeckRelay.Core.Authorization;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Timer;
 
@@ -36,6 +38,7 @@ public sealed class SessionCoordinator : IAsyncDisposable
         _options = options ?? new CoordinatorOptions();
         _history = new CommandHistory(_options.CommandHistoryCapacity);
         _adapter.Changed += OnHint;
+        Access.Changed += OnAccessChanged;
     }
 
     /// <summary>
@@ -45,6 +48,8 @@ public sealed class SessionCoordinator : IAsyncDisposable
     public event Action<SessionSnapshot>? SnapshotChanged;
 
     public SessionSnapshot Snapshot => _snapshot;
+
+    public AccessRegister Access { get; } = new();
 
     /// <summary>Reads once, then keeps the snapshot current until disposed.</summary>
     public async Task StartAsync(CancellationToken cancellationToken)
@@ -87,7 +92,26 @@ public sealed class SessionCoordinator : IAsyncDisposable
         },
         cancellationToken);
 
-    public async Task<CommandResult> ExecuteAsync(string clientId, NavigationCommand command, CancellationToken cancellationToken)
+    /// <summary>
+    /// Gives control to one client and takes it from any other. Waits for a running command, so once
+    /// this returns no command of the former presenter can reach the engine. Returns false when the
+    /// client is no longer paired.
+    /// </summary>
+    public async Task<bool> TransferControlAsync(string clientId, CancellationToken cancellationToken)
+    {
+        var transferred = false;
+        await LockedAsync(
+            _ =>
+            {
+                transferred = Access.TransferControl(clientId);
+                return Task.CompletedTask;
+            },
+            cancellationToken);
+        return transferred;
+    }
+
+    /// <summary>Runs a command of the presenter. The role is checked when its turn comes, not when it arrived.</summary>
+    public async Task<CommandResult> ExecuteAsync(string clientId, PresenterCommand command, CancellationToken cancellationToken)
     {
         CommandResult? result = null;
         await LockedAsync(
@@ -96,7 +120,9 @@ public sealed class SessionCoordinator : IAsyncDisposable
                 result = _history.Find(clientId, command);
                 if (result is null)
                 {
-                    var error = await NavigateAsync(command, token);
+                    var error = Access.Find(clientId) is { CanControl: true }
+                        ? await RunCommandAsync(clientId, command, token)
+                        : new DomainError(ErrorCode.Forbidden, "Another device controls the slideshow.");
                     result = new CommandResult(command.RequestId, _snapshot.Revision, error);
                     _history.Remember(clientId, command, result);
                 }
@@ -135,6 +161,7 @@ public sealed class SessionCoordinator : IAsyncDisposable
         }
 
         _adapter.Changed -= OnHint;
+        Access.Changed -= OnAccessChanged;
         await _stopping.CancelAsync();
         if (_loop is not null)
         {
@@ -199,22 +226,174 @@ public sealed class SessionCoordinator : IAsyncDisposable
         }
     }
 
-    private async Task<DomainError?> NavigateAsync(NavigationCommand command, CancellationToken cancellationToken)
+    private async Task<DomainError?> RunCommandAsync(
+        string clientId, PresenterCommand command, CancellationToken cancellationToken)
     {
         var snapshot = _snapshot;
-        if (Validate(snapshot, command, out var target) is { } invalid)
+        if (ValidateSession(snapshot, command) is { } invalid)
         {
             return invalid;
         }
 
-        if (target!.SlideId == snapshot.Current!.SlideId)
+        switch (command.Action)
+        {
+            case PresenterAction.Blackout or PresenterAction.Resume:
+                return await SetBlackoutAsync(snapshot, command.Action == PresenterAction.Blackout, cancellationToken);
+            case PresenterAction.TimerSet or PresenterAction.TimerPause or PresenterAction.TimerResume or PresenterAction.TimerReset:
+                ChangeTimer(command);
+                return null;
+            case PresenterAction.Draw or PresenterAction.UndoDrawing or PresenterAction.ClearDrawings:
+                return ChangeDrawings(snapshot, clientId, command);
+            default:
+                return await NavigateAsync(snapshot, command, cancellationToken);
+        }
+    }
+
+    /// <summary>Changes only the host's clock; the presentation app is not involved.</summary>
+    private void ChangeTimer(PresenterCommand command)
+    {
+        var now = _time.GetUtcNow();
+        var timer = _session!.SharedTimer;
+        timer = command.Action switch
+        {
+            PresenterAction.TimerSet => timer with { Minutes = command.Minutes },
+            PresenterAction.TimerPause => timer.Pause(now),
+            PresenterAction.TimerResume => timer.Resume(now),
+            _ => timer.Reset(now),
+        };
+        _session = _session with { SharedTimer = timer };
+        Publish(_snapshot with { SharedTimer = timer });
+    }
+
+    private DomainError? ChangeDrawings(SessionSnapshot snapshot, string clientId, PresenterCommand command)
+    {
+        if (!snapshot.Capabilities.Drawing)
+        {
+            return new DomainError(ErrorCode.UnsupportedSession, "Drawing is not available for this slideshow.");
+        }
+
+        var strokes = snapshot.Drawings?.Strokes ?? [];
+        if (command.Action == PresenterAction.Draw)
+        {
+            if (command.Stroke is not { IsValid: true } stroke)
+            {
+                return new DomainError(ErrorCode.InvalidPayload, "The drawing is not valid.");
+            }
+
+            if (snapshot.IsBlackedOut)
+            {
+                return new DomainError(ErrorCode.BlackedOut, "Show the slide again before drawing.");
+            }
+
+            if (strokes.Count >= SlideDrawings.MaxStrokes)
+            {
+                return new DomainError(ErrorCode.LimitReached, "Remove a drawing before adding another.");
+            }
+
+            strokes = [.. strokes, stroke];
+        }
+        else if (strokes.Count > 0)
+        {
+            strokes = command.Action == PresenterAction.UndoDrawing ? [.. strokes.SkipLast(1)] : [];
+        }
+
+        PublishDrawings(strokes.Count == 0 ? null : new SlideDrawings(snapshot.Current!.SlideId, clientId, strokes));
+        return null;
+    }
+
+    private void PublishDrawings(SlideDrawings? drawings)
+    {
+        _session = _session! with { Drawings = drawings };
+        Publish(_snapshot with { Drawings = drawings });
+    }
+
+    /// <summary>Removes drawings whose author lost control or the connection.</summary>
+    private void OnAccessChanged()
+    {
+        if (IsOrphaned(_snapshot.Drawings))
+        {
+            // Not awaited: a transfer raises this while it holds the gate.
+            _ = RemoveOrphanedDrawingsAsync();
+        }
+    }
+
+    private async Task RemoveOrphanedDrawingsAsync()
+    {
+        try
+        {
+            await LockedAsync(
+                _ =>
+                {
+                    if (IsOrphaned(_snapshot.Drawings))
+                    {
+                        PublishDrawings(null);
+                    }
+
+                    return Task.CompletedTask;
+                },
+                CancellationToken.None);
+        }
+        catch (OperationCanceledException)
+        {
+            // Stopping; nothing is shown any more.
+        }
+    }
+
+    private bool IsOrphaned(SlideDrawings? drawings) =>
+        drawings is not null && Access.Find(drawings.ClientId) is not { CanControl: true, IsConnected: true };
+
+    private async Task<DomainError?> NavigateAsync(
+        SessionSnapshot snapshot, PresenterCommand command, CancellationToken cancellationToken)
+    {
+        if (ValidateTarget(snapshot, command, out var target) is { } invalid)
+        {
+            return invalid;
+        }
+
+        return await ApplyAsync(
+            snapshot.SessionId!,
+            state => state.Current?.SlideId == target!.SlideId,
+            token => _adapter.NavigateAsync(_session!.ShowKey, target!.DeckIndex, token),
+            "The slide change could not be confirmed. Check the current slide.",
+            cancellationToken);
+    }
+
+    private async Task<DomainError?> SetBlackoutAsync(
+        SessionSnapshot snapshot, bool blackout, CancellationToken cancellationToken)
+    {
+        if (!snapshot.Capabilities.Blackout)
+        {
+            return new DomainError(ErrorCode.UnsupportedSession, "Blackout is not available for this slideshow.");
+        }
+
+        return await ApplyAsync(
+            snapshot.SessionId!,
+            state => state.IsBlackedOut == blackout,
+            token => _adapter.SetBlackoutAsync(_session!.ShowKey, blackout, token),
+            "The screen change could not be confirmed. Check the screen.",
+            cancellationToken);
+    }
+
+    /// <summary>
+    /// Calls the engine at most once and succeeds only when a reading shows the wanted state.
+    /// </summary>
+    private async Task<DomainError?> ApplyAsync(
+        string sessionId,
+        Func<SessionSnapshot, bool> isReached,
+        Func<CancellationToken, Task> call,
+        string unconfirmed,
+        CancellationToken cancellationToken)
+    {
+        bool IsConfirmed() => _snapshot.SessionId == sessionId && isReached(_snapshot);
+
+        if (IsConfirmed())
         {
             return null;
         }
 
         try
         {
-            await CallAsync(token => _adapter.NavigateAsync(_session!.ShowKey, target.DeckIndex, token), cancellationToken);
+            await CallAsync(call, cancellationToken);
         }
         catch (AdapterException exception) when (exception.Failure == AdapterFailure.Busy)
         {
@@ -222,21 +401,18 @@ public sealed class SessionCoordinator : IAsyncDisposable
         }
         catch (AdapterException)
         {
-            // The move may or may not have happened. Report what the engine shows now; never retry.
+            // The change may or may not have happened. Report what the engine shows now; never retry.
             await ReadAndApplyAsync(cancellationToken);
-            return IsShowing(command.SessionId, target)
-                ? null
-                : new DomainError(ErrorCode.CommandFailed, "The slide change could not be confirmed. Check the current slide.");
+            return IsConfirmed() ? null : new DomainError(ErrorCode.CommandFailed, unconfirmed);
         }
 
-        return await ConfirmAsync(command.SessionId, target, cancellationToken)
+        return await ConfirmAsync(sessionId, IsConfirmed, cancellationToken)
             ? null
-            : new DomainError(ErrorCode.CommandFailed, "The slide change could not be confirmed. Check the current slide.");
+            : new DomainError(ErrorCode.CommandFailed, unconfirmed);
     }
 
-    private static DomainError? Validate(SessionSnapshot snapshot, NavigationCommand command, out EligibleSlide? target)
+    private static DomainError? ValidateSession(SessionSnapshot snapshot, PresenterCommand command)
     {
-        target = null;
         if (snapshot.Status == SessionStatus.Unsupported)
         {
             return new DomainError(ErrorCode.UnsupportedSession, "This slideshow cannot be controlled.");
@@ -252,20 +428,28 @@ public sealed class SessionCoordinator : IAsyncDisposable
             return new DomainError(ErrorCode.StaleSession, "That slideshow session has ended.");
         }
 
-        if (snapshot.Revision != command.ExpectedRevision)
-        {
-            return new DomainError(ErrorCode.StaleRevision, "Refresh state before navigating.");
-        }
+        return snapshot.Revision == command.ExpectedRevision
+            ? null
+            : new DomainError(ErrorCode.StaleRevision, "Refresh state before navigating.");
+    }
 
+    private static DomainError? ValidateTarget(SessionSnapshot snapshot, PresenterCommand command, out EligibleSlide? target)
+    {
+        target = null;
         if (!snapshot.Capabilities.Navigate)
         {
             return new DomainError(ErrorCode.UnsupportedSession, "Navigation is not available for this slideshow.");
         }
 
+        if (snapshot.IsBlackedOut)
+        {
+            return new DomainError(ErrorCode.BlackedOut, "Show the slide again before changing it.");
+        }
+
         target = command.Action switch
         {
-            NavigationAction.Next => snapshot.Next,
-            NavigationAction.Previous => snapshot.Previous,
+            PresenterAction.Next => snapshot.Next,
+            PresenterAction.Previous => snapshot.Previous,
             _ => snapshot.Slides.Find(command.SlideId),
         };
         if (target is not null)
@@ -273,18 +457,18 @@ public sealed class SessionCoordinator : IAsyncDisposable
             return null;
         }
 
-        return command.Action == NavigationAction.GotoSlide
+        return command.Action == PresenterAction.GotoSlide
             ? new DomainError(ErrorCode.InvalidSlide, "Slide is not part of this session.")
             : new DomainError(ErrorCode.AtBoundary, "There is no further slide in that direction.");
     }
 
-    private async Task<bool> ConfirmAsync(string sessionId, EligibleSlide target, CancellationToken cancellationToken)
+    private async Task<bool> ConfirmAsync(string sessionId, Func<bool> isConfirmed, CancellationToken cancellationToken)
     {
         var started = _time.GetTimestamp();
         while (true)
         {
             await ReadAndApplyAsync(cancellationToken);
-            if (IsShowing(sessionId, target))
+            if (isConfirmed())
             {
                 return true;
             }
@@ -297,9 +481,6 @@ public sealed class SessionCoordinator : IAsyncDisposable
             await Task.Delay(_options.ConfirmationInterval, _time, cancellationToken);
         }
     }
-
-    private bool IsShowing(string sessionId, EligibleSlide target) =>
-        _snapshot.SessionId == sessionId && _snapshot.Current?.SlideId == target.SlideId;
 
     private async Task ReadAndApplyAsync(CancellationToken cancellationToken)
     {
@@ -359,6 +540,11 @@ public sealed class SessionCoordinator : IAsyncDisposable
             ? existing.WithDeck(reading)
             : ActiveSession.Begin(reading, CreateAnchor());
 
+        if (_session.Drawings is { } drawings && drawings.SlideId != reading.CurrentSlideId)
+        {
+            _session = _session with { Drawings = null };
+        }
+
         var current = _session.Slides.Find(reading.CurrentSlideId);
         if (current is null)
         {
@@ -375,7 +561,11 @@ public sealed class SessionCoordinator : IAsyncDisposable
             PresentationName = reading.PresentationName,
             Slides = _session.Slides,
             Current = current,
+            IsBlackedOut = reading.IsBlackedOut,
+            SlideArea = reading.SlideArea,
+            Drawings = _session.Drawings,
             Timer = _session.Timer,
+            SharedTimer = _session.SharedTimer,
             Capabilities = reading.Capabilities,
             SpeakerNotesEnabled = _session.NotesShared && reading.Capabilities.SpeakerNotes,
         });

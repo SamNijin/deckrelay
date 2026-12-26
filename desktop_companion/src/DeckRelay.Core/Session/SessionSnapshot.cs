@@ -1,4 +1,5 @@
 using DeckRelay.Core.Adapters;
+using DeckRelay.Core.Annotations;
 using DeckRelay.Core.Navigation;
 using DeckRelay.Core.Timer;
 
@@ -36,7 +37,17 @@ public sealed record SessionSnapshot
 
     public EligibleSlide? Next => Current is null ? null : Slides.After(Current);
 
+    public bool IsBlackedOut { get; init; }
+
+    /// <summary>Null when nothing is drawn on the current slide.</summary>
+    public SlideDrawings? Drawings { get; init; }
+
+    /// <summary>Host only; see <see cref="AdapterReading.SlideArea"/>.</summary>
+    public ScreenArea? SlideArea { get; init; }
+
     public TimerAnchor? Timer { get; init; }
+
+    public SharedTimer? SharedTimer { get; init; }
 
     public AdapterCapabilities Capabilities { get; init; } = AdapterCapabilities.None;
 

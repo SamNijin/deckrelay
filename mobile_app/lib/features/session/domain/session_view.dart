@@ -9,7 +9,20 @@ enum LinkStatus {
   replaced,
 }
 
-enum NavigationAction { next, previous, gotoSlide }
+enum PresenterAction {
+  next,
+  previous,
+  gotoSlide,
+  blackout,
+  resume,
+  timerSet,
+  timerPause,
+  timerResume,
+  timerReset,
+  draw,
+  undoDrawing,
+  clearDrawings,
+}
 
 class PendingCommand {
   const PendingCommand(this.requestId, {this.ack});
@@ -42,11 +55,43 @@ class SessionView {
 
   bool get isLive => link == LinkStatus.live;
 
-  bool get canNavigate =>
+  bool get _canCommand =>
       isLive &&
       pending == null &&
-      (state?.isPresenting ?? false) &&
-      state!.capabilities.navigate;
+      state != null &&
+      state!.isPresenting &&
+      !state!.isViewer;
+
+  /// The slide cannot be changed while the audience sees a black screen.
+  bool get canNavigate =>
+      _canCommand && state!.capabilities.navigate && !state!.blackedOut;
+
+  bool get canSetBlackout => _canCommand && state!.capabilities.blackout;
+
+  /// Pointing is independent of a command in flight.
+  bool get canPoint =>
+      isLive &&
+      state != null &&
+      state!.isPresenting &&
+      state!.capabilities.laserPointer &&
+      !state!.isViewer &&
+      !state!.blackedOut;
+
+  /// A stroke may start even while the one before it is still being confirmed.
+  bool get mayDraw =>
+      isLive &&
+      state != null &&
+      state!.isPresenting &&
+      state!.capabilities.drawing &&
+      !state!.isViewer &&
+      !state!.blackedOut;
+
+  bool get canDraw => mayDraw && pending == null;
+
+  bool get canChangeTimer => _canCommand && state!.capabilities.sharedTimer;
+
+  bool get canAskForControl =>
+      isLive && state != null && state!.isViewer && !state!.controlRequested;
 
   bool get canGoNext => canNavigate && state!.nextSlideId != null;
 

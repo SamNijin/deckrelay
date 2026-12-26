@@ -226,7 +226,7 @@
       "id": "F-014",
       "title": "Virtual laser pointer",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "in_progress",
       "path": "F-014-laser-pointer.md",
       "tests": [
         "TC-F-014-01",
@@ -243,7 +243,7 @@
       "id": "F-015",
       "title": "Reversible slide annotations",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "in_progress",
       "path": "F-015-annotations.md",
       "tests": [
         "TC-F-015-01",
@@ -259,7 +259,7 @@
       "id": "F-016",
       "title": "Blackout and resume",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "implemented",
       "path": "F-016-blackout-resume.md",
       "tests": [
         "TC-F-016-01",
@@ -276,7 +276,7 @@
       "id": "F-017",
       "title": "Multiple devices and presenter/viewer roles",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "implemented",
       "path": "F-017-multi-device-roles.md",
       "tests": [
         "TC-F-017-01",
@@ -293,7 +293,7 @@
       "id": "F-018",
       "title": "Desktop operator management",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "implemented",
       "path": "F-018-operator-mode.md",
       "tests": [
         "TC-F-018-01",
@@ -309,7 +309,7 @@
       "id": "F-019",
       "title": "Shared presentation timing",
       "release": "V1.1",
-      "status": "deferred",
+      "status": "implemented",
       "path": "F-019-shared-timer.md",
       "tests": [
         "TC-F-019-01",

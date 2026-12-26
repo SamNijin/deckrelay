@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/composition/ports.dart';
 import '../../../core/network/host_failure.dart';
 import '../../../core/network/host_transport.dart';
+import '../../annotations/domain/stroke.dart';
 import '../../connection/application/connection_controller.dart';
 import '../data/session_codec.dart';
 import '../domain/session_reducer.dart';
@@ -51,13 +52,32 @@ class SessionController extends Notifier<SessionView> {
     return const SessionView();
   }
 
-  /// Sends one command. Completes with true only when the host confirmed the new slide.
-  Future<bool> navigate(NavigationAction action, {String? slideId}) {
+  /// Hides the slide from the audience or shows it again. Completes with true only when the host
+  /// confirmed it.
+  Future<bool> setBlackout({required bool blackout}) =>
+      send(blackout ? PresenterAction.blackout : PresenterAction.resume);
+
+  /// Sends one command. Completes with true only when the host confirmed the result.
+  Future<bool> send(
+    PresenterAction action, {
+    String? slideId,
+    int? minutes,
+    Stroke? stroke,
+  }) {
     final session = state.state;
     final allowed = switch (action) {
-      NavigationAction.next => state.canGoNext,
-      NavigationAction.previous => state.canGoPrevious,
-      NavigationAction.gotoSlide => state.canNavigate && slideId != null,
+      PresenterAction.next => state.canGoNext,
+      PresenterAction.previous => state.canGoPrevious,
+      PresenterAction.gotoSlide => state.canNavigate && slideId != null,
+      PresenterAction.blackout ||
+      PresenterAction.resume => state.canSetBlackout,
+      PresenterAction.timerSet ||
+      PresenterAction.timerPause ||
+      PresenterAction.timerResume ||
+      PresenterAction.timerReset => state.canChangeTimer,
+      PresenterAction.draw => state.canDraw && stroke != null,
+      PresenterAction.undoDrawing ||
+      PresenterAction.clearDrawings => state.canDraw,
     };
     final socket = _socket;
     if (!allowed || session == null || socket == null) {
@@ -72,11 +92,43 @@ class SessionController extends Notifier<SessionView> {
         state: session,
         action: action,
         slideId: slideId,
+        minutes: minutes,
+        stroke: stroke,
       ),
     );
     _commandTimer = Timer(commandTimeout, socket.close);
     return result.future;
   }
+
+  /// Asks the operator for control. The host's next state shows that it arrived; control itself
+  /// changes only when the operator agrees on the computer.
+  void askForControl() {
+    if (state.canAskForControl) {
+      _socket?.send(encodeControlRequest(_newRequestId()));
+    }
+  }
+
+  /// Shows the pointer on [slideId]. Not acknowledged; the next move replaces it.
+  void movePointer({
+    required String slideId,
+    required double x,
+    required double y,
+  }) {
+    if (state.canPoint) {
+      _sendPointer(slideId, (x: x, y: y));
+    }
+  }
+
+  void stopPointer() => _sendPointer(state.state?.currentSlideId ?? '', null);
+
+  void _sendPointer(String slideId, ({double x, double y})? place) =>
+      _socket?.send(
+        encodePointer(
+          sessionId: state.state?.sessionId ?? '',
+          slideId: slideId,
+          place: place,
+        ),
+      );
 
   /// Checks reality after the app was in the background: refreshes a live link, which also
   /// realigns the timer, or skips the remaining reconnect delay.

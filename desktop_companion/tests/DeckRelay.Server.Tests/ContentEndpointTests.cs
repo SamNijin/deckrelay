@@ -100,7 +100,7 @@ public class ContentEndpointTests
         };
         var pending = fixture.Http.GetAsync($"{fixture.SessionPath}/slides/slide-1/notes?rev=1");
         await reading.Task;
-        fixture.Host.Pairing.Revoke();
+        fixture.Host.Pairing.RevokeAll();
         release.SetResult();
         using var response = await pending;
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);

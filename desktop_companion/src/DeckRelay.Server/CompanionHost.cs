@@ -1,6 +1,7 @@
 using System.Net;
 using DeckRelay.Core.Adapters;
 using DeckRelay.Core.Notes;
+using DeckRelay.Core.Pointer;
 using DeckRelay.Core.Preview;
 using DeckRelay.Core.Session;
 using DeckRelay.Server.PreviewStore;
@@ -33,7 +34,8 @@ public sealed class CompanionHost : IAsyncDisposable
         Coordinator = new SessionCoordinator(adapter, _time, coordinatorOptions);
         _previews = new PreviewService(Coordinator, adapter, _store);
         _notes = new NotesService(Coordinator, adapter);
-        Pairing = new PairingService(_time);
+        LaserPointer = new PointerService(Coordinator, _time);
+        Pairing = new PairingService(_time, Coordinator.Access);
     }
 
     /// <summary>Operator-facing events. Text never includes content, credentials or paths.</summary>
@@ -42,6 +44,8 @@ public sealed class CompanionHost : IAsyncDisposable
     public SessionCoordinator Coordinator { get; }
 
     public PairingService Pairing { get; }
+
+    public PointerService LaserPointer { get; }
 
     public bool IsSynthetic => _adapter.IsSynthetic;
 
@@ -66,7 +70,7 @@ public sealed class CompanionHost : IAsyncDisposable
 
             Validate(options);
             _listener = await ProtocolListener.StartAsync(
-                options, Coordinator, _previews, _notes, Pairing, _time, cancellationToken);
+                options, Coordinator, _previews, _notes, Pairing, LaserPointer, _time, cancellationToken);
             _options = options;
             Diagnostic?.Invoke("Connection started.");
         }
@@ -76,7 +80,7 @@ public sealed class CompanionHost : IAsyncDisposable
         }
     }
 
-    /// <summary>Revokes the controller, closes the listener and drops cached images. Safe to repeat.</summary>
+    /// <summary>Revokes every client, closes the listener and drops cached images. Safe to repeat.</summary>
     public async Task StopAsync()
     {
         await _lifecycle.WaitAsync();
@@ -118,6 +122,7 @@ public sealed class CompanionHost : IAsyncDisposable
             _disposed = true;
             await StopCoreAsync();
             _previews.Dispose();
+            LaserPointer.Dispose();
             await Coordinator.DisposeAsync();
             await _adapter.DisposeAsync();
         }
@@ -134,7 +139,7 @@ public sealed class CompanionHost : IAsyncDisposable
             return;
         }
 
-        Pairing.Revoke();
+        Pairing.RevokeAll();
         await listener.DisposeAsync();
         _listener = null;
         _store.RetainOnly(null, 0);

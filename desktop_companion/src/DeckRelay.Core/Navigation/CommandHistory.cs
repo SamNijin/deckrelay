@@ -9,10 +9,10 @@ internal sealed class CommandHistory(int capacity)
     private readonly Dictionary<(string Client, string Session, string Request), CommandResult> _results = [];
     private readonly Queue<(string Client, string Session, string Request)> _order = new();
 
-    public CommandResult? Find(string clientId, NavigationCommand command) =>
+    public CommandResult? Find(string clientId, PresenterCommand command) =>
         _results.GetValueOrDefault((clientId, command.SessionId, command.RequestId));
 
-    public void Remember(string clientId, NavigationCommand command, CommandResult result)
+    public void Remember(string clientId, PresenterCommand command, CommandResult result)
     {
         var key = (clientId, command.SessionId, command.RequestId);
         if (!_results.TryAdd(key, result))

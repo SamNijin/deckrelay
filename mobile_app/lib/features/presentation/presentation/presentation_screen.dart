@@ -3,13 +3,17 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../annotations/presentation/drawing_screen.dart';
 import '../../connection/application/connection_controller.dart';
 import '../../notes/presentation/notes_panel.dart';
+import '../../pointer/presentation/pointer_screen.dart';
 import '../../session/application/session_controller.dart';
 import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/settings.dart';
 import '../../slide_picker/presentation/slide_picker_screen.dart';
 import '../../timer/presentation/countdown_dialog.dart';
+import '../../timer/presentation/shared_timer_menu.dart';
+import 'blackout_controls.dart';
 import 'navigation_controls.dart';
 import 'presenter_view.dart';
 import 'session_status_bar.dart';
@@ -37,6 +41,7 @@ class PresentationScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(deckName ?? 'Slideshow'),
         actions: [
+          const BlackoutButton(),
           IconButton(
             onPressed: () => _openPicker(context),
             tooltip: 'Change slide',
@@ -143,33 +148,60 @@ class _MoreMenu extends ConsumerWidget {
     PresentationMode.teleprompter: 'Teleprompter mode',
   };
 
+  static void _setCountdown(BuildContext context, WidgetRef ref) => unawaited(
+    showDialog<void>(
+      context: context,
+      builder: (_) => CountdownDialog(
+        title: 'Countdown on this phone',
+        minutes: ref.read(settingsProvider).countdownMinutes,
+        onChanged: ref.read(settingsProvider.notifier).setCountdown,
+      ),
+    ),
+  );
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) =>
-      PopupMenuButton<VoidCallback>(
-        tooltip: 'Modes and options',
-        onSelected: (action) => action(),
-        itemBuilder: (_) => [
-          for (final MapEntry(key: option, value: label) in _modes.entries)
-            CheckedPopupMenuItem(
-              checked: option == mode,
-              value: () => ref.read(settingsProvider.notifier).setMode(option),
-              child: Text(label),
+  Widget build(
+    BuildContext context,
+    WidgetRef ref,
+  ) => PopupMenuButton<VoidCallback>(
+    tooltip: 'Modes and options',
+    onSelected: (action) => action(),
+    itemBuilder: (_) => [
+      for (final MapEntry(key: option, value: label) in _modes.entries)
+        CheckedPopupMenuItem(
+          checked: option == mode,
+          value: () => ref.read(settingsProvider.notifier).setMode(option),
+          child: Text(label),
+        ),
+      const PopupMenuDivider(),
+      PopupMenuItem(
+        value: () => _setCountdown(context, ref),
+        child: const Text('Countdown on this phone…'),
+      ),
+      ...sharedTimerItems(context, ref),
+      if (ref.read(sessionProvider).canPoint)
+        PopupMenuItem(
+          value: () => unawaited(
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const PointerScreen()),
             ),
-          const PopupMenuDivider(),
-          PopupMenuItem(
-            value: () => unawaited(
-              showDialog<void>(
-                context: context,
-                builder: (_) => const CountdownDialog(),
-              ),
+          ),
+          child: const Text('Pointer…'),
+        ),
+      if (ref.read(sessionProvider).mayDraw)
+        PopupMenuItem(
+          value: () => unawaited(
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const DrawingScreen()),
             ),
-            child: const Text('Countdown…'),
           ),
-          PopupMenuItem(
-            value: () =>
-                unawaited(ref.read(connectionProvider.notifier).disconnect()),
-            child: const Text('Disconnect'),
-          ),
-        ],
-      );
+          child: const Text('Draw…'),
+        ),
+      PopupMenuItem(
+        value: () =>
+            unawaited(ref.read(connectionProvider.notifier).disconnect()),
+        child: const Text('Disconnect'),
+      ),
+    ],
+  );
 }

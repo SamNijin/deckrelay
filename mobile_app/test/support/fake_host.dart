@@ -23,6 +23,10 @@ class FakeHost implements HostTransport {
   int deckRevision = 1;
   String sessionId = 's-1';
   bool notesShared = false;
+  bool blackout = false;
+  bool canBlackout = true;
+  bool viewer = false;
+  bool controlRequested = false;
   String? reason;
   String timerAnchor = 'show_begin';
   Duration elapsed = const Duration(minutes: 5);
@@ -37,6 +41,14 @@ class FakeHost implements HostTransport {
 
   final List<Map<String, Object?>> commands = [];
   final List<String> requests = [];
+  int controlRequests = 0;
+  final List<Map<String, Object?>> pointer = [];
+  bool canPoint = false;
+  bool canDraw = false;
+  int drawings = 0;
+
+  /// Null behaves like a host before V1.1.
+  Map<String, Object?>? sharedTimer;
   FakeSocket? socket;
   int connections = 0;
   bool closed = false;
@@ -65,11 +77,21 @@ class FakeHost implements HostTransport {
       'serverTime': DateTime.utc(2026, 1, 1, 10).add(elapsed).toIso8601String(),
       'timerAnchor': presenting ? timerAnchor : null,
       'capabilities': {
-        'navigate': presenting,
+        'navigate': presenting && !viewer,
         'preview': presenting,
         'speakerNotes': presenting,
+        'blackout': presenting && canBlackout && !viewer,
+        'sharedTimer': presenting && sharedTimer != null && !viewer,
+        'laserPointer': presenting && canPoint && !viewer,
+        'drawing': presenting && canDraw && !viewer,
       },
       'speakerNotesEnabled': presenting && notesShared,
+      'blackedOut': presenting && blackout,
+      'role': viewer ? 'viewer' : 'presenter',
+      'deviceNumber': 2,
+      'controlRequested': controlRequested,
+      'sharedTimer': presenting ? sharedTimer : null,
+      'drawingCount': presenting ? drawings : 0,
     };
   }
 
@@ -92,6 +114,14 @@ class FakeHost implements HostTransport {
 
   void _onCommand(String text) {
     final command = jsonDecode(text) as Map<String, Object?>;
+    if (command['type'] == 'pointer') {
+      pointer.add(command);
+      return;
+    }
+    if (command['type'] == 'control_request') {
+      controlRequests++;
+      return;
+    }
     commands.add(command);
     if (autoAnswer) {
       apply(command);
@@ -100,6 +130,29 @@ class FakeHost implements HostTransport {
   }
 
   void apply(Map<String, Object?> command) => change(() {
+    if (command['action'] case 'blackout' || 'resume') {
+      blackout = command['action'] == 'blackout';
+      return;
+    }
+    if (command['action'] case final String action
+        when action.startsWith('timer_')) {
+      sharedTimer = {
+        ...sharedTimer!,
+        if (action == 'timer_set') 'minutes': command['minutes'],
+        if (action == 'timer_pause') 'running': false,
+        if (action == 'timer_resume') 'running': true,
+        if (action == 'timer_reset') ...{'elapsedMs': 0, 'wasReset': true},
+      };
+      return;
+    }
+    if (command['action'] case 'draw' || 'undo_drawing' || 'clear_drawings') {
+      drawings = switch (command['action']) {
+        'draw' => drawings + 1,
+        'undo_drawing' => drawings - 1,
+        _ => 0,
+      };
+      return;
+    }
     final order = visible.indexOf(slide);
     slide = switch (command['action']) {
       'next' => visible[order + 1],

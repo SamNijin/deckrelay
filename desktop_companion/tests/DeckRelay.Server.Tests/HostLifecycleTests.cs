@@ -41,7 +41,7 @@ public class HostLifecycleTests
         var stop = fixture.Host.StopAsync();
         await socket.WaitForCloseAsync();
         await stop.WaitAsync(TimeSpan.FromSeconds(5));
-        Assert.Null(fixture.Host.Pairing.Controller);
+        Assert.Empty(fixture.Host.Coordinator.Access.Clients);
         await Assert.ThrowsAsync<HttpRequestException>(() => fixture.Http.GetAsync("/api/v1/session"));
     }
 
@@ -95,6 +95,8 @@ public class HostLifecycleTests
         public Task<AdapterReading> ReadAsync(CancellationToken cancellationToken) => Task.FromResult(AdapterReading.Waiting());
 
         public Task NavigateAsync(string showKey, int deckIndex, CancellationToken cancellationToken) => throw new NotSupportedException();
+
+        public Task SetBlackoutAsync(string showKey, bool blackout, CancellationToken cancellationToken) => throw new NotSupportedException();
 
         public Task<PreviewImage> ExportPreviewAsync(string showKey, string slideId, int maxLongEdge, CancellationToken cancellationToken) =>
             throw new NotSupportedException();

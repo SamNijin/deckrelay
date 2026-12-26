@@ -17,12 +17,12 @@ Every product capability has an ID, module boundary, behavior/contract, failure 
 | F-011 | [Reconnect, offline and error recovery](F-011-reconnect-recovery.md) | V1.0 | implemented |
 | F-012 | [Mock adapter and development validation](F-012-mock-adapter.md) | V1.0 | implemented |
 | F-013 | [Accessibility and responsive layouts](F-013-accessibility.md) | V1.0 | implemented |
-| F-014 | [Virtual laser pointer](F-014-laser-pointer.md) | V1.1 | deferred |
-| F-015 | [Reversible slide annotations](F-015-annotations.md) | V1.1 | deferred |
-| F-016 | [Blackout and resume](F-016-blackout-resume.md) | V1.1 | deferred |
-| F-017 | [Multiple devices and presenter/viewer roles](F-017-multi-device-roles.md) | V1.1 | deferred |
-| F-018 | [Desktop operator management](F-018-operator-mode.md) | V1.1 | deferred |
-| F-019 | [Shared presentation timing](F-019-shared-timer.md) | V1.1 | deferred |
+| F-014 | [Virtual laser pointer](F-014-laser-pointer.md) | V1.1 | in_progress |
+| F-015 | [Reversible slide annotations](F-015-annotations.md) | V1.1 | in_progress |
+| F-016 | [Blackout and resume](F-016-blackout-resume.md) | V1.1 | implemented |
+| F-017 | [Multiple devices and presenter/viewer roles](F-017-multi-device-roles.md) | V1.1 | implemented |
+| F-018 | [Desktop operator management](F-018-operator-mode.md) | V1.1 | implemented |
+| F-019 | [Shared presentation timing](F-019-shared-timer.md) | V1.1 | implemented |
 | F-020 | [Custom presenter layouts](F-020-custom-layouts.md) | V1.2 | deferred |
 | F-021 | [Gesture navigation](F-021-gesture-navigation.md) | V1.2 | deferred |
 | F-022 | [Optional touchpad and mouse controls](F-022-touchpad.md) | V1.2 | deferred |

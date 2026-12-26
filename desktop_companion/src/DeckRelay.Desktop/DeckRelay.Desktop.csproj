@@ -7,16 +7,29 @@
     <!-- Only for the tray icon, which WPF does not provide. -->
     <UseWindowsForms>true</UseWindowsForms>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- The advice is for WinForms apps. WPF takes its DPI mode from the manifest. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
-    <PackageReference Include="QRCoder" />
+    <PackageReference Include="QRCoder" GeneratePathProperty="true" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../DeckRelay.Mock/DeckRelay.Mock.csproj" />
     <ProjectReference Include="../DeckRelay.PowerPoint/DeckRelay.PowerPoint.csproj" />
     <ProjectReference Include="../DeckRelay.Server/DeckRelay.Server.csproj" />
   </ItemGroup>
+  <!-- The package includes .NET itself, so it needs the license texts of .NET and QRCoder. -->
+  <Target Name="AddLicenses" BeforeTargets="ComputeResolvedFilesToPublishList" DependsOnTargets="ResolveFrameworkReferences">
+    <ItemGroup>
+      <LicenseFile Include="$(MSBuildThisFileDirectory)../../../LICENSE" Folder="DeckRelay" />
+      <LicenseFile Include="$(MSBuildThisFileDirectory)../../../THIRD_PARTY_NOTICES.md" Folder="DeckRelay" />
+      <LicenseFile Include="$(PkgQRCoder)/LICENSE.txt" Folder="QRCoder" />
+      <LicenseFile Include="%(ResolvedRuntimePack.PackageDirectory)/LICENSE*" Folder="%(ResolvedRuntimePack.FrameworkName)" />
+      <LicenseFile Include="%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES*" Folder="%(ResolvedRuntimePack.FrameworkName)" />
+      <ResolvedFileToPublish Include="@(LicenseFile)" RelativePath="licenses/%(LicenseFile.Folder)/%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
 </Project>

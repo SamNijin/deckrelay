@@ -19,6 +19,17 @@ class SessionStatusBar extends ConsumerWidget {
       runSpacing: 4,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
+        // First, because it explains why the slide buttons are off.
+        if (state != null && state.blackedOut)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              'The screen is black',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
         if (state != null)
           Semantics(
             liveRegion: true,

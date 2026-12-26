@@ -2,7 +2,24 @@
 
 This records actual changes, not planned features. See ROADMAP.md for future releases.
 
-## Unreleased — V1.0 implementation in progress
+## Unreleased — V1.1.0
+
+The first release. It combines the V1.0 and V1.1 milestones.
+
+### Packages
+
+- Added the license texts of all distributed components to the app and the Windows package, with a CI check for new Android libraries.
+
+### V1.1 features
+
+- Added blackout and resume from the phone, confirmed by the computer (F-016, ADR-0010). Not yet run against PowerPoint.
+- Added pairing of up to eight devices with one presenter and read-only viewers, enforced by the computer (F-017, ADR-0011).
+- Added a device list to the companion window: give control, allow notes, revoke one or all devices, and answer requests for control from viewers (F-018). The window has not been run yet.
+- Added a timer shared by all devices, which the presenter can set, pause, resume and reset (F-019, ADR-0012).
+- Added a laser pointer in an overlay window (F-014, ADR-0013). With PowerPoint it is off unless the companion starts with `--pointer`, because it has not been tested with a real slideshow.
+- Added temporary drawings above the slide with undo and clear (F-015, ADR-0014). With PowerPoint they are off unless the companion starts with `--drawing`, for the same reason.
+
+### V1.0 features
 
 - Added the engine-neutral .NET core: session identity and revisions, hidden-slide mapping, confirmed navigation, preview and notes policy, timer anchor (F-002, F-004, F-005, F-006, F-008, F-009).
 - Added the synthetic adapter and an adapter contract test suite (F-012).
@@ -15,7 +32,7 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 - Added end-to-end tests of the app's networking against the real .NET server (F-012).
 - Documented error and close codes in `protocol/README.md`.
 - Added the `deckrelay-windows-mock`, `deckrelay-flutter` and `deckrelay-end-to-end` CI checks.
-- Added a manual build workflow for one or both applications, which also attaches packages to published releases. Artifacts now expire after one day, and a cleanup runs twice a day.
+- Added a manual build workflow for `both`, `android` or `desktop`, which also attaches packages to published releases. Artifacts now expire after one day, and a cleanup runs twice a day.
 - Rewrote the README for users and contributors.
 - Changed the branching policy: `develop` is permanent, and the owner merges it into `main` (ADR-0009).
 

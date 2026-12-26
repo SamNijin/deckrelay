@@ -39,9 +39,19 @@
     "capabilities": {
       "navigate": false,
       "preview": false,
-      "speakerNotes": false
+      "speakerNotes": false,
+      "blackout": false,
+      "sharedTimer": false,
+      "laserPointer": false,
+      "drawing": false
     },
-    "speakerNotesEnabled": false
+    "speakerNotesEnabled": false,
+    "blackedOut": false,
+    "role": "presenter",
+    "deviceNumber": 1,
+    "controlRequested": false,
+    "sharedTimer": null,
+    "drawingCount": 0
   },
   "sessionStateEvent": {
     "type": "session_state",
@@ -65,9 +75,24 @@
       "capabilities": {
         "navigate": true,
         "preview": true,
-        "speakerNotes": true
+        "speakerNotes": true,
+        "blackout": true,
+        "sharedTimer": true,
+        "laserPointer": true,
+        "drawing": true
       },
-      "speakerNotesEnabled": true
+      "speakerNotesEnabled": true,
+      "blackedOut": false,
+      "role": "presenter",
+      "deviceNumber": 1,
+      "controlRequested": false,
+      "sharedTimer": {
+        "running": true,
+        "elapsedMs": 755000,
+        "minutes": null,
+        "wasReset": false
+      },
+      "drawingCount": 0
     }
   },
   "slideListExcerpt": {
@@ -134,9 +159,165 @@
       "capabilities": {
         "navigate": true,
         "preview": true,
-        "speakerNotes": true
+        "speakerNotes": true,
+        "blackout": true,
+        "sharedTimer": true,
+        "laserPointer": true,
+        "drawing": true
       },
-      "speakerNotesEnabled": true
+      "speakerNotesEnabled": true,
+      "blackedOut": false,
+      "role": "presenter",
+      "deviceNumber": 1,
+      "controlRequested": false,
+      "sharedTimer": {
+        "running": true,
+        "elapsedMs": 756000,
+        "minutes": null,
+        "wasReset": false
+      },
+      "drawingCount": 0
+    }
+  },
+  "blackoutCommand": {
+    "type": "command",
+    "requestId": "example-request-003",
+    "sessionId": "s-42",
+    "expectedRevision": 12,
+    "action": "blackout"
+  },
+  "timerSetCommand": {
+    "type": "command",
+    "requestId": "example-request-006",
+    "sessionId": "s-42",
+    "expectedRevision": 12,
+    "action": "timer_set",
+    "minutes": 20
+  },
+  "blackedOutStateEvent": {
+    "type": "session_state",
+    "state": {
+      "protocolVersion": 1,
+      "sessionId": "s-42",
+      "revision": 13,
+      "deckRevision": 1,
+      "status": "presenting",
+      "presentationName": "Demo.pptx",
+      "totalVisibleSlides": 18,
+      "currentSlideId": "slide-6",
+      "currentDeckIndex": 6,
+      "currentOrder": 5,
+      "previousSlideId": "slide-5",
+      "nextSlideId": "slide-7",
+      "startedAt": "2026-12-25T10:00:00Z",
+      "reason": null,
+      "serverTime": "2026-12-25T10:12:40Z",
+      "timerAnchor": "show_begin",
+      "capabilities": {
+        "navigate": true,
+        "preview": true,
+        "speakerNotes": true,
+        "blackout": true,
+        "sharedTimer": true,
+        "laserPointer": true,
+        "drawing": true
+      },
+      "speakerNotesEnabled": true,
+      "blackedOut": true,
+      "role": "presenter",
+      "deviceNumber": 1,
+      "controlRequested": false,
+      "sharedTimer": {
+        "running": true,
+        "elapsedMs": 760000,
+        "minutes": null,
+        "wasReset": false
+      },
+      "drawingCount": 0
+    }
+  },
+  "viewerStateEvent": {
+    "type": "session_state",
+    "state": {
+      "protocolVersion": 1,
+      "sessionId": "s-42",
+      "revision": 12,
+      "deckRevision": 1,
+      "status": "presenting",
+      "presentationName": "Demo.pptx",
+      "totalVisibleSlides": 18,
+      "currentSlideId": "slide-6",
+      "currentDeckIndex": 6,
+      "currentOrder": 5,
+      "previousSlideId": "slide-5",
+      "nextSlideId": "slide-7",
+      "startedAt": "2026-12-25T10:00:00Z",
+      "reason": null,
+      "serverTime": "2026-12-25T10:12:36Z",
+      "timerAnchor": "show_begin",
+      "capabilities": {
+        "navigate": false,
+        "preview": true,
+        "speakerNotes": true,
+        "blackout": false,
+        "sharedTimer": false,
+        "laserPointer": false,
+        "drawing": false
+      },
+      "speakerNotesEnabled": false,
+      "blackedOut": false,
+      "role": "viewer",
+      "deviceNumber": 2,
+      "controlRequested": true,
+      "sharedTimer": {
+        "running": true,
+        "elapsedMs": 756000,
+        "minutes": null,
+        "wasReset": false
+      },
+      "drawingCount": 0
+    }
+  },
+  "pausedTimerStateEvent": {
+    "type": "session_state",
+    "state": {
+      "protocolVersion": 1,
+      "sessionId": "s-42",
+      "revision": 14,
+      "deckRevision": 1,
+      "status": "presenting",
+      "presentationName": "Demo.pptx",
+      "totalVisibleSlides": 18,
+      "currentSlideId": "slide-6",
+      "currentDeckIndex": 6,
+      "currentOrder": 5,
+      "previousSlideId": "slide-5",
+      "nextSlideId": "slide-7",
+      "startedAt": "2026-12-25T10:00:00Z",
+      "reason": null,
+      "serverTime": "2026-12-25T10:20:00Z",
+      "timerAnchor": "show_begin",
+      "capabilities": {
+        "navigate": true,
+        "preview": true,
+        "speakerNotes": true,
+        "blackout": true,
+        "sharedTimer": true,
+        "laserPointer": true,
+        "drawing": true
+      },
+      "speakerNotesEnabled": true,
+      "blackedOut": false,
+      "role": "presenter",
+      "deviceNumber": 1,
+      "controlRequested": false,
+      "sharedTimer": {
+        "running": false,
+        "elapsedMs": 780000,
+        "minutes": 20,
+        "wasReset": false
+      },
+      "drawingCount": 0
     }
   },
   "staleCommandAck": {
@@ -148,6 +329,49 @@
       "code": "stale_revision",
       "message": "Refresh state before navigating."
     }
+  },
+  "forbiddenCommandAck": {
+    "type": "command_ack",
+    "requestId": "example-request-004",
+    "ok": false,
+    "stateRevision": 12,
+    "error": {
+      "code": "forbidden",
+      "message": "Another device controls the slideshow."
+    }
+  },
+  "controlRequest": {
+    "type": "control_request",
+    "requestId": "example-request-005"
+  },
+  "pointerMove": {
+    "type": "pointer",
+    "sessionId": "s-42",
+    "slideId": "slide-6",
+    "active": true,
+    "x": 0.25,
+    "y": 0.5
+  },
+  "pointerStop": {
+    "type": "pointer",
+    "sessionId": "s-42",
+    "slideId": "slide-6",
+    "active": false
+  },
+  "drawCommand": {
+    "type": "command",
+    "requestId": "example-request-007",
+    "sessionId": "s-42",
+    "expectedRevision": 12,
+    "action": "draw",
+    "color": "red",
+    "width": "thin",
+    "points": [
+      0.1,
+      0.2,
+      0.3,
+      0.4
+    ]
   },
   "notesResponse": {
     "sessionId": "s-42",

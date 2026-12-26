@@ -80,6 +80,22 @@ internal sealed class HostFixture : IAsyncDisposable
         Http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token);
     }
 
+    /// <summary>Pairs a second device with a new code and returns its token.</summary>
+    public async Task<string> PairAnotherAsync()
+    {
+        RenewOffer();
+        using var response = await RequestPairingAsync();
+        response.EnsureSuccessStatusCode();
+        return (string)(await JsonAsync(response))["accessToken"]!;
+    }
+
+    public async Task<HttpResponseMessage> GetAsync(string path, string token)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return await Http.SendAsync(request);
+    }
+
     public Task RefreshAsync() => Host.Coordinator.RefreshAsync(CancellationToken.None);
 
     public async Task<TestSocket> ConnectAsync(string? token = null, Action<ClientWebSocketOptions>? configure = null)

@@ -107,7 +107,7 @@ public class ContentServiceTests
         await fixture.PresentAsync();
         var image = previews.GetAsync(fixture.Snapshot.SessionId!, "slide-1", 1, CoordinatorFixture.Token);
 
-        var result = await fixture.SendAsync(Navigation.NavigationAction.Next).WaitAsync(TimeSpan.FromSeconds(5));
+        var result = await fixture.SendAsync(Navigation.PresenterAction.Next).WaitAsync(TimeSpan.FromSeconds(5));
         Assert.True(result.Ok);
         Assert.False(image.IsCompleted);
         release.SetResult();
@@ -115,7 +115,7 @@ public class ContentServiceTests
     }
 
     private static Task<NotesResult> ReadAsync(CoordinatorFixture fixture, NotesService notes, string slideId) =>
-        notes.GetAsync(fixture.Snapshot.SessionId!, slideId, fixture.Snapshot.DeckRevision, CoordinatorFixture.Token);
+        notes.GetAsync("client", fixture.Snapshot.SessionId!, slideId, fixture.Snapshot.DeckRevision, CoordinatorFixture.Token);
 
     private sealed class FakeStore : IPreviewStore
     {

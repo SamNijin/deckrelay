@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using DeckRelay.Core.Authorization;
 using DeckRelay.Server.Security;
 
 namespace DeckRelay.Server.Tests;
@@ -7,7 +8,7 @@ namespace DeckRelay.Server.Tests;
 public class PairingTests
 {
     [Fact]
-    public async Task TC_F_003_02_Every_endpoint_requires_the_controller_token()
+    public async Task TC_F_003_02_Every_endpoint_requires_a_token()
     {
         await using var fixture = await HostFixture.StartPresentingAsync();
         using var stranger = fixture.CreateClient(fixture.Offer.CertSha256);
@@ -42,18 +43,25 @@ public class PairingTests
     }
 
     [Fact]
-    public async Task TC_F_003_02_Secret_is_single_use_and_only_one_controller_can_pair()
+    public async Task TC_F_003_02_Secret_is_single_use_and_the_device_count_is_limited()
     {
         await using var fixture = await HostFixture.StartAsync();
         await fixture.PairAsync();
         using var reused = await fixture.RequestPairingAsync();
         Assert.Equal(HttpStatusCode.Unauthorized, reused.StatusCode);
 
-        fixture.RenewOffer();
-        using var second = await fixture.RequestPairingAsync();
-        Assert.Equal((HttpStatusCode.Conflict, "already_paired"), (second.StatusCode, await HostFixture.ErrorCodeAsync(second)));
+        for (var paired = 1; paired < PairingService.MaxClients; paired++)
+        {
+            fixture.RenewOffer();
+            using var another = await fixture.RequestPairingAsync();
+            Assert.Equal(HttpStatusCode.OK, another.StatusCode);
+        }
 
-        fixture.Host.Pairing.Revoke();
+        fixture.RenewOffer();
+        using var excess = await fixture.RequestPairingAsync();
+        Assert.Equal((HttpStatusCode.Conflict, "device_limit"), (excess.StatusCode, await HostFixture.ErrorCodeAsync(excess)));
+
+        fixture.Host.Pairing.RevokeAll();
         fixture.RenewOffer();
         await fixture.PairAsync();
     }
@@ -93,7 +101,7 @@ public class PairingTests
         using var socket = await fixture.ConnectAsync();
         await socket.ReceiveAsync();
 
-        fixture.Host.Pairing.Revoke();
+        fixture.Host.Pairing.RevokeAll();
         await socket.WaitForCloseAsync();
         Assert.Equal(4401, socket.CloseCode);
         using var response = await fixture.Http.GetAsync("/api/v1/session");
@@ -104,7 +112,8 @@ public class PairingTests
     public void TC_F_003_02_Secret_and_token_expire()
     {
         var time = new ManualTime();
-        var pairing = new PairingService(time);
+        var access = new AccessRegister();
+        var pairing = new PairingService(time, access);
         var secret = pairing.CreateOffer().Secret;
         time.Advance(PairingService.OfferLifetime);
         Assert.Equal(PairingFailure.InvalidSecret, pairing.Redeem(secret, "phone", IPAddress.Loopback).Failure);
@@ -113,7 +122,11 @@ public class PairingTests
         Assert.NotNull(pairing.Authenticate($"Bearer {outcome.AccessToken}"));
         time.Advance(PairingService.GrantLifetime);
         Assert.Null(pairing.Authenticate($"Bearer {outcome.AccessToken}"));
-        Assert.Null(pairing.Controller);
+
+        // The expired presenter does not keep control from the next device.
+        pairing.Redeem(pairing.CreateOffer().Secret, "new phone", IPAddress.Loopback);
+        var only = Assert.Single(access.Clients);
+        Assert.Equal(("new phone", ClientRole.Presenter), (only.Name, only.Role));
     }
 
     /// <summary>Moves the clock without firing timers, so expiry is checked by time alone.</summary>

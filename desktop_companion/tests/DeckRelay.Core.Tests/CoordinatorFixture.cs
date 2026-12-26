@@ -15,6 +15,7 @@ internal sealed class CoordinatorFixture : IAsyncDisposable
             ConfirmationInterval = TimeSpan.FromMilliseconds(5),
         });
         Coordinator.SnapshotChanged += Published.Add;
+        Coordinator.Access.Add("client", "Presenter phone");
     }
 
     public MockPresentationAdapter Adapter { get; } = new();
@@ -35,14 +36,14 @@ internal sealed class CoordinatorFixture : IAsyncDisposable
         await RefreshAsync();
     }
 
-    public NavigationCommand Command(NavigationAction action, string? slideId = null, string? requestId = null) => new(
+    public PresenterCommand Command(PresenterAction action, string? slideId = null, string? requestId = null) => new(
         requestId ?? Guid.NewGuid().ToString("N"),
         Snapshot.SessionId ?? "none",
         Snapshot.Revision,
         action,
         slideId);
 
-    public Task<CommandResult> SendAsync(NavigationAction action, string? slideId = null) =>
+    public Task<CommandResult> SendAsync(PresenterAction action, string? slideId = null) =>
         Coordinator.ExecuteAsync("client", Command(action, slideId), Token);
 
     public ValueTask DisposeAsync() => Coordinator.DisposeAsync();

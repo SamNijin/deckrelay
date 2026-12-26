@@ -32,8 +32,7 @@ internal static class ProtocolEndpoints
         api.MapPost("/pair", (Delegate)((HttpContext context) => PairAsync(context, services)));
 
         var authorized = api.MapGroup("").AddEndpointFilter((context, next) => AuthorizeAsync(context, next, services.Pairing));
-        authorized.MapGet("/session", () =>
-            Results.Json(SessionStateDto.From(services.Coordinator.Snapshot, services.Time.GetUtcNow()), Protocol.Json));
+        authorized.MapGet("/session", (HttpContext context) => Session(context, services));
         authorized.MapGet("/sessions/{sessionId}/slides", (string sessionId) =>
             Results.Json(SlideListResponse.From(services.Coordinator.RequireSession(sessionId)), Protocol.Json));
         authorized.MapGet("/sessions/{sessionId}/slides/{slideId}/image", (HttpContext context, string sessionId, string slideId, string? rev) =>
@@ -69,13 +68,18 @@ internal static class ProtocolEndpoints
             null => Results.Json(
                 new PairResponse(Protocol.Version, outcome.AccessToken!, outcome.Grant!.ExpiresAt.UtcDateTime, services.HostName),
                 Protocol.Json),
-            PairingFailure.AlreadyPaired => Error(
-                StatusCodes.Status409Conflict, "already_paired", "Another controller is paired. Revoke it on the computer first."),
+            PairingFailure.DeviceLimit => Error(
+                StatusCodes.Status409Conflict, "device_limit", "Too many devices are paired. Revoke one on the computer first."),
             PairingFailure.Throttled => Error(
                 StatusCodes.Status429TooManyRequests, "throttled", "Too many failed attempts. Wait a minute and try again."),
             _ => Error(StatusCodes.Status401Unauthorized, "unauthorized", "The pairing code is invalid, used or expired."),
         };
     }
+
+    private static IResult Session(HttpContext context, EndpointServices services) =>
+        services.Coordinator.Access.Find(Grant(context).ClientId) is { } access
+            ? Results.Json(SessionStateDto.From(services.Coordinator.Snapshot, access, services.Time.GetUtcNow()), Protocol.Json)
+            : Unauthorized();
 
     private static async Task<IResult> ImageAsync(
         HttpContext context, EndpointServices services, string sessionId, string slideId, string? rev)
@@ -93,7 +97,8 @@ internal static class ProtocolEndpoints
         HttpContext context, EndpointServices services, string sessionId, string slideId, string? rev)
     {
         var revision = Revision(rev);
-        var result = await services.Notes.GetAsync(sessionId, slideId, revision, context.RequestAborted);
+        var result = await services.Notes.GetAsync(
+            Grant(context).ClientId, sessionId, slideId, revision, context.RequestAborted);
         return Results.Json(NotesResponse.From(sessionId, revision, slideId, result), Protocol.Json);
     }
 
@@ -124,7 +129,7 @@ internal static class ProtocolEndpoints
             return Unauthorized();
         }
 
-        http.Items[typeof(ControllerGrant)] = grant;
+        http.Items[typeof(ClientGrant)] = grant;
         var result = await next(context);
 
         // Revocation while the engine was reading must win over the finished read.
@@ -147,6 +152,7 @@ internal static class ProtocolEndpoints
     private static int Status(ErrorCode code) => code switch
     {
         ErrorCode.InvalidPayload => StatusCodes.Status400BadRequest,
+        ErrorCode.Forbidden => StatusCodes.Status403Forbidden,
         ErrorCode.NoActiveSession or ErrorCode.StaleSession or ErrorCode.InvalidSlide => StatusCodes.Status404NotFound,
         ErrorCode.PreviewUnavailable or ErrorCode.Busy => StatusCodes.Status503ServiceUnavailable,
         _ => StatusCodes.Status409Conflict,
@@ -157,7 +163,7 @@ internal static class ProtocolEndpoints
             ? revision
             : throw new DomainException(ErrorCode.InvalidPayload, "A numeric rev parameter is required.");
 
-    private static ControllerGrant Grant(HttpContext context) => (ControllerGrant)context.Items[typeof(ControllerGrant)]!;
+    private static ClientGrant Grant(HttpContext context) => (ClientGrant)context.Items[typeof(ClientGrant)]!;
 
     private static IResult Unauthorized() =>
         Error(StatusCodes.Status401Unauthorized, "unauthorized", "Pair this device again.");

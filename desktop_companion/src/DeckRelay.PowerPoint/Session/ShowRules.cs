@@ -7,6 +7,8 @@ internal sealed record ShowFacts(int ViewState, int ShowType, int RangeType, boo
 internal static class ShowRules
 {
     // Values of PpSlideShowState, PpSlideShowType and PpSlideShowRangeType.
+    public const int StateRunning = 1;
+    public const int StateBlackScreen = 3;
     private const int StateDone = 5;
     private const int TypeSpeaker = 1;
     private const int TypeWindow = 2;

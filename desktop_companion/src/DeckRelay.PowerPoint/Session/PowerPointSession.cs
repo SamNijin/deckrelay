@@ -8,7 +8,7 @@ namespace DeckRelay.PowerPoint.Session;
 /// Finds the running slideshow. Every member runs on the dispatcher thread. A reference to
 /// PowerPoint is held only while a show runs, so closing PowerPoint is never blocked.
 /// </summary>
-internal sealed class PowerPointSession(Action changed, TimeProvider time)
+internal sealed class PowerPointSession(Action changed, TimeProvider time, bool laserPointer, bool drawing)
 {
     private const string ProgId = "PowerPoint.Application";
     private const int True = -1;
@@ -16,7 +16,8 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time)
     /// <summary>Reading a whole deck takes several calls per slide, so it is not done on every poll.</summary>
     private static readonly TimeSpan DeckRefreshInterval = TimeSpan.FromSeconds(5);
 
-    private static readonly AdapterCapabilities Capabilities = new(Navigate: true, Preview: true, SpeakerNotes: true);
+    private readonly AdapterCapabilities _capabilities =
+        new(Navigate: true, Preview: true, SpeakerNotes: true, Blackout: true, LaserPointer: laserPointer, Drawing: drawing);
 
     private object? _application;
     private ApplicationEvents? _events;
@@ -108,6 +109,7 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time)
         var slide = scope.Use(view.Slide);
         var currentId = SlideIds.Format((int)slide.SlideID);
         RefreshDeck(scope, presentation, showKey, currentId);
+        ScreenArea? area = _capabilities.LaserPointer || _capabilities.Drawing ? ReadArea(scope, window, presentation) : null;
         return new AdapterReading
         {
             Status = AdapterStatus.Presenting,
@@ -115,8 +117,20 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time)
             PresentationName = (string)presentation.Name,
             Slides = _deck,
             CurrentSlideId = currentId,
-            Capabilities = Capabilities,
+            IsBlackedOut = facts.ViewState == ShowRules.StateBlackScreen,
+            SlideArea = area,
+            Capabilities = _capabilities with
+            {
+                LaserPointer = _capabilities.LaserPointer && area is not null,
+                Drawing = _capabilities.Drawing && area is not null,
+            },
         };
+    }
+
+    private static ScreenArea? ReadArea(ComScope scope, dynamic window, dynamic presentation)
+    {
+        var page = scope.Use(presentation.PageSetup);
+        return SlideAreaReader.Read(new IntPtr((long)window.HWND), (float)page.SlideWidth, (float)page.SlideHeight);
     }
 
     private void RefreshDeck(ComScope scope, dynamic presentation, string showKey, string currentId)

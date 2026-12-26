@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:deckrelay/features/annotations/domain/stroke.dart';
 import 'package:deckrelay/features/session/data/session_codec.dart';
 import 'package:deckrelay/features/session/domain/session_reducer.dart';
 import 'package:deckrelay/features/session/domain/session_state.dart';
@@ -54,6 +55,10 @@ void main() {
       expect((ok! as AckMessage).ack.errorCode, isNull);
       final stale = decodeHostMessage(jsonEncode(fixture('staleCommandAck')));
       expect((stale! as AckMessage).ack.errorCode, 'stale_revision');
+      final refused = decodeHostMessage(
+        jsonEncode(fixture('forbiddenCommandAck')),
+      );
+      expect((refused! as AckMessage).ack.errorCode, 'forbidden');
     });
 
     test('command encodes exactly', () {
@@ -64,10 +69,127 @@ void main() {
       final text = encodeCommand(
         requestId: 'example-request-001',
         state: state,
-        action: NavigationAction.gotoSlide,
+        action: PresenterAction.gotoSlide,
         slideId: 'slide-6',
       );
       expect(jsonDecode(text), fixture('gotoCommand'));
+    });
+
+    test('blackout uses explicit commands and is optional', () {
+      final before =
+          (decodeHostMessage(jsonEncode(fixture('afterNavigationStateEvent')))!
+                  as StateMessage)
+              .state;
+      final text = encodeCommand(
+        requestId: 'example-request-003',
+        state: before,
+        action: PresenterAction.blackout,
+      );
+      expect(jsonDecode(text), fixture('blackoutCommand'));
+      final event = decodeHostMessage(
+        jsonEncode(fixture('blackedOutStateEvent')),
+      );
+      expect((event! as StateMessage).state.blackedOut, isTrue);
+
+      // A V1.0 host sends neither field.
+      final old = {...fixture('waitingState')}
+        ..remove('blackedOut')
+        ..['capabilities'] = {'navigate': true};
+      expect(decodeSessionState(old).blackedOut, isFalse);
+      expect(decodeSessionState(old).capabilities.blackout, isFalse);
+    });
+
+    test('drawing encodes exactly', () {
+      final before =
+          (decodeHostMessage(jsonEncode(fixture('afterNavigationStateEvent')))!
+                  as StateMessage)
+              .state;
+      final text = encodeCommand(
+        requestId: 'example-request-007',
+        state: before,
+        action: PresenterAction.draw,
+        stroke: const Stroke(
+          color: StrokeColor.red,
+          width: StrokeWidth.thin,
+          places: [(x: 0.1, y: 0.2), (x: 0.3, y: 0.40000001)],
+        ),
+      );
+      expect(jsonDecode(text), fixture('drawCommand'));
+    });
+
+    test('TC-F-015-01 a long stroke stays small enough and complete', () {
+      var stroke = const Stroke(
+        color: StrokeColor.yellow,
+        width: StrokeWidth.thick,
+        places: [(x: 0, y: 0)],
+      );
+      for (var step = 1; step <= 3000; step++) {
+        stroke = stroke.extendedTo((step % 100) / 100, step / 3000);
+      }
+      stroke = stroke.extendedTo(1.5, 1);
+      expect(stroke.places.length, lessThanOrEqualTo(Stroke.maxPlaces));
+      expect(stroke.places.first, (x: 0.0, y: 0.0));
+      expect(stroke.places.last, (x: 1.0, y: 1.0));
+      expect(jsonEncode(stroke.points).length, lessThan(3500));
+    });
+
+    test('pointer encodes exactly', () {
+      expect(
+        jsonDecode(
+          encodePointer(
+            sessionId: 's-42',
+            slideId: 'slide-6',
+            place: (x: 0.25, y: 0.5),
+          ),
+        ),
+        fixture('pointerMove'),
+      );
+      expect(
+        jsonDecode(encodePointer(sessionId: 's-42', slideId: 'slide-6')),
+        fixture('pointerStop'),
+      );
+    });
+
+    test('shared timer decodes and is optional', () {
+      final before =
+          (decodeHostMessage(jsonEncode(fixture('afterNavigationStateEvent')))!
+                  as StateMessage)
+              .state;
+      final text = encodeCommand(
+        requestId: 'example-request-006',
+        state: before,
+        action: PresenterAction.timerSet,
+        minutes: 20,
+      );
+      expect(jsonDecode(text), fixture('timerSetCommand'));
+      final paused =
+          (decodeHostMessage(jsonEncode(fixture('pausedTimerStateEvent')))!
+                  as StateMessage)
+              .state
+              .sharedTimer!;
+      expect((paused.running, paused.minutes), (false, 20));
+      expect(paused.elapsed, const Duration(minutes: 13));
+      expect(decodeSessionState(fixture('waitingState')).sharedTimer, isNull);
+    });
+
+    test('viewer state turns off every command and role is optional', () {
+      final state =
+          (decodeHostMessage(jsonEncode(fixture('viewerStateEvent')))!
+                  as StateMessage)
+              .state;
+      expect(state.isViewer, isTrue);
+      expect((state.deviceNumber, state.controlRequested), (2, true));
+      expect(
+        jsonDecode(encodeControlRequest('example-request-005')),
+        fixture('controlRequest'),
+      );
+      final view = run([StateReceived(state, Duration.zero, opensLink: true)]);
+      expect((view.canNavigate, view.canSetBlackout), (false, false));
+
+      SessionState withRole(Object? role) =>
+          decodeSessionState({...fixture('waitingState'), 'role': role});
+      expect(withRole(null).isViewer, isFalse);
+      expect(withRole('later').isViewer, isTrue);
     });
 
     test('unknown additions are tolerated and broken messages are not', () {

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../annotations/domain/stroke.dart';
 import '../domain/session_state.dart';
 import '../domain/session_view.dart';
 
@@ -82,6 +83,26 @@ SessionState decodeSessionState(Map<String, Object?> json) {
     },
     capabilities: _capabilities(json['capabilities']),
     speakerNotesEnabled: _required<bool>(json, 'speakerNotesEnabled'),
+    // Hosts before V1.1 do not send it.
+    blackedOut: _optional<bool>(json, 'blackedOut') ?? false,
+    role: switch (json['role']) {
+      // Hosts before V1.1 pair a single phone, which controls the show.
+      null || 'presenter' => ClientRole.presenter,
+      // An unknown role gets the fewest controls.
+      _ => ClientRole.viewer,
+    },
+    deviceNumber: _optional<int>(json, 'deviceNumber'),
+    controlRequested: _optional<bool>(json, 'controlRequested') ?? false,
+    sharedTimer: switch (_optional<Map<String, Object?>>(json, 'sharedTimer')) {
+      null => null,
+      final timer => SharedTimer(
+        running: _required<bool>(timer, 'running'),
+        elapsed: Duration(milliseconds: _required<int>(timer, 'elapsedMs')),
+        minutes: _optional<int>(timer, 'minutes'),
+        wasReset: _optional<bool>(timer, 'wasReset') ?? false,
+      ),
+    },
+    drawingCount: _optional<int>(json, 'drawingCount') ?? 0,
     reason: _optional<String>(json, 'reason'),
   );
   if (state.isPresenting &&
@@ -94,19 +115,51 @@ SessionState decodeSessionState(Map<String, Object?> json) {
 String encodeCommand({
   required String requestId,
   required SessionState state,
-  required NavigationAction action,
+  required PresenterAction action,
   String? slideId,
+  int? minutes,
+  Stroke? stroke,
 }) => jsonEncode({
   'type': 'command',
   'requestId': requestId,
   'sessionId': state.sessionId,
   'expectedRevision': state.revision,
   'action': switch (action) {
-    NavigationAction.next => 'next',
-    NavigationAction.previous => 'previous',
-    NavigationAction.gotoSlide => 'goto_slide',
+    PresenterAction.next => 'next',
+    PresenterAction.previous => 'previous',
+    PresenterAction.gotoSlide => 'goto_slide',
+    PresenterAction.blackout => 'blackout',
+    PresenterAction.resume => 'resume',
+    PresenterAction.timerSet => 'timer_set',
+    PresenterAction.timerPause => 'timer_pause',
+    PresenterAction.timerResume => 'timer_resume',
+    PresenterAction.timerReset => 'timer_reset',
+    PresenterAction.draw => 'draw',
+    PresenterAction.undoDrawing => 'undo_drawing',
+    PresenterAction.clearDrawings => 'clear_drawings',
   },
   'slideId': ?slideId,
+  'minutes': ?minutes,
+  'color': ?stroke?.color.name,
+  'width': ?stroke?.width.name,
+  'points': ?stroke?.points,
+});
+
+String encodeControlRequest(String requestId) =>
+    jsonEncode({'type': 'control_request', 'requestId': requestId});
+
+/// Without a place, the pointer disappears.
+String encodePointer({
+  required String sessionId,
+  required String slideId,
+  ({double x, double y})? place,
+}) => jsonEncode({
+  'type': 'pointer',
+  'sessionId': sessionId,
+  'slideId': slideId,
+  'active': place != null,
+  'x': ?place?.x,
+  'y': ?place?.y,
 });
 
 /// Missing or unknown capabilities count as unavailable.
@@ -115,6 +168,10 @@ Capabilities _capabilities(Object? json) => json is Map<String, Object?>
         navigate: json['navigate'] == true,
         preview: json['preview'] == true,
         speakerNotes: json['speakerNotes'] == true,
+        blackout: json['blackout'] == true,
+        sharedTimer: json['sharedTimer'] == true,
+        laserPointer: json['laserPointer'] == true,
+        drawing: json['drawing'] == true,
       )
     : const Capabilities();
 

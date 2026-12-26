@@ -35,6 +35,8 @@ jobs:
         run: flutter build apk --release
       - name: Check permissions and components
         run: python3 ../scripts/check-apk.py build/app/outputs/flutter-apk/app-release.apk
+      - name: Check the licenses of the Android libraries
+        run: python3 ../scripts/android-licenses.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: deckrelay-android-debug-signed

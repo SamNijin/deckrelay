@@ -13,7 +13,7 @@ Make all four required checks on `main` and `develop`.
 
 ## Build on request
 
-Open [Build apps](https://github.com/SamNijin/deckrelay/actions/workflows/build.yml), select **Run workflow**, and choose `both`, `mobile` or `desktop`. The packages appear under **Artifacts** on the finished run.
+Open [Build apps](https://github.com/SamNijin/deckrelay/actions/workflows/build.yml), select **Run workflow**, and choose `both`, `android` or `desktop`. The packages appear under **Artifacts** on the finished run.
 
 ## Build for a release
 

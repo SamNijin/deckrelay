@@ -7,7 +7,7 @@ on:
       apps:
         description: Which app to build
         type: choice
-        options: [both, mobile, desktop]
+        options: [both, android, desktop]
         default: both
   release:
     types: [published]
@@ -35,7 +35,7 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           if [ -z "$TAG" ]; then
-            echo "version=1.0.0-dev" >> "$GITHUB_OUTPUT"
+            echo "version=1.1.0-dev" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
@@ -50,7 +50,7 @@ jobs:
 
   build-desktop:
     needs: prepare
-    if: inputs.apps != 'mobile'
+    if: inputs.apps != 'android'
     runs-on: windows-2025
     timeout-minutes: 20
     defaults:
@@ -70,6 +70,11 @@ jobs:
         run: dotnet test DeckRelay.sln -c Release
       - name: Package
         run: dotnet publish src/DeckRelay.Desktop -c Release -r win-x64 --self-contained -p:Version="$VERSION" -o ../artifacts/desktop
+      - name: Check the license files
+        run: |
+          for name in DeckRelay QRCoder Microsoft.NETCore.App Microsoft.AspNetCore.App Microsoft.WindowsDesktop.App; do
+            compgen -G "../artifacts/desktop/licenses/$name/LICENSE*" || { echo "::error::No license for $name."; exit 1; }
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DeckRelay-windows-unsigned
@@ -77,7 +82,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  build-mobile:
+  build-android:
     needs: prepare
     if: inputs.apps != 'desktop'
     runs-on: ubuntu-24.04
@@ -126,21 +131,22 @@ jobs:
         run: |
           flutter build apk --release --build-name "$VERSION" --build-number "$GITHUB_RUN_NUMBER"
           python3 ../scripts/check-apk.py build/app/outputs/flutter-apk/app-release.apk
-          mkdir -p ../artifacts/mobile
-          cp build/app/outputs/flutter-apk/app-release.apk "../artifacts/mobile/$APK_NAME.apk"
+          python3 ../scripts/android-licenses.py
+          mkdir -p ../artifacts/android
+          cp build/app/outputs/flutter-apk/app-release.apk "../artifacts/android/$APK_NAME.apk"
       - name: Remove the signing key
         if: always()
         run: rm -f "$RUNNER_TEMP/release.jks" android/key.properties
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ steps.signing.outputs.name }}
-          path: artifacts/mobile
+          path: artifacts/android
           if-no-files-found: error
           retention-days: 1
 
   # Release files are permanent; the artifacts above are not.
   attach-to-release:
-    needs: [prepare, build-desktop, build-mobile]
+    needs: [prepare, build-desktop, build-android]
     if: github.event_name == 'release'
     runs-on: ubuntu-24.04
     timeout-minutes: 10

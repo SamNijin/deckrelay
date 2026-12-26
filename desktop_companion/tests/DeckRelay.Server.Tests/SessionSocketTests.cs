@@ -49,6 +49,23 @@ public class SessionSocketTests
     }
 
     [Fact]
+    public async Task TC_F_016_02_Blackout_blocks_navigation_and_refuses_stale_commands()
+    {
+        await using var fixture = await HostFixture.StartPresentingAsync(3);
+        using var socket = await fixture.ConnectAsync();
+        var old = fixture.Snapshot;
+        await socket.SendCommandAsync("black", old, "blackout");
+        Assert.True((bool)(await socket.WaitForAckAsync("black"))["ok"]!);
+
+        await socket.SendCommandAsync("next", fixture.Snapshot, "next");
+        Assert.Equal("blacked_out", (string?)(await socket.WaitForAckAsync("next"))["error"]!["code"]);
+        await socket.SendCommandAsync("late", old, "resume");
+        Assert.Equal("stale_revision", (string?)(await socket.WaitForAckAsync("late"))["error"]!["code"]);
+        Assert.True(fixture.Snapshot.IsBlackedOut);
+        Assert.Equal("slide-3", fixture.Snapshot.Current!.SlideId);
+    }
+
+    [Fact]
     public async Task TC_F_006_02_A_burst_of_taps_moves_once()
     {
         await using var fixture = await HostFixture.StartPresentingAsync();

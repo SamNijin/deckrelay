@@ -7,7 +7,7 @@ import '../../../app/theme.dart';
 import '../../session/application/session_controller.dart';
 import '../../session/domain/session_view.dart';
 
-/// Previous and Next for every mode. Disabled at the ends, while a command is pending and whenever
+/// Previous and Next for every mode, or a hint for viewers. Disabled at the ends, while a command is pending and whenever
 /// the state is not confirmed.
 class NavigationControls extends ConsumerWidget {
   const NavigationControls({
@@ -25,12 +25,15 @@ class NavigationControls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(sessionProvider);
+    if (view.state?.isViewer ?? false) {
+      return const _ViewerHint();
+    }
     final controller = ref.read(sessionProvider.notifier);
     final previous = _button(
       icon: Icons.arrow_back,
       label: 'Previous',
       onPressed: view.canGoPrevious
-          ? () => unawaited(controller.navigate(NavigationAction.previous))
+          ? () => unawaited(controller.send(PresenterAction.previous))
           : null,
       filled: false,
     );
@@ -38,7 +41,7 @@ class NavigationControls extends ConsumerWidget {
       icon: Icons.arrow_forward,
       label: 'Next',
       onPressed: view.canGoNext
-          ? () => unawaited(controller.navigate(NavigationAction.next))
+          ? () => unawaited(controller.send(PresenterAction.next))
           : null,
       filled: true,
     );
@@ -95,6 +98,66 @@ class NavigationControls extends ConsumerWidget {
       child: filled
           ? FilledButton(onPressed: onPressed, child: content)
           : OutlinedButton(onPressed: onPressed, child: content),
+    );
+  }
+}
+
+/// Takes the place of the buttons, so a viewer does not wonder why they are off. The text has a
+/// limited height, because enlarged text must not push the slide or the notes away.
+class _ViewerHint extends ConsumerWidget {
+  const _ViewerHint();
+
+  static const _maxTextHeight = 88.0;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final view = ref.watch(sessionProvider);
+    final theme = Theme.of(context).textTheme;
+    final number = view.state?.deviceNumber;
+    final asked = view.state?.controlRequested ?? false;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: _maxTextHeight),
+          child: SingleChildScrollView(
+            child: Semantics(
+              liveRegion: true,
+              child: Column(
+                children: [
+                  Text(
+                    'Viewing only',
+                    textAlign: TextAlign.center,
+                    style: theme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    '${number == null ? '' : 'This is device $number. '}'
+                    'Another device controls the slideshow.',
+                    textAlign: TextAlign.center,
+                    style: theme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 4),
+        SizedBox(
+          height: minTouchTarget,
+          child: OutlinedButton(
+            onPressed: view.canAskForControl
+                ? ref.read(sessionProvider.notifier).askForControl
+                : null,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(asked ? 'Asked for control' : 'Ask for control'),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

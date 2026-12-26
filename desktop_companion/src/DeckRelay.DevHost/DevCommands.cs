@@ -2,6 +2,7 @@ using System.Globalization;
 using DeckRelay.Core.Adapters;
 using DeckRelay.Mock;
 using DeckRelay.Server;
+using DeckRelay.Server.Serialization;
 
 namespace DeckRelay.DevHost;
 
@@ -16,12 +17,16 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
         Commands on standard input:
           show [N] | show43 [N]   start the 16:9 or 4:3 deck at deck index N
           goto N                  change the slide as the PC keyboard would
+          black on|off            black out the screen as the B key on the PC would
           end                     end the show
           notes on|off            share speaker notes for this session
           busy on|off             simulate a busy presentation app
           edit                    change slide content (new deck revision)
           pair                    print a new pairing payload
-          revoke                  revoke the paired controller
+          devices                 list paired devices, numbered from 1
+          control N               give control to device N
+          grant N on|off          let viewer N read shared speaker notes
+          revoke [N]              revoke device N, or all devices
           status                  print revision and slide
           quit
         """;
@@ -41,6 +46,9 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
             case "goto":
                 adapter.NavigateExternally(Index(argument));
                 break;
+            case "black":
+                adapter.SetBlackoutExternally(argument == "on");
+                break;
             case "end":
                 adapter.EndShow();
                 break;
@@ -55,8 +63,24 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
                 break;
             case "pair":
                 return new { ok = true, qrPayload = host.CreatePairingPayload() };
+            case "devices":
+                return new
+                {
+                    ok = true,
+                    devices = host.Coordinator.Access.Clients.Select(
+                        client => new { client.Number, role = Protocol.Wire(client.Role), client.NotesGranted, client.IsConnected, client.ControlRequested }),
+                };
+            case "control":
+                await host.Coordinator.TransferControlAsync(Device(argument), CancellationToken.None);
+                break;
+            case "grant":
+                host.Coordinator.Access.SetNotesGranted(Device(argument), words.ElementAtOrDefault(2) == "on");
+                break;
+            case "revoke" when argument is not null:
+                host.Pairing.Revoke(Device(argument));
+                break;
             case "revoke":
-                host.Pairing.Revoke();
+                host.Pairing.RevokeAll();
                 break;
             case "status":
                 break;
@@ -66,8 +90,10 @@ internal sealed class DevCommands(CompanionHost host, MockPresentationAdapter ad
 
         await host.Coordinator.RefreshAsync(CancellationToken.None);
         var snapshot = host.Coordinator.Snapshot;
-        return new { ok = true, revision = snapshot.Revision, status = snapshot.Status.ToString(), slideId = snapshot.Current?.SlideId };
+        return new { ok = true, revision = snapshot.Revision, status = snapshot.Status.ToString(), slideId = snapshot.Current?.SlideId, blackedOut = snapshot.IsBlackedOut, pointer = host.LaserPointer.Current, drawings = snapshot.Drawings?.Strokes.Count ?? 0 };
     }
+
+    private string Device(string? number) => host.Coordinator.Access.Clients[Index(number) - 1].ClientId;
 
     private static int Index(string? value) => int.Parse(value ?? "", CultureInfo.InvariantCulture);
 }

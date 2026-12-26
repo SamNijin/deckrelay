@@ -18,9 +18,12 @@ public sealed class PowerPointAdapter : IPresentationAdapter
     private readonly SlideExporter _exporter = new();
     private readonly PowerPointSession _session;
 
-    public PowerPointAdapter(TimeProvider? time = null)
+    /// <param name="time">Clock, for tests.</param>
+    /// <param name="laserPointer">Offers the pointer. Off until it has been verified with a real projector.</param>
+    /// <param name="drawing">Offers drawing, under the same condition.</param>
+    public PowerPointAdapter(TimeProvider? time = null, bool laserPointer = false, bool drawing = false)
     {
-        _session = new PowerPointSession(() => Changed?.Invoke(), time ?? TimeProvider.System);
+        _session = new PowerPointSession(() => Changed?.Invoke(), time ?? TimeProvider.System, laserPointer, drawing);
     }
 
     public event Action? Changed;
@@ -34,6 +37,15 @@ public sealed class PowerPointAdapter : IPresentationAdapter
         () => _session.WithShow(showKey, (scope, window, _) =>
         {
             scope.Use(window.View).GotoSlide(deckIndex, ResetSlide);
+            return true;
+        }),
+        WorkPriority.Control,
+        cancellationToken);
+
+    public Task SetBlackoutAsync(string showKey, bool blackout, CancellationToken cancellationToken) => RunAsync(
+        () => _session.WithShow(showKey, (scope, window, _) =>
+        {
+            scope.Use(window.View).State = blackout ? ShowRules.StateBlackScreen : ShowRules.StateRunning;
             return true;
         }),
         WorkPriority.Control,
