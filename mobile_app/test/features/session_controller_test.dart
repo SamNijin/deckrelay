@@ -39,7 +39,7 @@ void main() {
 
   test('confirms navigation only from host state', () async {
     await start();
-    expect(await session().navigate(NavigationAction.next), isTrue);
+    expect(await session().send(PresenterAction.next), isTrue);
     expect(view().state!.currentSlideId, 'slide-2');
     expect(harness.host.commands.single['expectedRevision'], 1);
   });
@@ -47,16 +47,16 @@ void main() {
   test('TC-F-006-01 sends nothing at the ends or while pending', () async {
     await start();
     harness.host.autoAnswer = false;
-    expect(await session().navigate(NavigationAction.previous), isFalse);
-    unawaited(session().navigate(NavigationAction.next));
-    expect(await session().navigate(NavigationAction.next), isFalse);
+    expect(await session().send(PresenterAction.previous), isFalse);
+    unawaited(session().send(PresenterAction.next));
+    expect(await session().send(PresenterAction.next), isFalse);
     expect(harness.host.commands, hasLength(1));
   });
 
   test('TC-F-011-02 reconnects without repeating the lost command', () async {
     await start();
     harness.host.autoAnswer = false;
-    final moved = session().navigate(NavigationAction.next);
+    final moved = session().send(PresenterAction.next);
     harness.host.failure = _unreachable;
     harness.host.socket!.drop();
     expect(await moved, isFalse);

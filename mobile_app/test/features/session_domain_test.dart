@@ -64,10 +64,34 @@ void main() {
       final text = encodeCommand(
         requestId: 'example-request-001',
         state: state,
-        action: NavigationAction.gotoSlide,
+        action: PresenterAction.gotoSlide,
         slideId: 'slide-6',
       );
       expect(jsonDecode(text), fixture('gotoCommand'));
+    });
+
+    test('blackout uses explicit commands and is optional', () {
+      final before =
+          (decodeHostMessage(jsonEncode(fixture('afterNavigationStateEvent')))!
+                  as StateMessage)
+              .state;
+      final text = encodeCommand(
+        requestId: 'example-request-003',
+        state: before,
+        action: PresenterAction.blackout,
+      );
+      expect(jsonDecode(text), fixture('blackoutCommand'));
+      final event = decodeHostMessage(
+        jsonEncode(fixture('blackedOutStateEvent')),
+      );
+      expect((event! as StateMessage).state.blackedOut, isTrue);
+
+      // A V1.0 host sends neither field.
+      final old = {...fixture('waitingState')}
+        ..remove('blackedOut')
+        ..['capabilities'] = {'navigate': true};
+      expect(decodeSessionState(old).blackedOut, isFalse);
+      expect(decodeSessionState(old).capabilities.blackout, isFalse);
     });
 
     test('unknown additions are tolerated and broken messages are not', () {

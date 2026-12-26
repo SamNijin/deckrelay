@@ -80,10 +80,10 @@ void main() {
 
     // Slide 4 is hidden.
     final session = phone.read(sessionProvider.notifier);
-    expect(await session.navigate(NavigationAction.next), isTrue);
+    expect(await session.send(PresenterAction.next), isTrue);
     expect(view().state!.currentDeckIndex, 5);
     expect(
-      await session.navigate(NavigationAction.gotoSlide, slideId: 'slide-12'),
+      await session.send(PresenterAction.gotoSlide, slideId: 'slide-12'),
       isTrue,
     );
     expect(view().state!.currentDeckIndex, 12);
@@ -132,6 +132,22 @@ void main() {
       () => view().state!.status == SessionStatus.waiting,
       'show ended',
     );
+  });
+
+  test('TC-F-016-02 black screen and back on the real host', () async {
+    await host.run('show 3');
+    await pair();
+    await onSlide('slide-3');
+    final session = phone.read(sessionProvider.notifier);
+    expect(await session.setBlackout(blackout: true), isTrue);
+    expect(view().state!.blackedOut, isTrue);
+    expect(await session.send(PresenterAction.next), isFalse);
+    expect(await session.setBlackout(blackout: false), isTrue);
+    expect(view().state!.blackedOut, isFalse);
+    expect(view().state!.currentSlideId, 'slide-3');
+
+    await host.run('black on');
+    await until(() => view().state!.blackedOut, 'black from the PC');
   });
 
   test('TC-F-011-02 reconnects to the current slide', () async {

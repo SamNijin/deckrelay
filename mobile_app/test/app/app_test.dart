@@ -130,6 +130,62 @@ void main() {
     expect(find.text('Slide 1, 1 of 5 visible'), findsOneWidget);
   });
 
+  testWidgets('TC-F-016-01 black screen blocks slide changes until shown', (
+    tester,
+  ) async {
+    final harness = await open(tester, host: FakeHost(slide: 3));
+    await tester.tap(find.byTooltip('Make screen black'));
+    await settle(tester);
+    expect(find.text('The screen is black'), findsOneWidget);
+    expect(find.byTooltip('Make screen black'), findsNothing);
+    expect(enabled(tester, 'Next'), isFalse);
+    expect(enabled(tester, 'Previous'), isFalse);
+
+    await tester.tap(find.byTooltip('Show slide'));
+    await settle(tester);
+    expect(find.text('The screen is black'), findsNothing);
+    expect(enabled(tester, 'Next'), isTrue);
+    expect(harness.host.slide, 3);
+    expect(harness.host.commands.map((command) => command['action']), [
+      'blackout',
+      'resume',
+    ]);
+  });
+
+  testWidgets('TC-F-016-01 follows the PC and hides what is unsupported', (
+    tester,
+  ) async {
+    final harness = await open(tester);
+    bool canShowSlide() =>
+        tester
+            .widget<IconButton>(
+              find.ancestor(
+                of: find.byIcon(Icons.visibility),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .onPressed !=
+        null;
+    harness.host.change(() => harness.host.blackout = true);
+    await settle(tester);
+    expect(find.text('The screen is black'), findsOneWidget);
+    harness.host.failure = const HostFailure(HostFailureKind.unreachable, 'x');
+    harness.host.socket!.drop();
+    await settle(tester);
+    expect(canShowSlide(), isFalse);
+    harness.host.failure = null;
+    await settle(tester);
+    expect(canShowSlide(), isTrue);
+
+    harness.host.change(() {
+      harness.host
+        ..blackout = false
+        ..canBlackout = false;
+    });
+    await settle(tester);
+    expect(find.byTooltip('Make screen black'), findsNothing);
+  });
+
   testWidgets('TC-F-007-01 picker marks the slide and cancel sends nothing', (
     tester,
   ) async {
@@ -243,7 +299,7 @@ void main() {
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
-        await open(
+        final harness = await open(
           tester,
           host: FakeHost(slide: 2)
             ..notesShared = true
@@ -258,6 +314,14 @@ void main() {
         await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
         await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         await expectLater(tester, meetsGuideline(textContrastGuideline));
+
+        // The way back from a black screen must never need scrolling.
+        harness.host.change(() => harness.host.blackout = true);
+        await settle(tester);
+        expect(find.byTooltip('Show slide').hitTestable(), findsOneWidget);
+        expect(find.text('The screen is black').hitTestable(), findsOneWidget);
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         semantics.dispose();
       });
     }
