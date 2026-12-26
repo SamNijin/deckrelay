@@ -18,7 +18,7 @@ Control a PowerPoint slideshow from your Android phone over your own Wi-Fi. No a
 - **Choose a layout:** presenter, clicker with large buttons, or teleprompter.
 - **Recover from Wi-Fi loss:** the phone reconnects and shows the actual slide before the buttons work again.
 
-Animations and video are not shown on the phone. V1.0 supports one phone at a time.
+Animations and video are not shown on the phone. V1.0 supports one phone at a time. The development version can pair more phones that only watch, but it cannot hand over control from the companion window yet.
 
 ## How it works
 
@@ -30,7 +30,7 @@ Android phone  <-- encrypted, local network only -->  Windows companion  <-->  P
 2. Scan its QR code with the phone. The code works once and expires after two minutes.
 3. Start your slideshow in PowerPoint and control it from the phone.
 
-The QR code tells the phone exactly which computer to trust. You can revoke the phone at any time. Notes and slide images are never saved on the phone. The [security policy](SECURITY.md) has the details.
+The QR code tells the phone exactly which computer to trust. You can revoke access at any time. Notes and slide images are never saved on the phone. The [security policy](SECURITY.md) has the details.
 
 ## Requirements
 
