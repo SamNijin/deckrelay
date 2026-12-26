@@ -2,7 +2,11 @@
 
 This records actual changes, not planned features. See ROADMAP.md for future releases.
 
-## Unreleased — V1.1 in progress
+## Unreleased — V1.1.0
+
+The first release. It combines the V1.0 and V1.1 milestones.
+
+### V1.1 features
 
 - Added blackout and resume from the phone, confirmed by the computer (F-016, ADR-0010). Not yet run against PowerPoint.
 - Added pairing of up to eight devices with one presenter and read-only viewers, enforced by the computer (F-017, ADR-0011).
@@ -11,7 +15,7 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 - Added a laser pointer in an overlay window (F-014, ADR-0013). With PowerPoint it is off unless the companion starts with `--pointer`, because it has not been tested with a real slideshow.
 - Added temporary drawings above the slide with undo and clear (F-015, ADR-0014). With PowerPoint they are off unless the companion starts with `--drawing`, for the same reason.
 
-## Unreleased — V1.0 implementation in progress
+### V1.0 features
 
 - Added the engine-neutral .NET core: session identity and revisions, hidden-slide mapping, confirmed navigation, preview and notes policy, timer anchor (F-002, F-004, F-005, F-006, F-008, F-009).
 - Added the synthetic adapter and an adapter contract test suite (F-012).

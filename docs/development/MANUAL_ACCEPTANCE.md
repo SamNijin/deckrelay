@@ -1,17 +1,17 @@
-# Manual acceptance plan for V1.0
+# Manual acceptance plan for V1.1.0
 
-These checks need real hardware and block the V1.0 release. **None has been run yet.** Use synthetic slides and notes only.
+These checks need real hardware and block the V1.1.0 release, which contains V1.0 and V1.1. **None has been run yet.** Use synthetic slides and notes only.
 
 ## Setup
 
 - Windows 10 or 11 with desktop PowerPoint, signed in to an interactive session.
-- An Android phone on the same private Wi-Fi or hotspot.
+- Two Android phones on the same private Wi-Fi or hotspot.
 - **Deck A:** 20 slides, 16:9. Hide slides 4 and 11. Leave the notes of slide 2 blank and give every other slide two paragraphs of notes.
 - **Deck B:** 5 slides, 4:3.
 
 Record the Windows, Office, Android and device versions, the commit, the date and the result of each check in the matching feature document.
 
-## Checks
+## V1.0 checks
 
 | Test ID | Steps | Expected |
 |---|---|---|
@@ -32,7 +32,7 @@ Record the Windows, Office, Android and device versions, the commit, the date an
 
 ## V1.1 checks
 
-These do not block V1.0, unless V1.0 is released from code that already contains them.
+These block the release too, because it contains these features. Run them after the V1.0 checks.
 
 | Test ID | Steps | Expected |
 |---|---|---|
