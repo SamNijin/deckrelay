@@ -36,7 +36,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-009-03 | manual | Background/resume and start new slideshow; compare elapsed with host snapshot. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `mobile_app/lib/features/timer`, `desktop_companion/src/DeckRelay.Core/Timer`; PR pending.
+- Implementation paths / PR: `mobile_app/lib/features/timer`, `desktop_companion/src/DeckRelay.Core/Timer`; PR [#2](https://github.com/SamNijin/deckrelay/pull/2), [#5](https://github.com/SamNijin/deckrelay/pull/5), [#6](https://github.com/SamNijin/deckrelay/pull/6).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. Flutter 3.44.6 `local_rules_test.dart`, `app_test.dart`; .NET SDK 10.0.405 `SessionTests`: passed. TC-F-009-03 needs a real phone.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

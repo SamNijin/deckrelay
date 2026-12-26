@@ -38,7 +38,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-011-03 | manual | Disable Wi-Fi on phone during show; restore and confirm actual current slide. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `mobile_app/lib/core/network`, `mobile_app/lib/features/session/application`; PR pending.
+- Implementation paths / PR: `mobile_app/lib/core/network`, `mobile_app/lib/features/session/application`; PR [#5](https://github.com/SamNijin/deckrelay/pull/5), [#6](https://github.com/SamNijin/deckrelay/pull/6).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, Flutter 3.44.6. `session_controller_test.dart` (lost command is not repeated, images leave the cache with their session), `security_test.dart` and `test/e2e/host_e2e_test.dart` (reconnect to the current slide on the real .NET host): passed. TC-F-011-03 needs a real phone.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.

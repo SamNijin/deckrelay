@@ -1,6 +1,6 @@
 # CI workflows
 
-Every pull request and every push to `main` runs these checks. **None has run on GitHub yet**, because the repository has not been pushed.
+Every pull request and every push to `main` runs these checks. All four first passed together on 2026-12-26 for pull request [#7](https://github.com/SamNijin/deckrelay/pull/7): [desktop](https://github.com/SamNijin/deckrelay/actions/runs/51934796209), [mobile and end-to-end](https://github.com/SamNijin/deckrelay/actions/runs/51934796074).
 
 | Check name | Workflow | What it does | Artifact |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Every pull request and every push to `main` runs these checks. **None has run on
 | `deckrelay-end-to-end` | `mobile.yml` | Runs the app's networking against the real .NET server | |
 | `deckrelay-windows-mock` | `desktop.yml` | Locked restore, format, build, test, package on Windows | `deckrelay-windows-unsigned` |
 
-After the first run, make all four required checks on `main`.
+Make all four required checks on `main`.
 
 ## Test a pull request
 

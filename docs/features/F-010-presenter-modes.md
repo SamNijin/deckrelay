@@ -38,7 +38,7 @@ Results record actual runs only; anything not executed stays **Not run**.
 | TC-F-010-03 | manual | Presenter/clicker/teleprompter on phone and tablet layout, with screen-reader checks. | Not run |
 
 ## Implementation and test evidence
-- Implementation paths / PR: `mobile_app/lib/features/{presentation,settings}`, `mobile_app/lib/app`; PR pending.
+- Implementation paths / PR: `mobile_app/lib/features/{presentation,settings}`, `mobile_app/lib/app`; PR [#5](https://github.com/SamNijin/deckrelay/pull/5), [#6](https://github.com/SamNijin/deckrelay/pull/6).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu. Flutter 3.44.6 `flutter test test/app/app_test.dart`: passed. TC-F-010-03 needs real devices.
 - Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
 - Update this file and the feature register in the same PR as code and tests.
