@@ -6,6 +6,10 @@ This records actual changes, not planned features. See ROADMAP.md for future rel
 
 The first release. It combines the V1.0 and V1.1 milestones.
 
+### Packages
+
+- Added the license texts of all distributed components to the app and the Windows package, with a CI check for new Android libraries.
+
 ### V1.1 features
 
 - Added blackout and resume from the phone, confirmed by the computer (F-016, ADR-0010). Not yet run against PowerPoint.

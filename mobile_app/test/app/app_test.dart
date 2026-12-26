@@ -60,6 +60,13 @@ void main() {
     await settle(tester);
   }
 
+  testWidgets('opens the license texts before pairing', (tester) async {
+    await open(tester, paired: false);
+    await tester.tap(find.byTooltip('Licenses'));
+    await settle(tester);
+    expect(find.byType(LicensePage), findsOneWidget);
+  });
+
   testWidgets('pairs manually and shows why pairing failed', (tester) async {
     final harness = await open(tester, paired: false);
     Future<void> submit(String fingerprint) async {

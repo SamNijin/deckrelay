@@ -70,6 +70,11 @@ jobs:
         run: dotnet test DeckRelay.sln -c Release
       - name: Package
         run: dotnet publish src/DeckRelay.Desktop -c Release -r win-x64 --self-contained -p:Version="$VERSION" -o ../artifacts/desktop
+      - name: Check the license files
+        run: |
+          for name in DeckRelay QRCoder Microsoft.NETCore.App Microsoft.AspNetCore.App Microsoft.WindowsDesktop.App; do
+            compgen -G "../artifacts/desktop/licenses/$name/LICENSE*" || { echo "::error::No license for $name."; exit 1; }
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: DeckRelay-windows-unsigned
@@ -126,6 +131,7 @@ jobs:
         run: |
           flutter build apk --release --build-name "$VERSION" --build-number "$GITHUB_RUN_NUMBER"
           python3 ../scripts/check-apk.py build/app/outputs/flutter-apk/app-release.apk
+          python3 ../scripts/android-licenses.py
           mkdir -p ../artifacts/android
           cp build/app/outputs/flutter-apk/app-release.apk "../artifacts/android/$APK_NAME.apk"
       - name: Remove the signing key

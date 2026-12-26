@@ -10,6 +10,14 @@ Runs the format, analysis, build and test checks for both applications, includin
 
 The script **has not been run on Windows yet**. Its individual commands pass on Linux, where the packaging and checksum steps are untested.
 
+## android-licenses.py (any platform)
+
+```sh
+python3 scripts/android-licenses.py
+```
+
+Fails if the app does not list the license of an Android library in the release build, or if a license is unknown. Run it after `flutter build apk --release`. After a dependency change, run it with `--update` and review the difference.
+
 ## check-apk.py (any platform)
 
 ```sh

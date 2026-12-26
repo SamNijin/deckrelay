@@ -33,7 +33,9 @@ Direct dependencies, checked on 2026-12-26 against the license file or metadata 
 | wakelock_plus 1.8.2 | https://pub.dev/packages/wakelock_plus | BSD-3-Clause |
 | zxing2 0.2.4 | https://pub.dev/packages/zxing2 | BSD-3-Clause; Dart port of ZXing (Apache-2.0) |
 
-The other Dart packages in the lock file use BSD, MIT or Apache-2.0 licenses, except `dbus` (MPL-2.0), which is used only on Linux. Android libraries that Gradle adds, such as AndroidX CameraX, still need a license review before release.
+The other Dart packages in the lock file use BSD, MIT or Apache-2.0 licenses, except `dbus` (MPL-2.0), which is used only on Linux.
+
+Gradle adds 109 Android libraries, such as AndroidX CameraX, Tink and Guava. Their published metadata was reviewed on 2026-12-26: all use Apache-2.0, except the Protocol Buffers part of AndroidX DataStore (BSD-3-Clause). CameraX also contains [libyuv](https://chromium.googlesource.com/libyuv/libyuv/) (BSD-3-Clause). The [full list](mobile_app/assets/licenses/android_libraries.txt) is part of the app, and CI fails if a library is missing from it or has an unknown license.
 
 ### Distributed with the desktop companion
 
@@ -54,7 +56,9 @@ Microsoft PowerPoint is not included. The companion automates the user's install
 
 GitHub Actions are pinned to commits in [.github](.github/workflows/README.md), and no action source is included.
 
-## Before release
+## License texts in the packages
 
-- Include the license texts of distributed dependencies in the APK and the Windows package.
-- Review transitive and Android library licenses.
+- **Android app:** the info button on the connect screen opens all license texts. Flutter collects those of the Dart packages and its engine; the rest are in [assets/licenses](mobile_app/assets/licenses).
+- **Windows package:** the `licenses` folder contains the texts for DeckRelay, .NET, ASP.NET Core, Windows Desktop and QRCoder, including the third-party notices of .NET.
+
+After a change to the app's dependencies, build the APK, run `python3 scripts/android-licenses.py --update` and review the difference.
