@@ -9,7 +9,7 @@ enum LinkStatus {
   replaced,
 }
 
-enum NavigationAction { next, previous, gotoSlide }
+enum PresenterAction { next, previous, gotoSlide, blackout, resume }
 
 class PendingCommand {
   const PendingCommand(this.requestId, {this.ack});
@@ -42,11 +42,14 @@ class SessionView {
 
   bool get isLive => link == LinkStatus.live;
 
+  bool get _canCommand =>
+      isLive && pending == null && (state?.isPresenting ?? false);
+
+  /// The slide cannot be changed while the audience sees a black screen.
   bool get canNavigate =>
-      isLive &&
-      pending == null &&
-      (state?.isPresenting ?? false) &&
-      state!.capabilities.navigate;
+      _canCommand && state!.capabilities.navigate && !state!.blackedOut;
+
+  bool get canSetBlackout => _canCommand && state!.capabilities.blackout;
 
   bool get canGoNext => canNavigate && state!.nextSlideId != null;
 

@@ -10,6 +10,7 @@ import '../../settings/application/settings_controller.dart';
 import '../../settings/domain/settings.dart';
 import '../../slide_picker/presentation/slide_picker_screen.dart';
 import '../../timer/presentation/countdown_dialog.dart';
+import 'blackout_controls.dart';
 import 'navigation_controls.dart';
 import 'presenter_view.dart';
 import 'session_status_bar.dart';
@@ -37,6 +38,7 @@ class PresentationScreen extends ConsumerWidget {
       appBar: AppBar(
         title: Text(deckName ?? 'Slideshow'),
         actions: [
+          const BlackoutButton(),
           IconButton(
             onPressed: () => _openPicker(context),
             tooltip: 'Change slide',

@@ -42,7 +42,7 @@ class _SlidePickerScreenState extends ConsumerState<SlidePickerScreen> {
     }
     final moved = await ref
         .read(sessionProvider.notifier)
-        .navigate(NavigationAction.gotoSlide, slideId: slide.slideId);
+        .send(PresenterAction.gotoSlide, slideId: slide.slideId);
     if (moved && mounted) {
       Navigator.of(context).pop();
     }
