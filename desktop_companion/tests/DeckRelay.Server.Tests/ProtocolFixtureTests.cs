@@ -40,6 +40,8 @@ public class ProtocolFixtureTests
             new SessionSnapshot { Revision = 10, Status = SessionStatus.Waiting }, At("2026-12-25T09:59:50Z")));
         AssertMatches("sessionStateEvent", SessionStateEvent.From(Presenting(5, 11), At("2026-12-25T10:12:35Z")));
         AssertMatches("afterNavigationStateEvent", SessionStateEvent.From(Presenting(6, 12), At("2026-12-25T10:12:36Z")));
+        AssertMatches("blackedOutStateEvent", SessionStateEvent.From(
+            Presenting(6, 13) with { IsBlackedOut = true }, At("2026-12-25T10:12:40Z")));
     }
 
     [Fact]
@@ -60,7 +62,9 @@ public class ProtocolFixtureTests
     public void Command_and_acknowledgements_match()
     {
         Assert.True(CommandParser.TryParse(Encoding.UTF8.GetBytes(Fixtures["gotoCommand"]!.ToJsonString()), out _, out var command));
-        Assert.Equal(new NavigationCommand("example-request-001", "s-42", 11, NavigationAction.GotoSlide, "slide-6"), command);
+        Assert.Equal(new PresenterCommand("example-request-001", "s-42", 11, PresenterAction.GotoSlide, "slide-6"), command);
+        Assert.True(CommandParser.TryParse(Encoding.UTF8.GetBytes(Fixtures["blackoutCommand"]!.ToJsonString()), out _, out command));
+        Assert.Equal(new PresenterCommand("example-request-003", "s-42", 12, PresenterAction.Blackout), command);
         AssertMatches("commandAck", CommandAck.From(new CommandResult("example-request-001", 12, null)));
         AssertMatches("staleCommandAck", CommandAck.From(new CommandResult(
             "example-request-002", 12, new DomainError(ErrorCode.StaleRevision, "Refresh state before navigating."))));
@@ -114,7 +118,7 @@ public class ProtocolFixtureTests
             Slides = slides,
             Current = slides.Find($"slide-{deckIndex}"),
             Timer = new TimerAnchor(At("2026-12-25T10:00:00Z"), TimerAnchorKind.ShowBegin),
-            Capabilities = new AdapterCapabilities(true, true, true),
+            Capabilities = new AdapterCapabilities(true, true, true, true),
             SpeakerNotesEnabled = true,
         };
     }

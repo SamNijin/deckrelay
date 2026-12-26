@@ -107,7 +107,7 @@ public class ContentServiceTests
         await fixture.PresentAsync();
         var image = previews.GetAsync(fixture.Snapshot.SessionId!, "slide-1", 1, CoordinatorFixture.Token);
 
-        var result = await fixture.SendAsync(Navigation.NavigationAction.Next).WaitAsync(TimeSpan.FromSeconds(5));
+        var result = await fixture.SendAsync(Navigation.PresenterAction.Next).WaitAsync(TimeSpan.FromSeconds(5));
         Assert.True(result.Ok);
         Assert.False(image.IsCompleted);
         release.SetResult();
