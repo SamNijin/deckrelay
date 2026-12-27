@@ -99,6 +99,19 @@ class WaitingScreen extends ConsumerWidget {
           'PowerPoint is not installed',
           'DeckRelay needs desktop PowerPoint on your computer.',
         ),
+        (SessionStatus.unavailable, 'presentation_app_not_connected') => (
+          Icons.link_off,
+          'PowerPoint is open but not connected',
+          'On your computer, click another window once. If that does not '
+              'help, start PowerPoint and DeckRelay normally, not as '
+              'administrator.',
+        ),
+        (SessionStatus.unavailable, 'presentation_app_unreachable') => (
+          Icons.sync_problem,
+          'PowerPoint is not answering',
+          'Close any open dialog in PowerPoint on your computer. If that does '
+              'not help, see Activity in the DeckRelay window.',
+        ),
         (SessionStatus.unavailable, _) => (
           Icons.power_settings_new,
           'PowerPoint is not running',

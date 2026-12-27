@@ -12,6 +12,7 @@ The first release. It combines the V1.0 and V1.1 milestones.
 
 ### Fixes
 
+- A slideshow is no longer reported as "PowerPoint is not running" when one slide title or the window handle cannot be read. The phone names the actual problem, and the companion keeps the error in its log (BUG-0002). Not yet confirmed with real PowerPoint.
 - The companion no longer connects to PowerPoint while it is starting, and keeps one connection instead of a new one every 400 ms. A failed start now shows a message and writes an error log (BUG-0001). Not yet confirmed on Windows.
 
 ### Companion window

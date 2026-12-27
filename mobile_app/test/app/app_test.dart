@@ -106,6 +106,20 @@ void main() {
     expect(harness.screen.enabled, isFalse);
   });
 
+  for (final (reason, title) in [
+    ('presentation_app_not_running', 'PowerPoint is not running'),
+    ('presentation_app_not_connected', 'PowerPoint is open but not connected'),
+    ('presentation_app_unreachable', 'PowerPoint is not answering'),
+  ]) {
+    testWidgets('BUG_0002 $reason has its own message', (tester) async {
+      await open(
+        tester,
+        host: FakeHost(status: 'unavailable')..reason = reason,
+      );
+      expect(find.text(title), findsOneWidget);
+    });
+  }
+
   testWidgets('explains unsupported shows and offers no controls', (
     tester,
   ) async {

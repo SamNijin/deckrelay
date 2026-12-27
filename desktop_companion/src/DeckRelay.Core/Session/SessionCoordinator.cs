@@ -47,6 +47,12 @@ public sealed class SessionCoordinator : IAsyncDisposable
     /// </summary>
     public event Action<SessionSnapshot>? SnapshotChanged;
 
+    /// <summary>
+    /// Raised when failed reads make the session unavailable, once until a read succeeds again. For
+    /// local diagnosis only: the exception must not reach clients.
+    /// </summary>
+    public event Action<Exception>? ReadFailed;
+
     public SessionSnapshot Snapshot => _snapshot;
 
     public AccessRegister Access { get; } = new();
@@ -499,6 +505,10 @@ public sealed class SessionCoordinator : IAsyncDisposable
             {
                 var reason = exception.Failure == AdapterFailure.Busy ? "presentation_app_busy" : "presentation_app_unreachable";
                 PublishInactive(SessionStatus.Unavailable, reason);
+                if (_readFailures == _options.ToleratedReadFailures)
+                {
+                    ReadFailed?.Invoke(exception);
+                }
             }
 
             return;

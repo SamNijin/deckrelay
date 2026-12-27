@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -39,9 +40,18 @@ internal static class ErrorReport
         {
             text.AppendLine()
                 .AppendLine(CultureInfo.InvariantCulture, $"{current.GetType().FullName} (0x{current.HResult:X8})")
-                .AppendLine(new System.Diagnostics.StackTrace(current, fNeedFileInfo: false).ToString());
+                .Append(Locations(current));
         }
 
         return text.ToString();
     }
+
+    /// <summary>File names without folders, because those belong to the computer that built the app.</summary>
+    private static string Locations(Exception exception) => string.Concat(
+        new StackTrace(exception, fNeedFileInfo: true).GetFrames().Select(frame =>
+        {
+            var method = frame.GetMethod();
+            var line = frame.GetFileName() is { } file ? $" in {Path.GetFileName(file)}:{frame.GetFileLineNumber()}" : "";
+            return $"   at {method?.DeclaringType?.FullName}.{method?.Name}{line}{Environment.NewLine}";
+        }));
 }
