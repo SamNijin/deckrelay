@@ -32,6 +32,6 @@ internal static class StatusText
     };
 
     public static string DescribeSlide(SessionSnapshot snapshot) => snapshot.Current is { } current
-        ? $"{snapshot.PresentationName}: slide {current.DeckIndex} ({current.Order} of {snapshot.Slides.Slides.Count} visible)"
+        ? $"Showing slide {current.DeckIndex} ({current.Order} of {snapshot.Slides.Slides.Count} visible)"
         : "";
 }
