@@ -6,10 +6,10 @@ public sealed record PreviewOptions
     public int SlidesAhead { get; init; } = 3;
 
     /// <summary>The rest of the deck waits this long after a slide change, so it does not disturb the presenter.</summary>
-    public TimeSpan QuietTime { get; init; } = TimeSpan.FromSeconds(2);
+    public TimeSpan QuietTime { get; init; } = TimeSpan.FromSeconds(1);
 
-    /// <summary>Shortest pause between two images for the rest of the deck. Slow slides get a longer one.</summary>
-    public TimeSpan MinimumPause { get; init; } = TimeSpan.FromMilliseconds(250);
+    /// <summary>Pause between two images for the rest of the deck, so PowerPoint can handle its own work.</summary>
+    public TimeSpan Pause { get; init; } = TimeSpan.FromMilliseconds(100);
 
     /// <summary>The rest of the deck is prepared up to this size, so it never pushes out images in use.</summary>
     public long DeckBudgetBytes { get; init; } = 48 * 1024 * 1024;

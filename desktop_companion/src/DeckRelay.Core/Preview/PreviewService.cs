@@ -34,7 +34,6 @@ public sealed class PreviewService : IDisposable
     private PreviewStatistics _statistics = new();
     private long _slideChangedAt;
     private long _lastDeckExportAt;
-    private TimeSpan _pause;
     private bool _reported;
     private bool _disposed;
 
@@ -225,7 +224,7 @@ public sealed class PreviewService : IDisposable
         }
 
         var quiet = _options.QuietTime - _time.GetElapsedTime(_slideChangedAt);
-        var pause = _lastDeckExportAt == 0 ? TimeSpan.Zero : _pause - _time.GetElapsedTime(_lastDeckExportAt);
+        var pause = _lastDeckExportAt == 0 ? TimeSpan.Zero : _options.Pause - _time.GetElapsedTime(_lastDeckExportAt);
         var remaining = quiet > pause ? quiet : pause;
         if (remaining > TimeSpan.Zero)
         {
@@ -317,10 +316,7 @@ public sealed class PreviewService : IDisposable
             {
                 lock (_lock)
                 {
-                    // PowerPoint rests at least as long as it worked.
-                    var duration = _time.GetElapsedTime(started);
                     _lastDeckExportAt = _time.GetTimestamp();
-                    _pause = duration > _options.MinimumPause ? duration : _options.MinimumPause;
                 }
             }
         }

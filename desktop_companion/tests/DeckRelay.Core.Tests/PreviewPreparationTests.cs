@@ -8,7 +8,7 @@ namespace DeckRelay.Core.Tests;
 /// <summary>Which images PowerPoint is asked for, and in which order.</summary>
 public sealed class PreviewPreparationTests : IAsyncLifetime
 {
-    private static readonly PreviewOptions Fast = new() { QuietTime = TimeSpan.Zero, MinimumPause = TimeSpan.Zero };
+    private static readonly PreviewOptions Fast = new() { QuietTime = TimeSpan.Zero, Pause = TimeSpan.Zero };
 
     private readonly RecordingAdapter _adapter = new();
     private readonly SessionCoordinator _coordinator;
