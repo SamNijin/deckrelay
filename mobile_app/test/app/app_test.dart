@@ -60,6 +60,14 @@ void main() {
     await settle(tester);
   }
 
+  testWidgets('shows the logo before pairing', (tester) async {
+    await open(tester, paired: false);
+    expect(
+      find.image(const AssetImage('assets/images/logo.png')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('opens the license texts before pairing', (tester) async {
     await open(tester, paired: false);
     await tester.tap(find.byTooltip('Licenses'));
