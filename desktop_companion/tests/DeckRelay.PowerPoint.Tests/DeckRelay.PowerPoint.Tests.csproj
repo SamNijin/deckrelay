@@ -3,6 +3,8 @@
     <!-- Pure rules run on any system; tests marked WindowsFact need Windows. -->
     <TargetFramework>net10.0-windows</TargetFramework>
     <IsPackable>false</IsPackable>
+    <!-- Image conversion needs the Windows desktop libraries, which only exist there. -->
+    <TestImages Condition="$([MSBuild]::IsOSPlatform('Windows'))">true</TestImages>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
@@ -12,5 +14,12 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/DeckRelay.PowerPoint/DeckRelay.PowerPoint.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TestImages)' == 'true'">
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <Compile Include="../../src/DeckRelay.Desktop/Preview/PhotoCompressor.cs" LinkBase="Preview" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(TestImages)' != 'true'">
+    <Compile Remove="PhotoCompressorTests.cs" />
   </ItemGroup>
 </Project>
