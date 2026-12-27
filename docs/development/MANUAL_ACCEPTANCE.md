@@ -45,6 +45,7 @@ These block the release too, because it contains these features. Run them after 
 
 ## Also confirm
 
-- Closing PowerPoint during a show ends its process in Task Manager while DeckRelay keeps running.
+- Opening PowerPoint while DeckRelay already runs works normally, also with a cold start and by double-clicking a deck (BUG-0001).
+- Closing PowerPoint, with and without a show, ends its process in Task Manager while DeckRelay keeps running.
 - Opening a modal dialog in PowerPoint shows the busy state and recovers.
 - Windows asks for firewall access on the first Start. Allow private networks only.

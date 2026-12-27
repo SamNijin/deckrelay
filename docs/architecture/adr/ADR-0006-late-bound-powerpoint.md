@@ -18,7 +18,7 @@ Use late binding. Keep every COM call in `DeckRelay.PowerPoint`, on one single-t
 - Events are hints. If subscribing fails, a 400 ms poll still finds every change.
 - Only calls that Office refused to start are retried. A navigation with an unknown outcome is never repeated.
 - Work that was cancelled while queued never runs, so a timed-out navigation cannot happen later.
-- A PowerPoint reference is held only while a show runs, so the companion does not keep a closed PowerPoint alive.
+- A PowerPoint reference is held only while PowerPoint has a visible window, so the companion neither disturbs a starting PowerPoint nor keeps a closed one alive. (Changed on 2026-12-27 for [BUG-0001](../../bugs/BUG-0001-powerpoint-attach.md); before, it was held only during a show.)
 - Exports have lower priority than reads, navigation and notes.
 
 ## Consequences

@@ -1,4 +1,17 @@
 {
   "schemaVersion": 1,
-  "bugs": []
+  "bugs": [
+    {
+      "id": "BUG-0001",
+      "title": "Companion disturbs PowerPoint while it opens, and can fail to start silently",
+      "status": "in_progress",
+      "severity": "high",
+      "featureIds": [
+        "F-002",
+        "F-001"
+      ],
+      "issue": "Reported by the owner on 2026-12-27; GitHub issue not created yet",
+      "path": "BUG-0001-powerpoint-attach.md"
+    }
+  ]
 }

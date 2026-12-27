@@ -10,6 +10,10 @@ The first release. It combines the V1.0 and V1.1 milestones.
 
 - Added the license texts of all distributed components to the app and the Windows package, with a CI check for new Android libraries.
 
+### Fixes
+
+- The companion no longer connects to PowerPoint while it is starting, and keeps one connection instead of a new one every 400 ms. A failed start now shows a message and writes an error log (BUG-0001). Not yet confirmed on Windows.
+
 ### V1.1 features
 
 - Added blackout and resume from the phone, confirmed by the computer (F-016, ADR-0010). Not yet run against PowerPoint.

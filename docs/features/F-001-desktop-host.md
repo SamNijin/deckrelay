@@ -39,5 +39,5 @@ Results record actual runs only; anything not executed stays **Not run**.
 ## Implementation and test evidence
 - Implementation paths / PR: `desktop_companion/src/DeckRelay.Server/{CompanionHost,ProtocolListener,HostOptions}.cs`, `desktop_companion/src/DeckRelay.Desktop`; PR [#3](https://github.com/SamNijin/deckrelay/pull/3), [#4](https://github.com/SamNijin/deckrelay/pull/4).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `HostLifecycleTests` and `MainViewModelTests`: passed. The WPF window compiles but has not been run. TC-F-001-03 needs Windows with PowerPoint.
-- Known defects: none recorded; see [bug register](../bugs/README.md). This is not a claim that the feature has no bugs.
+- Known defects: [BUG-0001](../bugs/BUG-0001-powerpoint-attach.md), in progress.
 - Update this file and the feature register in the same PR as code and tests.
