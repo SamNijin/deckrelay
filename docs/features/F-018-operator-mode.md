@@ -13,7 +13,7 @@ Give host operator clear control over paired devices and session permissions.
 - Show connected devices, roles, transfer requests, notes scope and revoke controls.
 - One window with cards for the slideshow, devices, connection and activity. Only the controls that apply to the current state are shown. Colors follow Windows contrast themes.
 - Require explicit confirmation for disruptive actions; record safe diagnostic events.
-- Both apps show the same logo as app icon and in the interface. The source is `docs/brand/logo.svg`.
+- Both apps show the same logo as app icon and in the interface. The source is `docs/brand/logo.svg`. Their colors come from the logo; text keeps a contrast of at least 4.5 to 1.
 
 ## Modules and responsibilities
 - `desktop_companion/src/DeckRelay.Desktop/Devices`
