@@ -18,6 +18,14 @@ python3 scripts/android-licenses.py
 
 Fails if the app does not list the license of an Android library in the release build, or if a license is unknown. Run it after `flutter build apk --release`. After a dependency change, run it with `--update` and review the difference.
 
+## build-icons.py (needs Inkscape and Pillow)
+
+```sh
+python3 scripts/build-icons.py
+```
+
+Draws the logo in `docs/brand/` and all icons of both apps. Run it after changing the logo in the script, and commit the results. Icons below 64 pixels use a simplified logo.
+
 ## check-apk.py (any platform)
 
 ```sh
