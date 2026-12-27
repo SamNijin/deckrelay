@@ -228,7 +228,7 @@ public sealed class MainViewModel : INotifyPropertyChanged
         Error = Addresses.Count == 0 ? "No private network was found. Join Wi-Fi or start a hotspot." : null;
     }
 
-    private void AddLog(string text)
+    internal void AddLog(string text)
     {
         Log.Insert(0, $"{_time.GetLocalNow():HH:mm:ss}  {text}");
         if (Log.Count > MaxLogEntries)
