@@ -39,5 +39,5 @@ Results record actual runs only; anything not executed stays **Not run**.
 ## Implementation and test evidence
 - Implementation paths / PR: `desktop_companion/src/DeckRelay.Server/{CompanionHost,ProtocolListener,HostOptions}.cs`, `desktop_companion/src/DeckRelay.Desktop`; PR [#3](https://github.com/SamNijin/deckrelay/pull/3), [#4](https://github.com/SamNijin/deckrelay/pull/4).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `HostLifecycleTests` and `MainViewModelTests`: passed. 2026-12-27: the package was started under Wine 10 on Linux with synthetic slides, and the window was checked by screenshot. Connecting a phone cannot be tested there, because Wine does not support the certificate. This does not replace the Windows checks. TC-F-001-03 needs Windows with PowerPoint.
-- Known defects: [BUG-0001](../bugs/BUG-0001-powerpoint-attach.md), in progress.
+- Known defects: [BUG-0001](../bugs/BUG-0001-powerpoint-attach.md), fixed.
 - Update this file and the feature register in the same PR as code and tests.

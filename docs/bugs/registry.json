@@ -4,25 +4,43 @@
     {
       "id": "BUG-0001",
       "title": "Companion disturbs PowerPoint while it opens, and can fail to start silently",
-      "status": "in_progress",
+      "status": "released",
       "severity": "high",
       "featureIds": [
         "F-002",
         "F-001"
       ],
       "issue": "https://github.com/SamNijin/deckrelay/issues/27",
-      "path": "BUG-0001-powerpoint-attach.md"
+      "path": "BUG-0001-powerpoint-attach.md",
+      "rootCause": "Most likely: the companion connected to PowerPoint again on every poll, also while it was starting, and a failed start showed no message.",
+      "solutionSummary": "Connect only when a PowerPoint window is visible and keep that connection; report a failed start and write an error log.",
+      "verificationEvidence": "Owner confirmation of 2026-12-27, recorded in https://github.com/SamNijin/deckrelay/issues/27",
+      "mergedPR": "https://github.com/SamNijin/deckrelay/pull/26",
+      "regressionTests": [
+        "AttachTests",
+        "ErrorReportTests"
+      ],
+      "fixedVersion": "1.1.0-beta.2"
     },
     {
       "id": "BUG-0002",
       "title": "Phone shows \"PowerPoint is not running\" when a slideshow starts",
-      "status": "in_progress",
+      "status": "released",
       "severity": "high",
       "featureIds": [
         "F-002"
       ],
       "issue": "https://github.com/SamNijin/deckrelay/issues/31",
-      "path": "BUG-0002-slideshow-not-detected.md"
+      "path": "BUG-0002-slideshow-not-detected.md",
+      "rootCause": "Most likely: a missing window handle, an unreadable slide title or an unknown window class made a running slideshow unreadable.",
+      "solutionSummary": "Read a show without these details, recognize all PowerPoint windows, and name the actual problem.",
+      "verificationEvidence": "Owner confirmation of 2026-12-27, recorded in https://github.com/SamNijin/deckrelay/issues/31",
+      "mergedPR": "https://github.com/SamNijin/deckrelay/pull/30",
+      "regressionTests": [
+        "ShowReadingTests",
+        "SessionTests"
+      ],
+      "fixedVersion": "1.1.0-beta.3"
     }
   ]
 }
