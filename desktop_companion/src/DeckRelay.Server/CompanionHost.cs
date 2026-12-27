@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using DeckRelay.Core.Adapters;
 using DeckRelay.Core.Notes;
@@ -27,12 +28,17 @@ public sealed class CompanionHost : IAsyncDisposable
     private bool _disposed;
 
     /// <summary>Takes ownership of <paramref name="adapter"/>.</summary>
-    public CompanionHost(IPresentationAdapter adapter, TimeProvider? time = null, CoordinatorOptions? coordinatorOptions = null)
+    public CompanionHost(
+        IPresentationAdapter adapter,
+        TimeProvider? time = null,
+        CoordinatorOptions? coordinatorOptions = null,
+        PreviewOptions? previewOptions = null)
     {
         _adapter = adapter;
         _time = time ?? TimeProvider.System;
         Coordinator = new SessionCoordinator(adapter, _time, coordinatorOptions);
-        _previews = new PreviewService(Coordinator, adapter, _store);
+        _previews = new PreviewService(Coordinator, adapter, _store, previewOptions);
+        _previews.DeckReady += ReportPreviews;
         _notes = new NotesService(Coordinator, adapter);
         LaserPointer = new PointerService(Coordinator, _time);
         Pairing = new PairingService(_time, Coordinator.Access);
@@ -129,6 +135,16 @@ public sealed class CompanionHost : IAsyncDisposable
         finally
         {
             _lifecycle.Release();
+        }
+    }
+
+    private void ReportPreviews(PreviewStatistics images)
+    {
+        if (images.Count > 0)
+        {
+            Diagnostic?.Invoke(string.Create(
+                CultureInfo.InvariantCulture,
+                $"{images.Count} slide images are ready. PowerPoint took {images.TotalTime.TotalSeconds / images.Count:0.0} s for each, at most {images.SlowestTime.TotalSeconds:0.0} s. Average size: {images.TotalBytes / images.Count / 1024} KB."));
         }
     }
 
