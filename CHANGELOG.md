@@ -17,7 +17,7 @@ The first release. It combines the V1.0 and V1.1 milestones.
 
 ### Slide images
 
-- The companion prepares slide images in advance and sends photos as JPEG, so slides with photos should appear sooner on the phone (F-005, ADR-0015). Not yet measured with PowerPoint.
+- The phone loads all slides in the background, and the companion prepares their images in advance and sends photos as JPEG, so slides should appear at once (F-005, ADR-0015). Not yet measured with PowerPoint.
 
 ### Companion window
 
