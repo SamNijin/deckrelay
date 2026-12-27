@@ -47,23 +47,26 @@ final slideListProvider = FutureProvider<List<SlideSummary>>((ref) async {
   return const [];
 }, retry: (_, _) => null);
 
+/// An image that is already here is available at once, without a loading state in between.
 final previewProvider = FutureProvider.autoDispose
-    .family<Uint8List, PreviewKey>((ref, key) async {
-      final cache = ref.watch(previewCacheProvider);
-      if (cache[key] case final image?) {
-        return image;
-      }
-      // A failed image is requested again as soon as the link returns.
-      final isLive = ref.watch(sessionProvider.select((view) => view.isLive));
-      final repository = ref.watch(slideRepositoryProvider);
-      if (!isLive || repository == null) {
-        throw _offline;
-      }
-      final image = await repository.image(key);
-      final state = ref.mounted ? ref.read(sessionProvider).state : null;
-      if (state?.sessionId == key.sessionId &&
-          state?.deckRevision == key.deckRevision) {
-        cache[key] = image;
-      }
-      return image;
-    }, retry: (_, _) => null);
+    .family<Uint8List, PreviewKey>(
+      (ref, key) => ref.watch(previewCacheProvider)[key] ?? _load(ref, key),
+      retry: (_, _) => null,
+    );
+
+Future<Uint8List> _load(Ref ref, PreviewKey key) async {
+  final cache = ref.watch(previewCacheProvider);
+  // A failed image is requested again as soon as the link returns.
+  final isLive = ref.watch(sessionProvider.select((view) => view.isLive));
+  final repository = ref.watch(slideRepositoryProvider);
+  if (!isLive || repository == null) {
+    throw _offline;
+  }
+  final image = await repository.image(key);
+  final state = ref.mounted ? ref.read(sessionProvider).state : null;
+  if (state?.sessionId == key.sessionId &&
+      state?.deckRevision == key.deckRevision) {
+    cache[key] = image;
+  }
+  return image;
+}
