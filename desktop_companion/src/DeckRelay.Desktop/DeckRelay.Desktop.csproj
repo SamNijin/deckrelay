@@ -13,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Resource Include="DeckRelay.ico" />
+    <Resource Include="Logo.png" />
   </ItemGroup>
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />

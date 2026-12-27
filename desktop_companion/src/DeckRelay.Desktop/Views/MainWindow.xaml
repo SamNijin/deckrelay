@@ -18,7 +18,7 @@
     <Border DockPanel.Dock="Top" Background="{DynamicResource Card}" BorderBrush="{DynamicResource CardBorder}"
             BorderThickness="0,0,0,1" Padding="24,12">
       <DockPanel>
-        <Image Source="/DeckRelay.ico" Width="32" Height="32" Margin="0,0,12,0" />
+        <Image Source="/Logo.png" Width="40" Height="40" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality" />
         <TextBlock Text="DeckRelay" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"
                    AutomationProperties.HeadingLevel="Level1" />
         <Border HorizontalAlignment="Right" VerticalAlignment="Center" CornerRadius="14" Padding="12,5" Margin="16,0,0,0"

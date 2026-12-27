@@ -16,6 +16,7 @@ class SlideRepository {
 
   final HostTransport _transport;
   final Queue<Completer<void>> _waiting = Queue();
+  final Map<PreviewKey, Future<Uint8List>> _running = {};
   int _loading = 0;
 
   Future<List<SlideSummary>> slides(String sessionId, int deckRevision) async {
@@ -37,7 +38,12 @@ class SlideRepository {
     throw _unreadable;
   }
 
-  Future<Uint8List> image(PreviewKey key) async {
+  /// Two callers that need the same image at the same time share one download.
+  Future<Uint8List> image(PreviewKey key) => _running[key] ??= _load(
+    key,
+  ).whenComplete(() => unawaited(_running.remove(key)));
+
+  Future<Uint8List> _load(PreviewKey key) async {
     if (_loading >= _maxParallelImages) {
       final turn = Completer<void>();
       _waiting.add(turn);

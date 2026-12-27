@@ -6,12 +6,16 @@ class MessageView extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.message,
+    this.showLogo = false,
     this.busy = false,
     this.actions = const [],
     super.key,
   });
 
   final IconData icon;
+
+  /// Shows the app logo instead of [icon].
+  final bool showLogo;
   final String title;
   final String message;
   final bool busy;
@@ -28,7 +32,15 @@ class MessageView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 56, color: theme.colorScheme.primary),
+              if (showLogo)
+                Image.asset(
+                  'assets/images/logo.png',
+                  width: 128,
+                  height: 128,
+                  excludeFromSemantics: true,
+                )
+              else
+                Icon(icon, size: 56, color: theme.colorScheme.primary),
               const SizedBox(height: 16),
               Semantics(
                 header: true,

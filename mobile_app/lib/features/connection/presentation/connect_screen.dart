@@ -30,6 +30,7 @@ class ConnectScreen extends ConsumerWidget {
       body: SafeArea(
         child: MessageView(
           icon: Icons.cast_connected,
+          showLogo: true,
           title: isPairing ? 'Pairing…' : 'Connect to your computer',
           message:
               connection?.notice ??

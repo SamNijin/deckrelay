@@ -7,6 +7,7 @@ import '../features/connection/application/connection_controller.dart';
 import '../features/connection/presentation/connect_screen.dart';
 import '../features/connection/presentation/waiting_screen.dart';
 import '../features/presentation/presentation/presentation_screen.dart';
+import '../features/preview/application/deck_loader.dart';
 import '../features/preview/application/preview_providers.dart';
 import '../features/session/application/session_controller.dart';
 import 'composition/ports.dart';
@@ -51,7 +52,9 @@ class _HomeState extends ConsumerState<_Home> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(previewCacheProvider);
+    ref
+      ..watch(previewCacheProvider)
+      ..watch(deckLoaderProvider);
     ref.listen(
       sessionProvider.select(
         (view) => view.isLive && (view.state?.isPresenting ?? false),

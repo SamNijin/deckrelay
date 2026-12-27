@@ -14,6 +14,12 @@ class PreviewCache {
 
   int get length => _images.length;
 
+  /// Loading more in advance would push out images that are already here.
+  bool get isNearlyFull => _bytes > maxBytes * 0.9;
+
+  /// Unlike reading the image, this does not count as using it.
+  bool contains(PreviewKey key) => _images.containsKey(key);
+
   Uint8List? operator [](PreviewKey key) {
     final image = _images.remove(key);
     if (image != null) {
