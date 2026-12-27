@@ -7,10 +7,13 @@ namespace DeckRelay.Desktop.Views;
 internal sealed class TrayIcon : IDisposable
 {
     private readonly NotifyIcon _icon;
+    private readonly Icon _image;
 
     public TrayIcon(Action open)
     {
-        _icon = new NotifyIcon { Icon = SystemIcons.Application, Text = "DeckRelay", Visible = true };
+        using var file = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/DeckRelay.ico")).Stream;
+        _image = new Icon(file, SystemInformation.SmallIconSize);
+        _icon = new NotifyIcon { Icon = _image, Text = "DeckRelay", Visible = true };
         _icon.DoubleClick += (_, _) => open();
         _icon.ContextMenuStrip = new ContextMenuStrip();
         _icon.ContextMenuStrip.Items.Add("Open DeckRelay", null, (_, _) => open());
@@ -21,5 +24,6 @@ internal sealed class TrayIcon : IDisposable
         _icon.Visible = false;
         _icon.ContextMenuStrip?.Dispose();
         _icon.Dispose();
+        _image.Dispose();
     }
 }

@@ -14,6 +14,7 @@
     <!-- Compiled without WPF on purpose: this keeps view models free of UI types. -->
     <Compile Include="../../src/DeckRelay.Desktop/ViewModels/*.cs" LinkBase="ViewModels" />
     <Compile Include="../../src/DeckRelay.Desktop/Devices/*.cs" LinkBase="Devices" />
+    <Compile Include="../../src/DeckRelay.Desktop/ErrorReport.cs" />
     <ProjectReference Include="../../src/DeckRelay.Mock/DeckRelay.Mock.csproj" />
     <ProjectReference Include="../../src/DeckRelay.Server/DeckRelay.Server.csproj" />
   </ItemGroup>

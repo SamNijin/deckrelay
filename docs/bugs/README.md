@@ -1,12 +1,12 @@
 # Bug register and verified solutions
 
-**Status:** no accepted application bugs are recorded. Neither application has been released or run on real hardware yet, so an empty list does not mean they are free of bugs.
+**Status:** one accepted bug is in progress. The applications have not been released, and the acceptance checks on real hardware are not complete.
 
 Use this durable index plus [registry.json](registry.json). For each accepted public issue, allocate a unique BUG-NNNN ID, document the report/reproduction and add a record in this folder using [bug template](../templates/BUG_TEMPLATE.md). Record root cause and verified solution on fixing it; link GitHub issue, feature, PR, regression tests and release version.
 
 | Bug ID | Affected feature | Severity | Status | Record |
 |---|---|---|---|---|
-| None recorded | — | — | — | — |
+| BUG-0001 | F-002, F-001 | High | in_progress | [PowerPoint disturbed while opening; silent failed start](BUG-0001-powerpoint-attach.md) |
 
 Allowed states: reported, triaged, reproduced, in_progress, fixed, released, cannot_reproduce, duplicate, closed_not_planned. Fixed requires evidence of actual solution and verified regression, not just a workaround or hypothesis. Affected versions and GitHub issue/PR links must reflect actual data; future release tags remain pending until tagged. Update index/registry/feature docs/changelog in the same PR as fixes.
 

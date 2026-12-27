@@ -23,12 +23,15 @@ internal static class StatusText
         {
             "presentation_app_not_installed" => "Desktop PowerPoint is not installed.",
             "presentation_app_busy" => "PowerPoint is busy. Close any open dialog in PowerPoint.",
+            "presentation_app_not_connected" =>
+                "PowerPoint is open but not connected yet. Click another window once. If that does not help, start both apps normally, not as administrator.",
+            "presentation_app_unreachable" => "PowerPoint is not answering. Close any open dialog, or restart PowerPoint.",
             "starting" => "Starting…",
             _ => "PowerPoint is not running.",
         },
     };
 
     public static string DescribeSlide(SessionSnapshot snapshot) => snapshot.Current is { } current
-        ? $"{snapshot.PresentationName}: slide {current.DeckIndex} ({current.Order} of {snapshot.Slides.Slides.Count} visible)"
+        ? $"Showing slide {current.DeckIndex} ({current.Order} of {snapshot.Slides.Slides.Count} visible)"
         : "";
 }

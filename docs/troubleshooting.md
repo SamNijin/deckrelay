@@ -8,6 +8,8 @@ These are expected situations, not confirmed defects. Most have not been tried o
 | QR expires or pin mismatch | Time, exact host certificate fingerprint, whether host regenerated cert | Every Start creates a new certificate, so pair again after a restart; fail closed. Never bypass TLS. |
 | Pair rejected | One active controller, code already used, token expiry/rate limit | Revoke previous controller on desktop, retry with new QR. |
 | PowerPoint unavailable / waiting | Installed desktop Office, interactive session, slideshow not running | Start supported linear show; check Office running/permissions, avoid launching duplicate COM process. |
+| Companion does not open | Whole package folder extracted; `%LOCALAPPDATA%\DeckRelay\error.log`; Windows event log, Application, source .NET Runtime | Attach the error log to the issue. It contains no slide content or paths. |
+| "PowerPoint is open but not connected" | One of the apps runs as administrator, or PowerPoint has just started | Click another window once. Start both apps normally. |
 | Unsupported show | Multiple active shows, hidden current slide or custom/range/branching | Use a supported standard linear show, don’t infer missing state. |
 | Navigation pending/stuck | Network or Office busy, ack/state race, stale revision | Disable commands until fresh snapshot; do not repeat blindly. Log safe request ID and actual current slide ID. |
 | Outdated/missing preview | Session, deckRevision, slide ID, export busy | Refresh metadata and request affected image; show placeholder, preserve controls. |

@@ -103,6 +103,21 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public string Slide => StatusText.DescribeSlide(_host.Coordinator.Snapshot);
 
+    public bool IsPresenting => CanShareNotes;
+
+    public string PresentationName => _host.Coordinator.Snapshot.PresentationName ?? "";
+
+    /// <summary>Position among the visible slides, for the progress bar.</summary>
+    public int SlideOrder => _host.Coordinator.Snapshot.Current?.Order ?? 0;
+
+    public int SlideCount => _host.Coordinator.Snapshot.Slides.Slides.Count;
+
+    public bool HasError => !string.IsNullOrEmpty(Error);
+
+    public bool HasPairingCode => LiveOffer is not null;
+
+    public bool HasNoDevices => Clients.Count == 0;
+
     public string Connection => !IsRunning ? "Connection is off."
         : Clients is not { Count: > 0 } clients ? "Ready to pair."
         : clients.FirstOrDefault(client => client.CanControl) is { } presenter ? $"Device {presenter.Number} is the presenter."
@@ -143,6 +158,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
             NotifyAll();
         }
     }
+
+    /// <summary>Shows an unexpected error without interrupting the session.</summary>
+    internal void ReportProblem(string text) => Error = text;
 
     private async Task StartAsync()
     {

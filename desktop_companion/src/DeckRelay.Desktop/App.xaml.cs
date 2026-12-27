@@ -17,12 +17,42 @@ public partial class App : System.Windows.Application
     protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        _host = new CompanionHost(e.Args.Contains("--mock") ? CreateMock() : CreatePowerPoint(e.Args));
-        var viewModel = new MainViewModel(_host, action => Dispatcher.InvokeAsync(action), Confirm);
-        MainWindow = new MainWindow(viewModel);
-        MainWindow.Show();
-        _ = new OverlayWindow(_host);
-        await _host.InitializeAsync(CancellationToken.None);
+        AppDomain.CurrentDomain.UnhandledException += (_, error) => ErrorReport.TryWrite((Exception)error.ExceptionObject);
+        try
+        {
+            if (SystemParameters.HighContrast)
+            {
+                Resources.MergedDictionaries[0] = new ResourceDictionary
+                {
+                    Source = new Uri("pack://application:,,,/Views/HighContrastColors.xaml"),
+                };
+            }
+
+            _host = new CompanionHost(e.Args.Contains("--mock") ? CreateMock() : CreatePowerPoint(e.Args));
+            var viewModel = new MainViewModel(_host, action => Dispatcher.InvokeAsync(action), Confirm);
+            MainWindow = new MainWindow(viewModel);
+            MainWindow.Show();
+            _ = new OverlayWindow(_host);
+            await _host.InitializeAsync(CancellationToken.None);
+            DispatcherUnhandledException += (_, error) =>
+            {
+                // A window error must not end a running presentation session.
+                error.Handled = true;
+                ErrorReport.TryWrite(error.Exception);
+                viewModel.ReportProblem($"Something went wrong in this window. Details: {ErrorReport.FilePath}");
+            };
+        }
+        catch (Exception exception)
+        {
+            // Without this the process would end with no window and no message.
+            var details = ErrorReport.TryWrite(exception) ? $"\n\nDetails were saved to:\n{ErrorReport.FilePath}" : "";
+            System.Windows.MessageBox.Show(
+                $"DeckRelay could not start ({exception.GetBaseException().GetType().Name}).{details}",
+                "DeckRelay",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            Shutdown(1);
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
