@@ -22,6 +22,7 @@ The first release. It combines the V1.0 and V1.1 milestones.
 ### Logo
 
 - Added the DeckRelay logo as the icon of both apps, in the companion window and on the first screen of the phone app.
+- Matched the colors of both apps to the logo: sand, ink and sage, with a dark version on the phone.
 
 ### Companion window
 
