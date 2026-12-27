@@ -19,6 +19,10 @@ The first release. It combines the V1.0 and V1.1 milestones.
 
 - The phone loads all slides in the background, and the companion prepares their images in advance and sends photos as JPEG, so slides should appear at once (F-005, ADR-0015). Not yet measured with PowerPoint.
 
+### Logo
+
+- Added the DeckRelay logo as the icon of both apps, in the companion window and on the first screen of the phone app.
+
 ### Companion window
 
 - Redesigned the companion window in the colors of the phone app, with an app icon, a slide progress bar and one card each for the slideshow, devices, connection and activity (F-001, F-018).
