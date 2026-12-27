@@ -1,6 +1,8 @@
 using System.Windows;
 using DeckRelay.Core.Adapters;
+using DeckRelay.Core.Preview;
 using DeckRelay.Desktop.Overlay;
+using DeckRelay.Desktop.Preview;
 using DeckRelay.Desktop.ViewModels;
 using DeckRelay.Desktop.Views;
 using DeckRelay.Mock;
@@ -28,7 +30,9 @@ public partial class App : System.Windows.Application
                 };
             }
 
-            _host = new CompanionHost(e.Args.Contains("--mock") ? CreateMock() : CreatePowerPoint(e.Args));
+            _host = new CompanionHost(
+                e.Args.Contains("--mock") ? CreateMock() : CreatePowerPoint(e.Args),
+                previewOptions: new PreviewOptions { Compact = PhotoCompressor.Compact });
             var viewModel = new MainViewModel(_host, action => Dispatcher.InvokeAsync(action), Confirm);
             MainWindow = new MainWindow(viewModel);
             MainWindow.Show();
