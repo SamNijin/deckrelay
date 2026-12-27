@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using DeckRelay.Core.Adapters;
 using DeckRelay.PowerPoint.Com;
+using Microsoft.CSharp.RuntimeBinder;
 
 namespace DeckRelay.PowerPoint.Session;
 
@@ -142,8 +143,14 @@ internal sealed class PowerPointSession(
 
     private static ScreenArea? ReadArea(ComScope scope, dynamic window, dynamic presentation)
     {
+        long handle = WindowHandle(window);
+        if (handle == 0)
+        {
+            return null;
+        }
+
         var page = scope.Use(presentation.PageSetup);
-        return SlideAreaReader.Read(new IntPtr((long)window.HWND), (float)page.SlideWidth, (float)page.SlideHeight);
+        return SlideAreaReader.Read(new IntPtr(handle), (float)page.SlideWidth, (float)page.SlideHeight);
     }
 
     private void RefreshDeck(ComScope scope, dynamic presentation, string showKey, string currentId)
@@ -173,7 +180,20 @@ internal sealed class PowerPointSession(
         _deckReadAt = time.GetTimestamp();
     }
 
+    /// <summary>A title only helps the reader, so one that cannot be read must not hide the slideshow.</summary>
     private static string? ReadTitle(ComScope scope, dynamic slide)
+    {
+        try
+        {
+            return ReadTitleText(scope, slide);
+        }
+        catch (Exception exception) when (IsMissing(exception))
+        {
+            return null;
+        }
+    }
+
+    private static string? ReadTitleText(ComScope scope, dynamic slide)
     {
         var shapes = scope.Use(slide.Shapes);
         if ((int)shapes.HasTitle != True)
@@ -190,7 +210,28 @@ internal sealed class PowerPointSession(
 
     /// <summary>The generation separates two runs of the same file that reuse a window handle.</summary>
     private string ShowKey(dynamic window, dynamic presentation) =>
-        $"{_generation}:{(long)window.HWND}:{(string)presentation.FullName}";
+        $"{_generation}:{WindowHandle(window)}:{(string)presentation.FullName}";
+
+    /// <summary>The handle, or 0 when this PowerPoint does not offer it. Controlling a show works without it.</summary>
+    private static long WindowHandle(dynamic window)
+    {
+        try
+        {
+            return (long)window.HWND;
+        }
+        catch (Exception exception) when (IsMissing(exception))
+        {
+            return 0;
+        }
+    }
+
+    /// <summary>PowerPoint answered, but has no such value. Busy and closed are handled by the callers.</summary>
+    private static bool IsMissing(Exception exception) => exception switch
+    {
+        COMException error => OfficeCall.Classify(error.HResult) == AdapterFailure.Failed,
+        RuntimeBinderException or MissingMemberException or ArgumentException or NotImplementedException => true,
+        _ => false,
+    };
 
     private object? Attach(out string unavailable)
     {

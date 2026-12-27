@@ -7,6 +7,7 @@ internal static partial class NativeMethods
     public const uint QueueAllInput = 0x04FF;
     public const uint WaitInputAvailable = 0x0004;
     public const uint RemoveMessage = 0x0001;
+    public const uint NativeObjectModel = 0xFFFFFFF0;
     public const uint Infinite = 0xFFFFFFFF;
 
     [LibraryImport("ole32.dll", StringMarshalling = StringMarshalling.Utf16)]
@@ -32,7 +33,17 @@ internal static partial class NativeMethods
     public static partial IntPtr DispatchMessage(in Message message);
 
     [LibraryImport("user32.dll", EntryPoint = "FindWindowExW", StringMarshalling = StringMarshalling.Utf16)]
-    public static partial IntPtr FindWindowEx(IntPtr parent, IntPtr after, string windowClass, string? title);
+    public static partial IntPtr FindWindowEx(IntPtr parent, IntPtr after, string? windowClass, string? title);
+
+    [LibraryImport("user32.dll", EntryPoint = "GetClassNameW", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial int GetClassName(IntPtr window, [Out] char[] name, int length);
+
+    [LibraryImport("user32.dll")]
+    public static partial uint GetWindowThreadProcessId(IntPtr window, out uint processId);
+
+    [DllImport("oleacc.dll")]
+    public static extern int AccessibleObjectFromWindow(
+        IntPtr window, uint objectId, ref Guid interfaceId, [MarshalAs(UnmanagedType.IDispatch)] out object? instance);
 
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
