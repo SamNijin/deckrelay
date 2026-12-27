@@ -3,7 +3,7 @@
 - Status: in_progress
 - Severity: high
 - Feature ID: [F-002](../features/F-002-powerpoint-session.md), [F-001](../features/F-001-desktop-host.md)
-- GitHub issue: not created yet; reported by the owner directly
+- GitHub issue: [#27](https://github.com/SamNijin/deckrelay/issues/27); first reported by the owner directly
 - Affected version / environment: development build of 1.1.0; Windows 10 and Windows 11, exact builds and Office version not recorded
 - Owner: SamNijin
 - Reported / verified dates: 2026-12-27 / not verified on Windows
@@ -37,4 +37,4 @@ Residual risk: a crash inside Windows or .NET itself still shows no message. The
 - Windows 10 and 11 with real PowerPoint: **Not run**. Use TC-F-001-03, TC-F-002-03 and "Also confirm" in the [manual acceptance plan](../development/MANUAL_ACCEPTANCE.md).
 
 ## Resolution and release
-Merged PR/commit: pending; fixed version/tag: pending. The status stays in_progress until both Windows versions are checked.
+Merged PR/commit: [#26](https://github.com/SamNijin/deckrelay/pull/26) contains the changes above; fixed version/tag: pending. The status stays in_progress until both Windows versions are checked.
