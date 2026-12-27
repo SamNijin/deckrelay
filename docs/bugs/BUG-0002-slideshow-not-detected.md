@@ -3,7 +3,7 @@
 - Status: in_progress
 - Severity: high
 - Feature ID: [F-002](../features/F-002-powerpoint-session.md)
-- GitHub issue: not created yet; reported by the owner directly
+- GitHub issue: [#31](https://github.com/SamNijin/deckrelay/issues/31); first reported by the owner directly
 - Affected version / environment: 1.1.0-beta.2 on Windows; Windows and PowerPoint versions not recorded
 - Owner: SamNijin
 - Reported / verified dates: 2026-12-27 / not verified on Windows
@@ -38,4 +38,4 @@ Residual risk: if PowerPoint refuses another call, the show is still unavailable
 - Windows with real PowerPoint and a phone: **Not run**. Use TC-F-002-03 in the [manual acceptance plan](../development/MANUAL_ACCEPTANCE.md).
 
 ## Resolution and release
-Merged PR/commit: pending; fixed version/tag: pending. The status stays in_progress until a real slideshow has been controlled.
+Pull request: [#30](https://github.com/SamNijin/deckrelay/pull/30), not merged yet; fixed version/tag: pending. The status stays in_progress until a real slideshow has been controlled.

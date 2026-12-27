@@ -21,7 +21,7 @@
       "featureIds": [
         "F-002"
       ],
-      "issue": "Reported by the owner on 2026-12-27; GitHub issue not created yet",
+      "issue": "https://github.com/SamNijin/deckrelay/issues/31",
       "path": "BUG-0002-slideshow-not-detected.md"
     }
   ]
