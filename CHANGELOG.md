@@ -14,11 +14,15 @@ The first release. It combines the V1.0 and V1.1 milestones.
 
 - The companion no longer connects to PowerPoint while it is starting, and keeps one connection instead of a new one every 400 ms. A failed start now shows a message and writes an error log (BUG-0001). Not yet confirmed on Windows.
 
+### Companion window
+
+- Redesigned the companion window in the colors of the phone app, with an app icon, a slide progress bar and one card each for the slideshow, devices, connection and activity (F-001, F-018).
+
 ### V1.1 features
 
 - Added blackout and resume from the phone, confirmed by the computer (F-016, ADR-0010). Not yet run against PowerPoint.
 - Added pairing of up to eight devices with one presenter and read-only viewers, enforced by the computer (F-017, ADR-0011).
-- Added a device list to the companion window: give control, allow notes, revoke one or all devices, and answer requests for control from viewers (F-018). The window has not been run yet.
+- Added a device list to the companion window: give control, allow notes, revoke one or all devices, and answer requests for control from viewers (F-018).
 - Added a timer shared by all devices, which the presenter can set, pause, resume and reset (F-019, ADR-0012).
 - Added a laser pointer in an overlay window (F-014, ADR-0013). With PowerPoint it is off unless the companion starts with `--pointer`, because it has not been tested with a real slideshow.
 - Added temporary drawings above the slide with undo and clear (F-015, ADR-0014). With PowerPoint they are off unless the companion starts with `--drawing`, for the same reason.

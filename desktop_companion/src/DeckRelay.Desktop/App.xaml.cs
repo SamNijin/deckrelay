@@ -20,6 +20,14 @@ public partial class App : System.Windows.Application
         AppDomain.CurrentDomain.UnhandledException += (_, error) => ErrorReport.TryWrite((Exception)error.ExceptionObject);
         try
         {
+            if (SystemParameters.HighContrast)
+            {
+                Resources.MergedDictionaries[0] = new ResourceDictionary
+                {
+                    Source = new Uri("pack://application:,,,/Views/HighContrastColors.xaml"),
+                };
+            }
+
             _host = new CompanionHost(e.Args.Contains("--mock") ? CreateMock() : CreatePowerPoint(e.Args));
             var viewModel = new MainViewModel(_host, action => Dispatcher.InvokeAsync(action), Confirm);
             MainWindow = new MainWindow(viewModel);

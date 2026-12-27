@@ -32,6 +32,8 @@ public sealed class MainViewModelTests : IAsyncLifetime
     {
         Assert.False(_viewModel.IsRunning);
         Assert.Null(_viewModel.PairingCode);
+        Assert.False(_viewModel.HasPairingCode);
+        Assert.True(_viewModel.HasNoDevices);
         Assert.True(_viewModel.Start.CanExecute(null));
         Assert.False(_viewModel.Stop.CanExecute(null));
     }
@@ -41,6 +43,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
     {
         await _viewModel.Start.ExecuteAsync();
         Assert.Contains("certSha256", _viewModel.PairingCode, StringComparison.Ordinal);
+        Assert.True(_viewModel.HasPairingCode);
         Assert.Contains("https://127.0.0.1:", _viewModel.ManualPairing, StringComparison.Ordinal);
         await _viewModel.Stop.ExecuteAsync();
         Assert.Null(_viewModel.PairingCode);
@@ -66,6 +69,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         _viewModel.Port = "abc";
         await _viewModel.Start.ExecuteAsync();
         Assert.Contains("1024", _viewModel.Error, StringComparison.Ordinal);
+        Assert.True(_viewModel.HasError);
 
         using var occupied = new TcpListener(IPAddress.Loopback, 0);
         occupied.Start();
@@ -83,6 +87,7 @@ public sealed class MainViewModelTests : IAsyncLifetime
         await _host.Coordinator.RefreshAsync(default);
         Assert.False(_viewModel.NotesShared);
         Assert.Contains("slide 5 (4 of 18 visible)", _viewModel.Slide, StringComparison.Ordinal);
+        Assert.Equal((4, 18), (_viewModel.SlideOrder, _viewModel.SlideCount));
 
         _viewModel.NotesShared = true;
         await _host.Coordinator.RefreshAsync(default);

@@ -2,7 +2,7 @@
 
 A Windows app that reads and controls the slideshow already running in desktop PowerPoint, and serves it to paired phones over the local network.
 
-**Status:** V1.0 and V1.1 are implemented and will be released together as V1.1.0. The server, session logic and view model are tested with synthetic slides. The PowerPoint adapter and the window compile but **have not been run against PowerPoint**. See the [manual acceptance plan](../docs/development/MANUAL_ACCEPTANCE.md).
+**Status:** V1.0 and V1.1 are implemented and will be released together as V1.1.0. The server, session logic and view model are tested with synthetic slides. The PowerPoint adapter **has not passed its checks with real PowerPoint**, and [BUG-0001](../docs/bugs/BUG-0001-powerpoint-attach.md) is still open. See the [manual acceptance plan](../docs/development/MANUAL_ACCEPTANCE.md).
 
 ## Requirements
 
@@ -51,7 +51,7 @@ It prints the pairing payload as JSON and reads commands such as `show 5`, `goto
 dotnet publish src/DeckRelay.Desktop -c Release -r win-x64 --self-contained -o artifacts/desktop
 ```
 
-The result includes .NET and is about 200 MB. It is **not signed**, so Windows SmartScreen will warn.
+The result includes .NET and is about 200 MB. It is **not signed**, so Windows SmartScreen will warn. Copy or extract the whole folder: `DeckRelay.exe` does not start without the files next to it. If the start fails, see `%LOCALAPPDATA%\DeckRelay\error.log`.
 
 ## Projects
 

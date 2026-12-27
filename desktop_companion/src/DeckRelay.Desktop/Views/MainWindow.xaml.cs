@@ -13,6 +13,10 @@ public partial class MainWindow : Window
     public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+
+        // Keep the whole window on a small or strongly scaled screen.
+        Width = Math.Min(Width, SystemParameters.WorkArea.Width);
+        Height = Math.Min(Height, SystemParameters.WorkArea.Height);
         DataContext = viewModel;
         _timer.Tick += (_, _) => viewModel.Tick();
         _timer.Start();

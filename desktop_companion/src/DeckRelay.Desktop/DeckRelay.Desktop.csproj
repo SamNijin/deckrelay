@@ -6,10 +6,14 @@
     <UseWPF>true</UseWPF>
     <!-- Only for the tray icon, which WPF does not provide. -->
     <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationIcon>DeckRelay.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- The advice is for WinForms apps. WPF takes its DPI mode from the manifest. -->
     <NoWarn>$(NoWarn);WFO0003</NoWarn>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="DeckRelay.ico" />
+  </ItemGroup>
   <ItemGroup>
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
