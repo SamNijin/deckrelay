@@ -115,6 +115,8 @@ public class SessionTests
         await using var fixture = new CoordinatorFixture();
         await fixture.PresentAsync();
         var session = fixture.Snapshot.SessionId;
+        var failures = new List<Exception>();
+        fixture.Coordinator.ReadFailed += failures.Add;
 
         fixture.Adapter.Fault = AdapterFailure.Busy;
         await fixture.RefreshAsync();
@@ -122,6 +124,8 @@ public class SessionTests
         Assert.Equal(SessionStatus.Presenting, fixture.Snapshot.Status);
         await fixture.RefreshAsync();
         Assert.Equal((SessionStatus.Unavailable, "presentation_app_busy"), (fixture.Snapshot.Status, fixture.Snapshot.Reason));
+        await fixture.RefreshAsync();
+        Assert.Single(failures);
 
         fixture.Adapter.Fault = null;
         await fixture.RefreshAsync();

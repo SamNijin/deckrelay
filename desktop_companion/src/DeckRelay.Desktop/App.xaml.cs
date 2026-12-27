@@ -33,6 +33,13 @@ public partial class App : System.Windows.Application
             MainWindow = new MainWindow(viewModel);
             MainWindow.Show();
             _ = new OverlayWindow(_host);
+            _host.Coordinator.ReadFailed += error =>
+            {
+                ErrorReport.TryWrite(error);
+                var cause = error.GetBaseException();
+                Dispatcher.InvokeAsync(() => viewModel.AddLog(
+                    $"PowerPoint could not be read ({cause.GetType().Name} 0x{cause.HResult:X8}). Details: {ErrorReport.FilePath}"));
+            };
             await _host.InitializeAsync(CancellationToken.None);
             DispatcherUnhandledException += (_, error) =>
             {
