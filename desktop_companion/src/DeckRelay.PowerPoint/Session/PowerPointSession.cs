@@ -6,11 +6,12 @@ namespace DeckRelay.PowerPoint.Session;
 
 /// <summary>
 /// Finds the running slideshow. Every member runs on the dispatcher thread. A reference to
-/// PowerPoint is held only while a show runs, so closing PowerPoint is never blocked.
+/// PowerPoint is held only while PowerPoint has a window. Connecting earlier can end a PowerPoint
+/// that is still starting, and holding on longer would keep a closed one alive.
 /// </summary>
-internal sealed class PowerPointSession(Action changed, TimeProvider time, bool laserPointer, bool drawing)
+internal sealed class PowerPointSession(
+    Action changed, TimeProvider time, bool laserPointer, bool drawing, IRunningPowerPoint powerPoint)
 {
-    private const string ProgId = "PowerPoint.Application";
     private const int True = -1;
 
     /// <summary>Reading a whole deck takes several calls per slide, so it is not done on every poll.</summary>
@@ -40,7 +41,7 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time, bool 
             var count = (int)windows.Count;
             if (count == 0)
             {
-                Detach();
+                ForgetShow();
                 return AdapterReading.Waiting();
             }
 
@@ -82,12 +83,24 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time, bool 
     {
         _events?.Unsubscribe();
         _events = null;
-        _deck = [];
-        _deckShowKey = null;
-        if (_application is not null)
+        ForgetShow();
+        if (_application is { } application)
         {
-            Marshal.ReleaseComObject(_application);
             _application = null;
+            if (Marshal.IsComObject(application))
+            {
+                Marshal.ReleaseComObject(application);
+            }
+        }
+    }
+
+    /// <summary>The next show is a new one, even if it reuses the file and the window handle.</summary>
+    private void ForgetShow()
+    {
+        if (_deckShowKey is not null)
+        {
+            _deck = [];
+            _deckShowKey = null;
             _generation++;
         }
     }
@@ -182,20 +195,21 @@ internal sealed class PowerPointSession(Action changed, TimeProvider time, bool 
     private object? Attach(out string unavailable)
     {
         unavailable = "";
+        if (!powerPoint.HasWindow)
+        {
+            Detach();
+            unavailable = powerPoint.IsInstalled ? "presentation_app_not_running" : "presentation_app_not_installed";
+            return null;
+        }
+
         if (_application is not null)
         {
             return _application;
         }
 
-        if (NativeMethods.CLSIDFromProgID(ProgId, out var classId) < 0)
+        if (powerPoint.Connect() is not { } application)
         {
-            unavailable = "presentation_app_not_installed";
-            return null;
-        }
-
-        if (NativeMethods.GetActiveObject(ref classId, IntPtr.Zero, out var application) < 0 || application is null)
-        {
-            unavailable = "presentation_app_not_running";
+            unavailable = "presentation_app_not_connected";
             return null;
         }
 

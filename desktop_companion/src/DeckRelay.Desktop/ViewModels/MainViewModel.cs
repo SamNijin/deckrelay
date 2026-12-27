@@ -144,6 +144,9 @@ public sealed class MainViewModel : INotifyPropertyChanged
         }
     }
 
+    /// <summary>Shows an unexpected error without interrupting the session.</summary>
+    internal void ReportProblem(string text) => Error = text;
+
     private async Task StartAsync()
     {
         Error = null;
