@@ -38,5 +38,5 @@ Results record actual runs only; anything not executed stays **Not run**.
 ## Implementation and test evidence
 - Implementation paths / PR: `desktop_companion/src/DeckRelay.Core/{Adapters,Session,Navigation}`, `desktop_companion/src/DeckRelay.PowerPoint/{Com,Session}`; PR [#2](https://github.com/SamNijin/deckrelay/pull/2), [#4](https://github.com/SamNijin/deckrelay/pull/4).
 - Actual test command, date, environment, result and evidence: 2026-12-26, Ubuntu, .NET SDK 10.0.405, `SessionTests` and `RuleTests`: passed. The COM code compiles but has not been run. TC-F-002-03 needs Windows with PowerPoint.
-- Known defects: [BUG-0001](../bugs/BUG-0001-powerpoint-attach.md), in progress.
+- Known defects: [BUG-0001](../bugs/BUG-0001-powerpoint-attach.md) and [BUG-0002](../bugs/BUG-0002-slideshow-not-detected.md), in progress.
 - Update this file and the feature register in the same PR as code and tests.
