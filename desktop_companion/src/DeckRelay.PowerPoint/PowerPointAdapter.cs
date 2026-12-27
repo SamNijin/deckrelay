@@ -23,7 +23,7 @@ public sealed class PowerPointAdapter : IPresentationAdapter
     /// <param name="drawing">Offers drawing, under the same condition.</param>
     public PowerPointAdapter(TimeProvider? time = null, bool laserPointer = false, bool drawing = false)
     {
-        _session = new PowerPointSession(() => Changed?.Invoke(), time ?? TimeProvider.System, laserPointer, drawing);
+        _session = new PowerPointSession(() => Changed?.Invoke(), time ?? TimeProvider.System, laserPointer, drawing, new RunningPowerPoint());
     }
 
     public event Action? Changed;

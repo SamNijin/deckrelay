@@ -26,11 +26,12 @@ public interface IPowerPointApplicationEvents
 
 /// <summary>
 /// Turns slideshow events into refresh hints. Subscription is optional: polling finds every change
-/// without it, only later.
+/// without it, only later. The base class makes COM deliver events on the thread that subscribed;
+/// without it they arrive on other threads, in the middle of a read.
 /// </summary>
 [ComVisible(true)]
 [ClassInterface(ClassInterfaceType.None)]
-public sealed class ApplicationEvents : IPowerPointApplicationEvents
+public sealed class ApplicationEvents : StandardOleMarshalObject, IPowerPointApplicationEvents
 {
     private readonly Action _changed;
     private readonly Action _ended;
@@ -65,7 +66,8 @@ public sealed class ApplicationEvents : IPowerPointApplicationEvents
                 return null;
             }
 
-            point.Advise(events, out events._cookie);
+            point.Advise(events, out var cookie);
+            events._cookie = cookie;
             events._point = point;
             return events;
         }
